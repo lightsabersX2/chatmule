@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--bg:#f4e6c8;--fg:#2a2622;--muted:#5a4a3c;--line:#9a7645;--hair:#dcc49a;--tint:#ecd9b2;--tint-strong:#e3cb9c;--accent:#46635b;--ink:#2a2622;--tile:#fbf1dc;--tile-hover:#fff8ea;--primary:#a13a25;--primary-hover:#84301f;--on-primary:#fff8ea;--focus:#46635b;--font:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--caps:"Avenir Next Condensed","Arial Narrow","Avenir Next","Segoe UI",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#46635b;--fg:#f4e6c8;--muted:#e4d8bd;--line:#a3b5ae;--hair:#5a766e;--tint:#3b5750;--tint-strong:#34504a;--accent:#f7dc9c;--ink:#22332f;--tile:#3b5750;--tile-hover:#34504a;--primary:#e2a83e;--primary-hover:#eebb5c;--on-primary:#2a2622;--focus:#f7dc9c}}
+:root{color-scheme:light dark;--bg:#f4e6c8;--fg:#2a2622;--muted:#5a4a3c;--line:#9a7645;--hair:#dcc49a;--tint:#ecd9b2;--tint-strong:#e3cb9c;--accent:#46635b;--mark:#46635b;--ink:#2a2622;--tile:#fbf1dc;--tile-hover:#fff8ea;--primary:#a13a25;--primary-hover:#84301f;--on-primary:#fff8ea;--focus:#46635b;--font:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--caps:"Avenir Next Condensed","Arial Narrow","Avenir Next","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#46635b;--fg:#f4e6c8;--muted:#e4d8bd;--line:#a3b5ae;--hair:#5a766e;--tint:#3b5750;--tint-strong:#34504a;--accent:#f7dc9c;--mark:#f4e6c8;--ink:#22332f;--tile:#3b5750;--tile-hover:#34504a;--primary:#e2a83e;--primary-hover:#eebb5c;--on-primary:#2a2622;--focus:#f7dc9c}}
 *{box-sizing:border-box}
 body{margin:0;padding:16px;width:340px;background-color:var(--bg);color:var(--fg);font:13px/1.45 var(--font)}
 header{margin:0 0 12px}
@@ -8,7 +8,7 @@ header{margin:0 0 12px}
 .by:hover{color:var(--accent);text-decoration:underline}
 .by:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .brand{display:flex;align-items:center;gap:7px;min-width:0}
-.brand img{width:26px;height:26px;flex:none}
+.mark{width:27px;height:28px;flex:none;background:var(--mark);-webkit-mask:url(../icons/mark.svg) center/contain no-repeat;mask:url(../icons/mark.svg) center/contain no-repeat}
 .site{margin:0;color:var(--accent);font:800 12.5px/1.1 var(--caps);letter-spacing:.12em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 h1{font:italic 700 19px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 3px;overflow-wrap:anywhere}
 .status{margin:0;color:var(--muted)}
