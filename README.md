@@ -2,7 +2,7 @@
 
 **AI Chat Exporter.** Chatmule is a browser extension that saves the AI chat you have open as a file you keep.
 
-![A mule in flying goggles gallops across a desert with a satchel full of papers](site/img/hero.jpg)
+![The Chatmule logo beside a mule in flying goggles, galloping across a desert with a satchel full of papers](docs/readme-hero.jpg)
 
 Chatmule is free, open source and needs no account. It is a tool from [// circuitgarden.dev](https://circuitgarden.dev).
 
