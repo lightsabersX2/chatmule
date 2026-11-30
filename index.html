@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatmule, an AI chat exporter from Circuit Garden</title>
+<link rel="canonical" href="https://lightsabersx2.github.io/chatmule/">
+<link rel="icon" href="img/mule-badge.png">
+<meta property="og:title" content="Chatmule, an AI chat exporter">
+<meta property="og:description" content="Chatmule saves the AI chat you have open as Markdown, PDF, a web page, plain text or JSON.">
+<meta property="og:image" content="https://lightsabersx2.github.io/chatmule/img/hero.jpg">
+<meta property="og:url" content="https://lightsabersx2.github.io/chatmule/">
+<meta name="description" content="Chatmule saves the AI chat you have open as Markdown, PDF, a web page, plain text or JSON. The extension makes no network requests of its own.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="poster">
+
+<header class="bar">
+  <a class="brand" href="https://circuitgarden.dev">Circuit Garden <span>/</span> Tools</a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a class="pill" href="https://circuitgarden.dev">// circuitgarden.dev</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="art" role="img" aria-label="A mule in flying goggles gallops across a desert with a satchel full of papers."></div>
+  <div class="pitch">
+    <img class="wordmark" src="img/wordmark.png" width="1100" height="414" alt="Chatmule, AI chat exporter">
+    <h1>The internet’s hardest-working mule.</h1>
+    <p class="lead">Chatmule saves the AI chat you have open as a file you keep. It works on ChatGPT, Claude, Gemini, Grok and Google AI Mode.</p>
+    <p class="free">Chatmule is <strong>100% free</strong> and needs <strong>no account</strong>.</p>
+    <p class="cta">
+      <a class="btn go" href="#install">Download for Chrome and Brave</a>
+      <a class="btn ghost" href="#how">See how it works</a>
+    </p>
+  </div>
+</section>
+
+<section class="pillars" aria-label="What Chatmule does">
+  <div>
+    <img src="img/i-doc.png" width="90" height="90" alt="">
+    <h2>Five chat sites</h2>
+    <p>Chatmule works with ChatGPT, Claude, Gemini, Grok and Google AI Mode.</p>
+  </div>
+  <div>
+    <img src="img/i-bolt.png" width="80" height="90" alt="">
+    <h2>Open, click, pick</h2>
+    <p>You open a chat, click the Chatmule button in the toolbar and pick a format.</p>
+  </div>
+  <div>
+    <img src="img/i-lock.png" width="80" height="90" alt="">
+    <h2>No requests of its own</h2>
+    <p>The extension makes no network requests of its own. The test suite fails if network code appears.</p>
+  </div>
+  <div>
+    <img src="img/i-md.png" width="80" height="90" alt="">
+    <h2>Five file formats</h2>
+    <p>You get Markdown, PDF, a web page, plain text or JSON, with tables, code and cards kept.</p>
+  </div>
+</section>
+
+<section class="demo" id="demo" aria-labelledby="dm">
+  <div class="demo-head">
+    <p class="kicker">Try it here</p>
+    <h2 id="dm">Pack a sample chat</h2>
+    <p>This is a replica of the Chatmule popup with a sample chat. Pick a format, and the sample chat turns into the file. Save to Obsidian shows the note in a vault. The demo saves nothing.</p>
+  </div>
+  <div class="demo-stage">
+    <div class="chatwin" id="chatwin" aria-label="A sample chat">
+      <p class="chatbar"><span></span><span></span><span></span><b id="winName">A sample chat</b></p>
+      <div class="chat-view">
+        <p class="bubble you">Can you help me plan a weekend in Lisbon?</p>
+        <div class="bubble ai"><p>Here is a relaxed plan for two days. On Saturday you explore Alfama and visit a viewpoint. On Sunday you walk along the river in Belém.</p><div class="bars" aria-label="Chart: how the weekend is split"><p class="bars-title">How the weekend is split</p><p class="bar-row"><span>Alfama</span><i style="width:45%"></i><b>45%</b></p><p class="bar-row"><span>Belém</span><i style="width:35%"></i><b>35%</b></p><p class="bar-row"><span>Viewpoints</span><i style="width:20%"></i><b>20%</b></p></div></div>
+      </div>
+      <div class="web-view" aria-live="polite">
+        <span class="stamp" aria-hidden="true">Exported</span>
+        <p class="web-title">Plan a weekend in Lisbon</p>
+        <p class="web-who">You</p>
+        <p>Can you help me plan a weekend in Lisbon?</p>
+        <p class="web-who">ChatGPT</p>
+        <p>Here is a relaxed plan for two days. On Saturday you explore Alfama and visit a viewpoint. On Sunday you walk along the river in Belém.</p>
+        <div class="bars" aria-label="Chart: how the weekend is split"><p class="bars-title">How the weekend is split</p><p class="bar-row"><span>Alfama</span><i style="width:45%"></i><b>45%</b></p><p class="bar-row"><span>Belém</span><i style="width:35%"></i><b>35%</b></p><p class="bar-row"><span>Viewpoints</span><i style="width:20%"></i><b>20%</b></p></div>
+        <button type="button" class="back" data-back>Show the chat again</button>
+      </div>
+      <div class="file-view" aria-live="polite">
+        <pre id="fileText"></pre>
+        <span class="stamp" aria-hidden="true">Exported</span>
+        <button type="button" class="back" data-back>Show the chat again</button>
+      </div>
+      <div class="vault-view" aria-live="polite">
+        <div class="vault-side">
+          <p class="vault-name">Your vault</p>
+          <p class="vault-folder">Chat exports</p>
+          <p class="vault-file">Plan a weekend in Lisbon</p>
+        </div>
+        <div class="vault-note">
+          <span class="stamp" aria-hidden="true">Exported</span>
+          <p class="vault-title">Plan a weekend in Lisbon</p>
+          <p class="chips"><span>ChatGPT</span><span>2 messages</span><span>30 November 2026</span></p>
+          <p class="vault-line"><b>You</b> Can you help me plan a weekend in Lisbon?</p>
+          <p class="vault-line"><b>ChatGPT</b> Here is a relaxed plan for two days. On Saturday you explore Alfama.</p>
+          <button type="button" class="back" data-back>Show the chat again</button>
+        </div>
+      </div>
+    </div>
+    <div class="pop" role="group" aria-label="Chatmule popup, demo">
+      <p class="pop-top"><img src="img/mule-badge.png" width="26" height="26" alt=""><b>Sample export</b><span>// circuitgarden.dev</span></p>
+      <p class="pop-title">Plan a weekend in Lisbon</p>
+      <p class="pop-status" id="demoStatus" role="status">Chatmule found 2 messages.</p>
+      <button type="button" class="pop-primary" data-demo="obsidian"><span id="obLabel">Save to Obsidian</span></button>
+      <div class="pop-grid">
+        <button type="button" data-demo="md"><span>.md</span>Markdown</button>
+        <button type="button" data-demo="pdf"><span>.pdf</span>PDF</button>
+        <button type="button" data-demo="html"><span>.html</span>Web page</button>
+        <button type="button" data-demo="txt"><span>.txt</span>Plain text</button>
+        <button type="button" data-demo="json"><span>.json</span>JSON</button>
+        <button type="button" data-demo="copy"><span>copy</span>Copy Markdown</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <p class="kicker">Express chat delivery</p>
+  <h2>How the mule works</h2>
+  <ol>
+    <li>
+      <img src="img/mule-head.png" width="252" height="290" alt="The mule looks at you, unimpressed.">
+      <h3>1. Open a chat</h3>
+      <p>Chatmule waits in the toolbar. It reads nothing until you click it.</p>
+    </li>
+    <li>
+      <img src="img/mule-laptop.png" width="200" height="220" alt="The mule works at a laptop.">
+      <h3>2. Click the mule</h3>
+      <p>Chatmule reads the chat in that tab. For a long chat you click Load the whole chat, and the page fetches the older messages from the chat site.</p>
+    </li>
+    <li>
+      <img src="img/mule-stand.png" width="300" height="290" alt="The mule stands loaded with papers.">
+      <h3>3. Keep the file</h3>
+      <p>Your browser saves the file, normally in your Downloads folder.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="cards" id="cards" aria-labelledby="cd">
+  <div class="cards-text">
+    <p class="kicker">Cards and charts</p>
+    <h2 id="cd">The drawings come along too.</h2>
+    <p>ChatGPT answers with cards, tables and charts. Chatmule keeps them in the web page and in the PDF. In Markdown and plain text they become tables and lists you can edit.</p>
+  </div>
+  <figure class="matrix" aria-label="A sample card: which format fits which job">
+    <figcaption>Which format for which job?</figcaption>
+    <div class="grid4">
+      <span class="ax ax-c1">For reading</span><span class="ax ax-c2">For reusing</span>
+      <span class="ax ax-r1">Keeps the look</span>
+      <div class="q"><b>PDF</b>You send it to someone.</div>
+      <div class="q"><b>Web page</b>You open it in any browser.</div>
+      <span class="ax ax-r2">Keeps it plain</span>
+      <div class="q"><b>Plain text</b>You paste it anywhere.</div>
+      <div class="q"><b>Markdown and JSON</b>You feed your notes and scripts.</div>
+    </div>
+  </figure>
+</section>
+
+<section class="obsidian" id="obsidian" aria-labelledby="ob">
+  <div class="ob-text">
+    <p class="kicker">Save to Obsidian</p>
+    <h2 id="ob">One button puts the chat in Obsidian.</h2>
+    <p class="ob-lead">You click Save to Obsidian, and Obsidian creates the note in your vault straight away.</p>
+    <ul>
+      <li>Obsidian must be installed, and it needs no plugin.</li>
+      <li>You pick the vault and the folder once, in Settings.</li>
+      <li>The note travels through your clipboard, so what you had copied is replaced.</li>
+    </ul>
+  </div>
+  <div class="ob-side">
+    <img src="img/vault.png" width="556" height="556" alt="The mule posts a sheet of paper into a vault.">
+  </div>
+</section>
+
+<section class="limits" id="limits">
+  <img src="img/mule-coffee.png" width="194" height="262" alt="The mule rests beside a mug of coffee.">
+  <div>
+    <p class="kicker">Good to know</p>
+    <h2>What the mule will not do</h2>
+    <ul>
+      <li>Chatmule never reads a page on its own. It reads one chat, in one tab, when you click.</li>
+      <li>Chatmule has no server, no account and no analytics. The extension makes no network requests of its own.</li>
+      <li>Chatmule cannot promise a complete file. A chat site can change its pages at any time, so check the export and keep your own copy of anything important.</li>
+      <li>Chatmule does not decide what you may save. Each chat service has its own terms about saving chats, so read them if you are unsure.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="install" id="install" aria-labelledby="in">
+  <img src="img/mule-stand.png" width="300" height="290" alt="">
+  <h2 id="in">Install Chatmule</h2>
+  <p>Chatmule is not in the Chrome Web Store yet. You download the folder from GitHub and load it in Chrome or Brave.</p>
+  <p><a class="btn go" href="https://github.com/lightsabersX2/chatmule/archive/refs/heads/main.zip">Download for Chrome and Brave</a></p>
+  <ol>
+    <li>You download the zip and unpack it.</li>
+    <li>You open chrome://extensions and turn on Developer mode.</li>
+    <li>You click Load unpacked and choose the unpacked folder, the one that holds manifest.json.</li>
+  </ol>
+</section>
+
+<footer>
+  <div class="mesa" aria-hidden="true"></div>
+  <div class="sender">
+    <p class="from">Chatmule is a free tool from <a href="https://circuitgarden.dev">// circuitgarden.dev</a></p>
+    <p>Circuit Garden builds custom software, websites and AI workflows in Stockholm. <a href="https://circuitgarden.dev">Get in touch.</a></p>
+    <p>The code of Chatmule is open source under the MIT licence. <a href="https://github.com/lightsabersX2/chatmule">The source code is on GitHub.</a> <a href="privacy.html">The privacy policy is here.</a></p>
+    <p class="fine">Chatmule is an independent tool. It has no connection to, and is not approved or sponsored by, OpenAI, Anthropic, Google, xAI or Obsidian. Their product names belong to their owners and appear here only to say which pages and apps the tool works with.</p>
+  </div>
+</footer>
+
+</div>
+<script src="site.js"></script>
+</body>
+</html>
