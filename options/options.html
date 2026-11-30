@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatmule Settings</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <p class="mark"><img src="../icons/wordmark.png" width="600" height="226" alt="Chatmule, AI chat exporter"></p>
+  <h1>Settings</h1>
+  <p class="lead">Stored in this browser only. Each change is saved at once.</p>
+  <p id="saved" class="saved" role="status"></p>
+
+  <form id="form">
+    <fieldset>
+      <legend>All formats</legend>
+      <div class="line"><div class="t"><label class="l" for="fileName">File name</label><p class="h">How the saved file is named.</p></div><select class="sel" id="fileName" name="fileName"><option value="site-date-title">chatgpt-2026-01-31-title</option><option value="title-date">title-2026-01-31</option><option value="date-title">2026-01-31-title</option></select></div>
+      <div class="line"><div class="t"><label class="l" for="yourName">Your name</label><p class="h">The label on your own messages.</p></div><input class="txt" type="text" id="yourName" name="yourName" maxlength="40" autocomplete="off" placeholder="You"></div>
+      <div class="line"><div class="t"><label class="l" for="sourceUrl">Include the chat’s address</label><p class="h">Adds the link under the title.</p></div><input class="sw" type="checkbox" id="sourceUrl" name="sourceUrl"></div>
+      <div class="line"><div class="t"><label class="l" for="exportDate">Include the export date</label></div><input class="sw" type="checkbox" id="exportDate" name="exportDate"></div>
+      <div class="line"><div class="t"><label class="l" for="messageCount">Include the number of messages</label></div><input class="sw" type="checkbox" id="messageCount" name="messageCount"></div>
+      <div class="line"><div class="t"><label class="l" for="times">Show message times</label><p class="h">Only where the site shows them.</p></div><input class="sw" type="checkbox" id="times" name="times"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Web page and PDF</legend>
+      <div class="line"><div class="t"><label class="l" for="fontSize">Text size</label></div><select class="sel" id="fontSize" name="fontSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
+      <div class="line"><div class="t"><label class="l" for="theme">Colours</label><p class="h">A PDF is always dark on white.</p></div><select class="sel" id="theme" name="theme"><option value="auto">Follow the computer</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+      <div class="line"><div class="t"><label class="l" for="contents">Contents list</label><p class="h">Lists your prompts at the top.</p></div><input class="sw" type="checkbox" id="contents" name="contents"></div>
+      <div class="line"><div class="t"><label class="l" for="pageBreaks">New page for each prompt</label><p class="h">In a PDF, each of your messages starts a page.</p></div><input class="sw" type="checkbox" id="pageBreaks" name="pageBreaks"></div>
+      <div class="line"><div class="t"><label class="l" for="pictures">Put pictures in the file</label><p class="tip" id="tip-pictures" hidden>Pictures the chat page has already loaded, such as images ChatGPT made, are copied into the HTML and PDF so they still show later. Nothing is downloaded. Pictures the page does not allow copying stay links. Markdown, text and JSON keep links only.</p></div><button type="button" class="q" aria-expanded="false" aria-controls="tip-pictures" aria-label="More about: Put pictures in the file">?</button><input class="sw" type="checkbox" id="pictures" name="pictures"></div>
+      <p class="note">Paper size, orientation, margins and page numbers are chosen in the browser’s print window when you save a PDF.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Obsidian</legend>
+      <div class="line"><div class="t"><label class="l" for="obsidianVault">Vault name</label><p class="h">The name as Obsidian shows it.</p></div><input class="txt" type="text" id="obsidianVault" name="obsidianVault" maxlength="80" autocomplete="off"></div>
+      <div class="line"><div class="t"><label class="l" for="obsidianFolder">Folder</label><p class="h">Inside the vault.</p></div><input class="txt" type="text" id="obsidianFolder" name="obsidianFolder" maxlength="120" autocomplete="off"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Reading the chat</legend>
+      <div class="line"><div class="t"><label class="l" for="wholeChat">Load the whole chat when the popup opens</label><p class="h">Some sites keep only part of a long chat on the page.</p><p class="tip" id="tip-wholeChat" hidden>With this on, the extension starts loading the whole chat when you open the popup. You can stop at any time.</p></div><button type="button" class="q" aria-expanded="false" aria-controls="tip-wholeChat" aria-label="More about: Load the whole chat when the popup opens">?</button><input class="sw" type="checkbox" id="wholeChat" name="wholeChat"></div>
+    </fieldset>
+  </form>
+
+  <section class="pv" aria-labelledby="pv">
+    <h2 id="pv">Preview</h2>
+    <p class="h">The file name and the first lines of a Markdown export.</p>
+    <pre id="preview"></pre>
+  </section>
+
+  <section class="works" aria-labelledby="wk">
+    <h2 id="wk">Works on</h2>
+    <p class="h">Open a chat on one of these pages, then click the toolbar button.</p>
+    <ul class="sites">
+      <li><span class="s">ChatGPT</span><span class="a">chatgpt.com</span></li>
+      <li><span class="s">Claude</span><span class="a">claude.ai</span></li>
+      <li><span class="s">Gemini</span><span class="a">gemini.google.com</span></li>
+      <li><span class="s">Grok</span><span class="a">grok.com</span></li>
+      <li><span class="s">Google AI Mode</span><span class="a">google.com, the AI Mode tab</span></li>
+    </ul>
+  </section>
+
+  <section class="know" aria-labelledby="gk">
+    <h2 id="gk">Good to know</h2>
+    <ul>
+      <li>The extension makes no network requests of its own. It has no server, no account and no analytics.</li>
+      <li>When you load a whole chat, the chat site fetches the older messages from its own server, as it does when you scroll up.</li>
+      <li>The extension reads a page only when you click its button, and only the chat that is open in that tab.</li>
+      <li>An export can be incomplete. A chat site can change its pages at any time, and then messages, pictures or formatting can be missing. Check the file, and keep your own copy of anything important.</li>
+      <li>Each chat service has its own terms about saving chats. Read them if you are unsure.</li>
+      <li>An exported file is an ordinary file in your Downloads folder. It can hold private details, your own and other people's, and anyone who can open the file can read them.</li>
+    </ul>
+  </section>
+
+  <p class="disclaimer">Chatmule is an independent tool. It has no connection to, and is not approved or sponsored by, any service it works with, including OpenAI, Anthropic, Google and xAI. Their product names belong to their owners and appear here only to say which pages the tool can read.</p>
+  <p class="by"><a href="https://circuitgarden.dev" target="_blank" rel="noopener">// circuitgarden.dev</a></p>
+</main>
+<script src="../src/core/render.js"></script>
+<script src="../src/core/settings.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

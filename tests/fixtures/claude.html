@@ -1,0 +1,13 @@
+<!doctype html><html><head><title>Fix a regex | Claude</title></head><body>
+<div class="flex-1">
+<div data-testid="user-message" class="font-user-message"><p class="whitespace-pre-wrap break-words">Why does <b>^a.*b$</b> match too much?</p></div>
+<div data-is-streaming="false"><div class="font-claude-response">
+<div class="grid-cols-1 grid"><p class="whitespace-normal break-words">The dot-star is <strong>greedy</strong>. Try this:</p>
+<div class="relative group/copy bg-bg-000"><div class="text-text-500 text-xs">javascript</div><div class="pr-8"><pre class="code-block__code"><code class="language-javascript">const re = /^a.*?b$/;
+console.log(re.test("aXb"));</code></pre></div><button>Copy</button></div>
+<ol class="list-decimal"><li class="whitespace-normal">Use a lazy quantifier.</li><li class="whitespace-normal">Or anchor harder.</li></ol>
+<div class="relative"><div class="text-xs">text</div><pre><code>plain block</code></pre></div>
+</div></div></div>
+<div data-testid="user-message"><p>Great, and in maths?</p></div>
+<div data-is-streaming="false"><div class="font-claude-response"><p>The cost is <span class="katex"><span class="katex-mathml"><math><semantics><mrow></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true">O(n)</span></span>.</p></div></div>
+</div></body></html>

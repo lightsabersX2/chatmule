@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Long chat | ChatGPT</title></head>
+<body style="margin:0">
+<!-- Synthetic: 40 exchanges, but only those near the viewport exist in the page (like ChatGPT's list). -->
+<div id="sc" style="height:600px;overflow-y:auto;position:relative"><div id="inner" style="position:relative;height:12000px"></div></div>
+<script>
+(function () {
+  var thrown = {}, N = 40, H = 300, sc = document.getElementById('sc'), inner = document.getElementById('inner');
+  function render() {
+    var lo = Math.max(0, Math.floor(sc.scrollTop / H) - 1), view = /grow/.test(location.search) ? sc.clientHeight : 600, hi = Math.min(N - 1, Math.ceil((sc.scrollTop + view) / H) + 1);
+    // ?throw: like the real page, snap back to the newest messages each time a new batch of older ones is reached
+    if (/throw/.test(location.search) && lo % 6 === 0 && lo < 36 && lo > 0 && !thrown[lo]) { thrown[lo] = 1; sc.scrollTop = 12000; return render(); }
+    inner.textContent = '';
+    for (var i = lo; i <= hi; i++) {
+      var t = document.createElement('div');
+      t.setAttribute('data-content-search-turn-key', 'turn-' + i);
+      t.style.cssText = 'position:absolute;left:0;right:0;height:' + H + 'px;top:' + (i * H) + 'px';
+      var u = document.createElement('div'); u.setAttribute('data-user-message-bubble', ''); u.style.whiteSpace = 'pre-wrap'; u.textContent = 'Question ' + i;
+      var r = document.createElement('div'); r.setAttribute('data-response-body', '');
+      var m = document.createElement('div'); m.setAttribute('data-markdown-copy', ''); var p = document.createElement('p'); p.textContent = 'Answer ' + i;
+      m.appendChild(p); r.appendChild(m); t.appendChild(u); t.appendChild(r); inner.appendChild(t);
+    }
+  }
+  sc.addEventListener('scroll', render);
+  setInterval(render, 50); // headless runs may not deliver scroll events
+  sc.scrollTop = /mid/.test(location.search) ? 5100 : 12000; render();
+})();
+</script></body></html>

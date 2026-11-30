@@ -1,0 +1,3 @@
+/* Chrome around the export. The export's own styles are added by viewer.js. */
+.noprint button{font:14px -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid #888;cursor:pointer;margin-right:.6rem}
+.noprint span{color:#777;font:13px -apple-system,BlinkMacSystemFont,sans-serif}

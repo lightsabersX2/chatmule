@@ -1,0 +1,13 @@
+{
+  "name": "chatmule",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Exports ChatGPT, Claude, Gemini, Grok and Google AI Mode chats locally. No network, no dependencies.",
+  "scripts": {
+    "test": "node scripts/check-no-network.js && node scripts/check-llm-only.js && node tests/unit.js && node tests/browser.js",
+    "test:e2e": "node tests/e2e.js",
+    "check": "node scripts/check-no-network.js",
+    "build:bookmarklet": "node scripts/build-bookmarklet.js",
+    "package:store": "node scripts/package-store.js"
+  }
+}

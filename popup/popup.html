@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chatmule</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand"><img src="../icons/icon48.png" width="26" height="26" alt=""><p class="site" id="site">Chatmule</p></div><a class="by" href="https://circuitgarden.dev" target="_blank" rel="noopener">// circuitgarden.dev</a></div>
+  <h1 id="title">Reading the chat on this tab…</h1>
+  <p id="status" class="status" role="status"></p>
+</header>
+
+<section id="whole" class="whole" hidden>
+  <button type="button" id="load" class="wide">Load the whole chat</button>
+  <p class="hint">Only the messages the page has loaded are included. Load the whole chat to add the older ones. The page fetches them from the chat site, and you can stop at any time.</p>
+</section>
+
+<section id="choose" class="choose" hidden>
+  <button type="button" id="chooseToggle" class="wide" aria-expanded="false" aria-controls="list">Choose messages</button>
+  <div id="picker" hidden>
+    <div class="pickbar">
+      <button type="button" id="all">Select all</button>
+      <button type="button" id="none">Select none</button>
+    </div>
+    <ul id="list" class="list"></ul>
+  </div>
+</section>
+
+<section id="buttons" class="actions" hidden aria-label="Export">
+<button type="button" class="primary" data-action="obsidian">Save to Obsidian</button>
+<div class="formats">
+  <button type="button" data-action="markdown"><span class="ext">.md</span><span class="name">Markdown</span></button>
+  <button type="button" data-action="pdf"><span class="ext">.pdf</span><span class="name">PDF</span></button>
+  <button type="button" data-action="html"><span class="ext">.html</span><span class="name">Web page</span></button>
+  <button type="button" data-action="text"><span class="ext">.txt</span><span class="name">Plain text</span></button>
+  <button type="button" data-action="json"><span class="ext">.json</span><span class="name">JSON</span></button>
+  <button type="button" data-action="copy"><span class="ext">copy</span><span class="name">Copy Markdown</span></button>
+</div>
+</section>
+
+<footer>
+  <span>The extension sends nothing.</span>
+  <button type="button" id="settings" class="link">Settings</button>
+</footer>
+<script src="../src/core/render.js"></script>
+<script src="../src/core/settings.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

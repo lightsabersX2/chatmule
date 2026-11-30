@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.DS_Store
+# an older design proposal in another style, kept locally only
+design/

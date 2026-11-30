@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Icons | ChatGPT</title></head>
+<body>
+<!-- Synthetic: a table of tick and cross icons, a card with an icon and a bar, and a text written as a separate document. -->
+<div data-content-search-turn-key="t1">
+  <div data-user-message-bubble style="white-space:pre-wrap">Who does what?</div>
+  <div data-response-body><div data-markdown-copy>
+    <table><tr><th>Task</th><th>Me</th><th>You</th></tr>
+      <tr><td>Plan</td><td><p><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="color: var(--color-text-success); font-size: 16px;"><path d="M18.063 5.674a1 1 0 0 1 .263 1.39l-7.5 11z"></path></svg></p></td><td></td></tr>
+      <tr><td>Build</td><td><p><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="color: var(--color-text-danger); font-size: 16px;"><path d="M5.636 5.636a1 1 0 0 1 1.414 0l4.95 4.95z"></path></svg></p></td><td><p><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="color: var(--color-text-success); font-size: 16px;"><path d="M18.063 5.674a1 1 0 0 1 .263 1.39l-7.5 11z"></path></svg></p></td></tr>
+    </table>
+    <div data-d-component="card" style="background:#141414;color:#eee;border-radius:12px;padding:12px;width:400px">
+      <div style="display:flex;gap:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon"><path d="M3 3h18v18H3z"></path></svg><p style="margin:0;flex:1 1 0%">Label that grows</p><p style="margin:0">25%</p></div>
+      <div style="background:#333;border-radius:99px"><div style="background:#89a;height:10px;width:100px;border-radius:99px"></div></div>
+      <svg width="16" height="16" viewBox="0 0 24 24"><use href="other.svg#x"></use></svg>
+    </div>
+    <p id="cite">The feature is in beta. </p>
+    <div><header><span>Writing</span><button>Copy</button></header>
+      <div><div data-markdown-copy-content="true"><h1>Handover</h1><p>Do the task.</p></div></div></div>
+  </div></div>
+</div>
+<script>
+// The page builds a source chip with a box inside a paragraph, which HTML text cannot express.
+(function () {
+  function el(tag, comp, kids) { var e = document.createElement(tag); if (comp) e.setAttribute('data-d-component', comp); (kids || []).forEach(function (k) { e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); return e; }
+  var img = document.createElement('img'); img.src = 'https://www.google.com/s2/favicons?domain=https://example.com&sz=32';
+  var badge = el('div', 'badge', [el('span', null, [el('div', 'favicon', [img])]), el('span', null, [el('span', null, ['Example Help'])]), el('span', null, [el('span', null, ['+1'])])]);
+  document.getElementById('cite').appendChild(el('span', null, [el('span', 'popover-trigger', [el('span', 'box', [badge])])]));
+})();
+</script>
+</body></html>
