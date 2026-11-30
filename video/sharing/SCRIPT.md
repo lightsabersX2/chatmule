@@ -1,0 +1,40 @@
+# Chatmule film 2: sharing a chat (draft)
+
+Vertical film, 1080 x 1920, about 30 seconds. The subject is Adam's brief of 2026-11-30: sharing an AI chat is frustrating. A share link can be read by anyone who has it, and it is not a file you can keep. The provider's export is one zip of the whole account. Chatmule saves the one chat you have open as a file. Same look, voice, song and caption style as film 1 (`../SCRIPT.md`).
+
+| # | Spoken line | Picture |
+|---|---|---|
+| 1 | You want to share one AI chat. | The mule at a frontier post office counter, one sheet of paper in front of him. (new picture A) |
+| 2 | So you make a share link. | The chat sheet nailed to the town notice board. (new picture B) |
+| 3 | Now anyone with the link can read the chat, and pass the link on. | The same board with a crowd of townsfolk reading, and copies blowing down the street. (new picture C) |
+| 4 | And a link is not a file you can keep. | An open filing drawer in a dusty office, empty. (new picture D) |
+| 5 | So you export your data instead. | The mule waits at the stagecoach stop, the road empty. (new picture E) |
+| 6 | Later, you get an email with a link to one zip of your whole account. | The stagecoach has dropped a huge crate on the road, papers spilling out. The mule stares at it, deadpan. (new picture F) |
+| 7 | Or you install Chatmule in Chrome or Brave. | The real popup over the sample chat, as in film 1. |
+| 8 | Chatmule saves just the chat you have open, as a file. | The popup's format buttons light one by one: Markdown, PDF, web page, plain text, JSON. |
+| 9 | Make it a PDF, or send it to Obsidian. | The mule hands one sealed envelope over a ranch fence (new picture G), then the Obsidian window from film 1. |
+| 10 | Chatmule is 100% free of charge. | The mule on the sunset road under the wordmark (film 1 art). |
+| 11 | Visit circuitgarden.dev/tools to learn more. | The address on the caption line, then "to learn more", then the FREE CHROME PLUGIN stamp and the small print, as in film 1. |
+
+Lines 10 and 11 are Adam's call to action from film 1, unchanged.
+
+## Claims and their sources
+
+- **Share link:** "Anyone who has access to a shared link can view the linked conversation", and OpenAI asks users not to share sensitive content because anyone with the link can pass it on. Source: [OpenAI, ChatGPT Shared Links FAQ](https://help.openai.com/en/articles/7925741-chatgpt-shared-links-faq). Business, Enterprise and Edu workspaces limit links to members, so the film speaks of "a share link" and does not say every link is public.
+- **Export:** ChatGPT and Claude both email a download link to one ZIP of the account's data, and both links expire after 24 hours. OpenAI says an export can take up to 7 days. Sources: [OpenAI, Exporting your ChatGPT history](https://help.openai.com/en/articles/7260999), [Anthropic, Export your Claude data](https://support.claude.com/en/articles/9450526). The film says "later", because some exports arrive within minutes and some take days.
+- **Chatmule:** saves the open chat as Markdown, PDF, web page, plain text or JSON, and sends it to Obsidian (`README.md`). Runs in Chrome and Brave (the website's download button). It is not in the Chrome Web Store, and the film does not say it is.
+- **Not said:** that Chatmule is the only way. Other export extensions exist, so "only" would be false.
+- No logos of OpenAI, Anthropic, Google, xAI or Obsidian. The small print from film 1 closes the film.
+
+## Pictures to order from ChatGPT
+
+Seven new pictures, A to G. The prompts are in `IMAGE-PROMPTS.md`. All seven are made in one ChatGPT chat with the same two reference images attached, so the style and the mule do not drift.
+
+## Blind review, 2026-11-30
+
+A fresh reviewer read the lines against `adam-english-writing`. Four lines changed:
+
+- Line 3 had two "it"s, one for the chat and one for the link.
+- Line 6 said the email brings the zip and that it comes "days later". The email holds a link, and an export can take minutes or days.
+- Line 8 said "He" before the mule is named.
+- Line 9 said "keep" a third time, and "send it as a PDF" where Chatmule makes the PDF.

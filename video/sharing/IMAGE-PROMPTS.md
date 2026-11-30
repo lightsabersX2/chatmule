@@ -1,0 +1,35 @@
+# Chatmule film 2: picture prompts for ChatGPT
+
+All pictures are made in one ChatGPT chat, in order, so the model keeps the style it has just drawn. The style is held two ways at once: two reference images in the first message, and the style written out by name in every prompt.
+
+## Reference images (attach both to the first message)
+
+1. `~/Downloads/Assets/Post Mule Overlooking the Desert.png`: the scene style, light and grain.
+2. `~/Downloads/Assets/assets_chatmule.png`: the mule's look from every side (red postal cap, envelope saddlebags, bedroll, deadpan eyes).
+
+## First message
+
+> I am making a short vertical film with this mule. Picture 1 shows the style: a vintage western travel poster, screen-printed, with risograph grain, flat colour fields, clean dark outlines and soft painted light. Picture 2 shows the mule: keep his red postal cap with the envelope badge, the envelope saddlebags, the rolled bedroll and his tired, deadpan eyes in every picture. Palette: warm paper cream, deep teal-navy, rust red, mustard yellow and a teal sky. I will ask for seven pictures, one at a time. Every picture is portrait 2:3, a full painted scene to the edges, with the top third calm (sky, wall or empty space) because text goes there. No words, letters, numbers or logos anywhere in the picture.
+
+## The seven prompts
+
+**A. Post office counter.** Inside a small frontier post office. The mule stands at the wooden counter with one single sheet of paper in front of him, looking at it. Pigeonhole shelves behind, warm afternoon light through a window. Same style and mule as before.
+
+**B. Notice board.** A town square on a dusty main street. One sheet of paper is nailed alone to a big wooden notice board. Nobody around yet. Same style as before; the mule is not in this one.
+
+**C. Everyone reads it.** The same notice board and street as the last picture. Now a crowd of townsfolk in western clothes, seen from behind and the side, lean in to read the sheet. A few copies of the sheet blow down the street in the wind. Faces small and simple, no real people. Same style as before.
+
+**D. Empty drawer.** A dusty office with a tall wooden filing cabinet. The top drawer is pulled open and is completely empty. A shaft of light, floating dust. Same style as before; no mule.
+
+**E. Stagecoach stop.** The mule stands by a wooden sign post at a stagecoach stop on an empty desert road, waiting, looking down the road. Heat haze, distant mesas. Same style and mule as before.
+
+**F. The crate.** The same road. A stagecoach rides away in the distance, and it has left a huge wooden crate on the road, three times taller than the mule, its lid burst open and hundreds of loose papers spilling over the ground. The mule stands in front of it, staring at it, deadpan. Same style and mule as before.
+
+**G. Delivered.** A ranch fence at golden hour. The mule holds one sealed envelope in his mouth and hands it over the fence. Only a hand and sleeve reach out to take it, no face. Same style and mule as before.
+
+## Checks for each picture before it goes in the film
+
+- The mule matches the sprite sheet: cap, badge, saddlebags, bedroll, eyes.
+- No letters or logos anywhere, including on papers, the crate and the sign post.
+- The top third is calm enough for a caption plate.
+- One light per scene, and the same time of day as the scene next to it (A to F daylight, G golden hour, the closing scenes sunset).
