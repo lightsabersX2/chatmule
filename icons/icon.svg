@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">Chatmule</title>
+  <defs>
+    <clipPath id="tile"><rect x="4" y="4" width="120" height="120" rx="28"/></clipPath>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#1d4347"/>
+  <g clip-path="url(#tile)" fill="#f4e6c8">
+    <path d="M26 130 C27 108 30 92 38 78 C41 72 43 66 42 60 C37 48 30 32 29 17 C38 25 48 40 54 53 C55 40 58 26 66 13 C70 28 70 43 66 58 C76 62 88 70 98 80 C104 86 106 94 101 99 C96 104 87 104 80 100 C76 98 72 97 70 99 C68 108 70 120 74 130 Z"/>
+  </g>
+  <path d="M36 28 C40 37 45 45 49 53" fill="none" stroke="#1d4347" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M63 25 C63 34 62 44 60 53" fill="none" stroke="#1d4347" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M59 75 Q65 68 71 75" fill="none" stroke="#1d4347" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="95" cy="91" r="2.6" fill="#1d4347"/>
+  <path d="M84 20 H108 Q116 20 116 28 V42 Q116 50 108 50 H92 L82 58 L84 49 Q76 47 76 40 V28 Q76 20 84 20 Z" fill="#1d4347" stroke="#f4e6c8" stroke-width="4.5" stroke-linejoin="round"/>
+  <g fill="#f4e6c8"><circle cx="86" cy="35" r="3.4"/><circle cx="96" cy="35" r="3.4"/><circle cx="106" cy="35" r="3.4"/></g>
+</svg>
