@@ -1,5 +1,5 @@
 /*
- * Print page. Shows the chat the popup stored for this browser session and
+ * Print page. Shows the chat handed off by the popup and
  * opens the browser's own print dialog. No PDF is made anywhere else.
  */
 (function () {
@@ -25,9 +25,17 @@
 
   document.getElementById('print').addEventListener('click', function () { window.print(); });
 
-  chrome.storage.session.get('export').then(function (r) {
-    if (!r.export) { page.textContent = 'There is no chat to print. Open the extension on a chat tab and choose Save as PDF.'; return; }
-    chrome.storage.session.remove('export');
-    CE.settings.load().then(function (o) { show(r.export, o); });
-  });
+  var id = location.hash.slice(1);
+  function unavailable() {
+    page.textContent = 'There is no chat to print. Open Chatmule on a chat tab and choose PDF.';
+    document.getElementById('print').disabled = true;
+  }
+  if (!/^[\da-f-]{36}$/.test(id)) { unavailable(); return; }
+  chrome.runtime.sendMessage({ pdf: id }).then(function (job) {
+    if (!job || !job.model) { unavailable(); return; }
+    show(job.model, job.settings);
+    return chrome.tabs.getCurrent().then(function (tab) {
+      if (tab) return chrome.tabs.update(tab.id, { active: true });
+    });
+  }).catch(unavailable);
 })();

@@ -15,7 +15,7 @@
       var t = document.createElement('div');
       t.setAttribute('data-content-search-turn-key', 'turn-' + i);
       t.style.cssText = 'position:absolute;left:0;right:0;height:' + H + 'px;top:' + (i * H) + 'px';
-      var u = document.createElement('div'); u.setAttribute('data-user-message-bubble', ''); u.style.whiteSpace = 'pre-wrap'; u.textContent = 'Question ' + i;
+      var u = document.createElement('div'); u.setAttribute('data-user-message-bubble', ''); u.style.whiteSpace = 'pre-wrap'; u.textContent = i === lo && window.fixtureBranch ? window.fixtureBranch : 'Question ' + i;
       var r = document.createElement('div'); r.setAttribute('data-response-body', '');
       var m = document.createElement('div'); m.setAttribute('data-markdown-copy', ''); var p = document.createElement('p'); p.textContent = 'Answer ' + i;
       m.appendChild(p); r.appendChild(m); t.appendChild(u); t.appendChild(r); inner.appendChild(t);

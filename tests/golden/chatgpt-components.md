@@ -2,6 +2,8 @@
 
 *Exported from ChatGPT on 2026-01-01. Source: https://chatgpt.com/c/test-0004*
 
+Coverage: Page messages only, history may be incomplete.
+
 ---
 
 ## You

@@ -2,6 +2,8 @@
 
 *Exported from Gemini on 2026-01-01. Source: https://gemini.google.com/app/test0001*
 
+Coverage: Page messages only, history may be incomplete.
+
 ---
 
 ## You

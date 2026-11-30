@@ -10,27 +10,14 @@
   <div class="top"><div class="brand"><span class="mark" aria-hidden="true"></span><p class="site" id="site">Chatmule</p></div><a class="by" href="https://circuitgarden.dev" target="_blank" rel="noopener">// circuitgarden.dev</a></div>
   <h1 id="title">Reading the chat on this tab…</h1>
   <p id="status" class="status" role="status"></p>
-  <div id="progress" class="progress" hidden><div class="bar"><span></span></div><p id="elapsed" class="elapsed"></p></div>
+  <p id="notice" class="status" role="status"></p>
 </header>
 
 <section id="whole" class="whole" hidden>
-  <button type="button" id="load" class="wide">Load the whole chat</button>
-  <p class="hint">Only the messages the page has loaded are included. Load the whole chat to add the older ones. The page fetches them from the chat site, and you can stop at any time.</p>
-</section>
-
-<section id="choose" class="choose" hidden>
-  <button type="button" id="chooseToggle" class="wide" aria-expanded="false" aria-controls="list">Choose messages</button>
-  <div id="picker" hidden>
-    <div class="pickbar">
-      <button type="button" id="all">Select all</button>
-      <button type="button" id="none">Select none</button>
-    </div>
-    <ul id="list" class="list"></ul>
-  </div>
+  <button type="button" id="load" class="wide">Load older messages</button>
 </section>
 
 <section id="buttons" class="actions" hidden aria-label="Export">
-<p id="partialNote" class="hint partial-note" hidden>The chat is still being read. Exporting now saves only what has been read so far.</p>
 <button type="button" class="primary" data-action="obsidian">Save to Obsidian</button>
 <div class="formats">
   <button type="button" data-action="markdown"><span class="ext">.md</span><span class="name">Markdown</span></button>
@@ -42,9 +29,27 @@
 </div>
 </section>
 
+<section id="choose" class="choose" hidden>
+  <button type="button" id="chooseToggle" class="wide" aria-expanded="false" aria-controls="picker">Choose messages</button>
+  <div id="picker" hidden>
+    <div class="pickbar">
+      <button type="button" id="all">Select all</button>
+      <button type="button" id="none">Select none</button>
+      <button type="button" id="reset">Reset choices</button>
+    </div>
+    <ul id="list" class="list" tabindex="0" aria-label="Messages"></ul>
+    <p id="moreMessages" class="hint" hidden>Scroll to see more messages.</p>
+  </div>
+</section>
+
 <footer>
-  <span>The extension sends nothing.</span>
-  <button type="button" id="settings" class="link">Settings</button>
+  <span>Your conversations are processed locally.</span>
+  <div class="footer-links">
+    <a class="by" href="https://lightsabersx2.github.io/chatmule/privacy.html" target="_blank" rel="noreferrer">Privacy</a>
+    <a class="by" href="https://github.com/lightsabersX2/chatmule" target="_blank" rel="noreferrer">Source</a>
+    <button type="button" id="settings" class="link">Settings</button>
+    <span id="version"></span>
+  </div>
 </footer>
 <script src="../src/core/render.js"></script>
 <script src="../src/core/settings.js"></script>

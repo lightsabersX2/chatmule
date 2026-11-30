@@ -24,7 +24,7 @@
     'box-sizing:border-box;padding:12px;border-radius:10px;background:#fff;color:#1d1d1f;border:1px solid #888;' +
     'box-shadow:0 6px 24px rgba(0,0,0,.35);font:14px/1.4 -apple-system,BlinkMacSystemFont,Roboto,sans-serif');
   panel.id = ID;
-  panel.appendChild(el('div', 'font-weight:600;margin-bottom:6px', 'Chatmule'));
+  panel.appendChild(el('div', 'font-weight:600;margin-bottom:6px', 'Chatmule · Experimental'));
   var status = el('div', 'margin-bottom:8px;color:#444', 'Reading the chat on this page.');
   panel.appendChild(status);
 
@@ -39,7 +39,7 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-    say('Saved ' + name + '.');
+    say('Download requested. Check your browser for ' + name + '.');
   }
 
   function copy(text) {
@@ -87,7 +87,7 @@
   function show(res, note) {
     model = res.model;
     var n = model.turns.length;
-    say(model.siteName + ': ' + n + ' message' + (n === 1 ? '' : 's') + ' found' + note);
+    say(model.siteName + ': ' + n + ' message' + (n === 1 ? '' : 's') + ' · ' + F.coverage(model) + note);
     formats();
   }
 
@@ -95,26 +95,25 @@
   var first;
   try { first = CE.extractConversation(document, location); } catch (e) { first = { ok: false, error: 'This page could not be read.' }; }
   if (!first.ok) { say(first.error); return; }
-  show(first, first.canLoadMore ? ' on the page so far.' : '.');
+  show(first, '.');
   if (!first.canLoadMore) return;
 
   var loading = false;
   var loadBtn;
-  button('Load the whole chat (scrolls the page)', function () {
+  button('Load older messages (scrolls the page)', function () {
     if (loading) { if (CE.cancel) CE.cancel(); return; }
     loading = true;
     loadBtn.textContent = 'Stop';
     CE.extractConversationAsync(document, location, {
-      onProgress: function (n) { if (loading) say('Reading the whole chat: ' + n + ' exchanges so far. Press Stop to keep what has been read.'); }
+      onProgress: function (n) { if (loading) say('Reading older messages: ' + n + ' exchanges so far. Press Stop to keep what has been read.'); }
     }).then(function (res) {
       loading = false;
-      loadBtn.textContent = 'Load the whole chat (scrolls the page)';
+      loadBtn.textContent = 'Load older messages (scrolls the page)';
       if (!res.ok) { say(res.error); return; }
-      if (res.model.partial) show(res, '. Stopped early, so older messages may be missing.');
-      else { show(res, '. This is the whole chat.'); loadBtn.remove(); }
+      show(res, '.');
     }, function () {
       loading = false;
-      loadBtn.textContent = 'Load the whole chat (scrolls the page)';
+      loadBtn.textContent = 'Load older messages (scrolls the page)';
       say('The whole chat could not be read.');
     });
   }, top);

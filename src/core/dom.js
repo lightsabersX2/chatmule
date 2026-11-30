@@ -39,16 +39,16 @@
   // A picture the page has already loaded is copied from the page into a data:
   // address through a canvas. Nothing is requested. If the browser refuses
   // (a picture from another site without permission), the picture stays a link.
-  var PIC_MIN = 64, PIC_SIDE = 1600, PIC_BUDGET = 24000000;
-  var pics = {}, picBytes = 0;
+  var PIC_MIN = 64, PIC_SIDE = 1600, PIC_BUDGET = 3000000;
+  var pics = Object.create(null), picBytes = 0, copyPictures = true;
 
   var widgets = [];
-  function resetPictures() { pics = {}; picBytes = 0; widgets = []; }
+  function resetPictures(copy) { pics = Object.create(null); picBytes = 0; widgets = []; copyPictures = copy !== false; }
 
   function grabPicture(img) {
     try {
       var w = img.naturalWidth, h = img.naturalHeight;
-      if (w < PIC_MIN || h < PIC_MIN || picBytes > PIC_BUDGET) return null;
+      if (w < PIC_MIN || h < PIC_MIN || picBytes >= PIC_BUDGET) return null;
       var k = Math.min(1, PIC_SIDE / Math.max(w, h));
       var c = img.ownerDocument.createElement('canvas');
       c.width = Math.max(1, Math.round(w * k));
@@ -59,6 +59,7 @@
       g.drawImage(img, 0, 0, c.width, c.height);
       var url = c.toDataURL('image/jpeg', 0.88);
       if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(url)) return null;
+      if (url.length > PIC_BUDGET - picBytes) return null;
       picBytes += url.length;
       return url;
     } catch (e) {
@@ -70,6 +71,7 @@
   var PIC_SCHEMES = ['http:', 'https:', 'blob:', 'data:'];
 
   function collectPictures(el, base) {
+    if (!copyPictures) return;
     Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
       var src = safeUrl(img.getAttribute('src'), base, PIC_SCHEMES);
       if (src && /^data:(?!image\/(png|jpeg|webp|gif))/i.test(src)) return;
@@ -86,30 +88,6 @@
     if (web) { var n = { t: 'img', src: web, alt: alt }; if (data) n.data = data; return n; }
     if (data) return { t: 'img', src: '', alt: alt, data: data };
     return { t: 'text', s: '[image' + (alt ? ': ' + alt : '') + ']' };
-  }
-
-  // Pictures that stayed unreadable (another site, no permission): the caller may fill them in
-  // from a screenshot of the visible page. Each entry is { src, img }, one per address.
-  function pendingPictures(els) {
-    var out = [], seen = {};
-    els.forEach(function (el) {
-      var base = el.ownerDocument.baseURI;
-      collectPictures(el, base);
-      Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
-        var src = safeUrl(img.getAttribute('src'), base, ['http:', 'https:']);
-        if (!src || pics[src] !== null || seen[src] || !img.complete) return;
-        if (img.naturalWidth < PIC_MIN || img.naturalHeight < PIC_MIN || picBytes > PIC_BUDGET) return;
-        seen[src] = true;
-        out.push({ src: src, img: img });
-      });
-    });
-    return out;
-  }
-
-  function storePicture(src, url) {
-    if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(url || '') || picBytes > PIC_BUDGET) return;
-    pics[src] = url;
-    picBytes += url.length;
   }
 
   function safeUrl(href, base, schemes) {
@@ -181,7 +159,8 @@
     var svg = svgDoc && svgDoc.documentElement;
     if (!svg || svg.nodeName.toLowerCase() !== 'svg' || svgDoc.getElementsByTagName('parsererror').length) return null;
     // Keep drawing elements only. As a picture an SVG cannot run code or load anything, this is a second lock.
-    Array.prototype.forEach.call(svgDoc.querySelectorAll('script,foreignObject,iframe,image'), function (n) { n.remove(); });
+    Array.prototype.forEach.call(svgDoc.querySelectorAll('script,style,foreignObject,iframe,image,animate,animateMotion,animateTransform,set,use'), function (n) { n.remove(); });
+    Array.prototype.forEach.call(svgDoc.querySelectorAll('a'), function (el) { el.replaceWith.apply(el, Array.from(el.childNodes)); });
     Array.prototype.forEach.call(svgDoc.querySelectorAll('*'), function (el) {
       Array.prototype.slice.call(el.attributes).forEach(function (at) {
         var name = at.name.toLowerCase();
@@ -196,6 +175,7 @@
       var w = collapse(t.textContent || '').trim().slice(0, 80);
       if (w && !seen[w] && labels.length < 60) { seen[w] = true; labels.push(w); }
     });
+    if (!copyPictures) return { src: '', labels: labels };
     var Serializer = (doc.defaultView && doc.defaultView.XMLSerializer) || XMLSerializer;
     var out = new Serializer().serializeToString(svg);
     return { src: 'data:image/svg+xml;base64,' + utf8ToBase64(out), labels: labels };
@@ -363,6 +343,8 @@
       return src ? '<img alt="' + escAttr(alt) + '" src="' + src + '"' + (style ? ' style="' + escAttr(style) + '"' : '') + '>' : '';
     }
     if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if (type === 'hidden' || type === 'password') return '';
       var shownText = el.value || el.getAttribute('placeholder') || '';
       return open('span') + escText(shownText) + '</span>';
     }
@@ -450,6 +432,7 @@
     var taken = [];
     function inside(el) { return taken.some(function (r) { return r !== el && r.contains(el); }); }
     function take(p) {
+      if (!copyPictures) return;
       var w = snapshotWidget(p[0], doc);
       if (!w) return;
       taken.push(p[0]);
@@ -850,5 +833,24 @@
     return blocks;
   }
 
-  CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, pendingPictures: pendingPictures, storePicture: storePicture };
+  function fitsMessage(el) {
+    var count = 0, text = 0, attributes = 0, depth = 0, node = el;
+    while (node) {
+      if (++count > 12000 || depth > 80) return false;
+      if (node.nodeType === 3 && (text += node.length) > 400000) return false;
+      if (node.attributes) {
+        for (var i = 0; i < node.attributes.length; i++) {
+          attributes += node.attributes[i].value.length;
+          if (attributes > 4000000) return false;
+        }
+      }
+      if (node.firstChild) { node = node.firstChild; depth++; continue; }
+      while (node !== el && !node.nextSibling) { node = node.parentNode; depth--; }
+      if (node === el) return true;
+      node = node.nextSibling;
+    }
+    return true;
+  }
+
+  CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, fitsMessage: fitsMessage };
 })(globalThis);

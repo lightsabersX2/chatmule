@@ -37,7 +37,7 @@ t('heading offset keeps turn headings above chat headings', () => {
 });
 t('obsidian note carries the LLM, source and who made it, and a safe file name', () => {
   const m = { siteId: 'claude', siteName: 'Claude', title: 'A: "quoted" #idea / plan', url: 'https://claude.ai/chat/abc?x=1', exportedAt: '2026-11-29T18:05:09.000Z', turns: [{ role: 'user', blocks: [P(T('Hi'))] }, { role: 'assistant', blocks: [P(T('Hello'))] }] };
-  const md = F.obsidian(m, {});
+  const md = F.obsidian(m, { messageCount: true });
   assert.ok(md.startsWith('---\ntype: chat-export\nllm: "Claude"\nsource: "Claude"\nsource-url: "https://claude.ai/chat/abc"\n'));
   assert.ok(/messages: 2\ncreated: 2026-11-\d\d \d\d:05\nmodified: 2026-11-\d\d \d\d:05\nstatus: inbox/.test(md));
   assert.ok(md.includes('status: inbox\ncreated-tool: chatmule\n---\n\n# A') && F.obsidian(m, { yourName: 'Robin' }).includes('status: inbox\ncreated-by: "robin"\ncreated-tool: chatmule\n'));
@@ -74,7 +74,7 @@ const model = {
 t('filename slug is safe', () => { assert.strictEqual(F.filename(model, 'md'), 'claude-2026-03-04-cafe-unicode-tags.md'); });
 t('markdown document', () => {
   const md = F.markdown(model);
-  assert.ok(md.startsWith('# Café: Ünïcode & <tags>?\n\n*Exported from Claude on 2026-03-04. Source: https://claude.ai/chat/abc*'));
+  assert.ok(md.startsWith('# Café: Ünïcode & \\<tags>?\n\n*Exported from Claude on 2026-03-04. Source: https://claude.ai/chat/abc*'));
   assert.ok(md.includes('## You\n\nHello\nthere') && md.includes('## Claude\n\nHi'));
 });
 t('json document has the expected shape and no query string', () => {
@@ -102,6 +102,7 @@ t('manifest checker flags extra permissions and weak CSP', () => {
   assert.deepStrictEqual(manifestProblems(good), []);
   assert.ok(manifestProblems(Object.assign({}, good, { permissions: ['cookies'] })).length);
   assert.ok(manifestProblems(Object.assign({}, good, { host_permissions: ['<all_urls>'] })).length);
+  assert.ok(manifestProblems({ ...good, optional_permissions: ['tabs'] }).length);
   assert.ok(manifestProblems(Object.assign({}, good, { content_security_policy: { extension_pages: "script-src 'self'" } })).length);
 });
 const chat = {
@@ -159,6 +160,22 @@ t('choosing messages keeps only the ticked ones and marks the file partial', () 
   assert.strictEqual(JSON.parse(F.json(part)).partial, true);
   assert.ok(!F.markdown(part).includes('First answer'));
   assert.strictEqual(F.pick(chat, [0, 1, 2]).partial, undefined);
+});
+t('Obsidian source URL preference applies to body and properties', () => {
+  const exportText = F.obsidian(model, { sourceUrl: false });
+  assert.ok(!exportText.includes('source-url:'));
+  assert.ok(!exportText.includes('claude.ai/chat/abc'));
+  const sparse = F.obsidian(model, { exportDate: false, messageCount: false });
+  assert.doesNotMatch(sparse, /^(?:created|modified|messages):/m);
+  assert.equal(JSON.parse(F.json(model, { exportDate: false })).exportedAt, undefined);
+});
+t('ordinary Markdown syntax pasted into a message stays literal', () => {
+  const m = { ...model, turns: [{ role: 'user', blocks: [{ t: 'raw', s: '# A heading\n* A list item\n[[A note]]' }] }] };
+  for (const result of [F.markdown(m), F.obsidian(m)]) {
+    assert.ok(result.includes(String.raw`\# A heading`));
+    assert.ok(result.includes(String.raw`\* A list item`));
+    assert.ok(result.includes(String.raw`\[\[A note\]\]`));
+  }
 });
 console.log('Unit tests passed (' + n + ')');
 

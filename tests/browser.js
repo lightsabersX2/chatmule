@@ -38,7 +38,8 @@ const CASES = [
   { file: 'chatgpt-virtual.html?throw', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0003', async: true, noGolden: true },
   // the page draws every turn when its window is made tall: read without scrolling
   { file: 'chatgpt-virtual.html?grow', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0003', async: true, noGolden: true },
-  { file: 'chatgpt-icons.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0007', noGolden: true }
+  { file: 'chatgpt-icons.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0007', noGolden: true },
+  { file: 'chatgpt-oversized.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/synthetic-oversize', noGolden: true }
 ];
 const SCRIPTS = ['src/core/render.js', 'src/core/dom.js', 'src/sites/registry.js', 'src/sites/chatgpt.js',
   'src/sites/claude.js', 'src/sites/gemini.js', 'src/sites/grok.js', 'src/sites/google-ai.js', 'src/inject.js'];
@@ -75,6 +76,7 @@ const pagePath = path.join(tmp, 'run.html');
 fs.writeFileSync(pagePath, page);
 
 const r = spawnSync(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND',
   '--allow-file-access-from-files', '--user-data-dir=' + path.join(tmp, 'profile'),
   '--virtual-time-budget=180000', '--dump-dom', 'file://' + pagePath], { encoding: 'utf8', timeout: 120000, maxBuffer: 1 << 26 });
 const m = /<pre id="out">([\s\S]*?)<\/pre>/.exec(r.stdout || '');
@@ -119,8 +121,8 @@ check('chatgpt: table with escaped pipe', /\| No \\\| never \|/.test(gmd));
 check('chatgpt: ordered list starts at 3', /\n3\. Third step/.test(gmd));
 check('chatgpt: javascript: link dropped', !/javascript:/.test(gmd) && /click/.test(gmd));
 check('chatgpt: blob image replaced by placeholder', /\\\[image: chart\\\]/.test(gmd));
-check('chatgpt: remote image kept as link', /!\[diagram\]\(https:\/\/chatgpt\.com\/img\/1\.png\)/.test(gmd));
-check('chatgpt: user text verbatim', /How do I sort a list of dicts by "age" in Python\?\nI want #1 speed and \$5/.test(gmd));
+check('chatgpt: remote image kept as a passive link', !/!\[/.test(gmd) && /\[Image: diagram\]\(https:\/\/chatgpt\.com\/img\/1\.png\)/.test(gmd));
+check('chatgpt: user text content and line breaks preserved', gmd.includes('How do I sort a list of dicts by "age" in Python?\nI want #1 speed and \\$5'));
 check('chatgpt: sr-only labels dropped', !/said:/.test(gmd));
 check('chatgpt (new layout): 4 turns, table, heading, user text', gn.turns.length === 4 && /## Packing list|#### Packing list/.test(F.markdown(gn)) && /\| Socks \| 2 \|/.test(F.markdown(gn)) && /Make a packing list\nfor two days\./.test(F.markdown(gn)) && !/Copy/.test(F.markdown(gn)));
 const vi = results[4].model;
@@ -132,8 +134,8 @@ check('stop: popup stop returns a partial chat, fewer than 80 turns', st.model.p
 check('stop: scroll position put back after a popup stop', st.scrollAfter === st.scrollBefore);
 check('stop: scrolling the page yourself stops the read', wh.model.partial === true && wh.model.turns.length < 80);
 check('stop: after you scroll, the page is left where it is', wh.scrollAfter !== wh.scrollBefore);
-check('visible read: never scrolls, and says more can be loaded', vis.scrollAfter === vis.scrollBefore && vis.canLoadMore === true && vis.model.turns.length < 80 && !vis.model.partial);
-check('whole read: not marked partial', !vi.partial);
+check('visible read: never scrolls, and says more can be loaded', vis.scrollAfter === vis.scrollBefore && vis.canLoadMore === true && vis.model.turns.length < 80 && vis.model.coverage === 'visible' && vis.model.partial);
+check('whole read: completeness stays uncertain without platform evidence', vi.coverage === 'uncertain' && vi.partial === true);
 const co = results[9].model, cmd = F.markdown(co), chtml = F.html(co);
 const fig = co.turns[1].blocks.map(function find(b) { return b.t === 'figure' ? b : b.c && b.c.map ? b.c.map(find).find(Boolean) : null; }).find(Boolean);
 const svgOut = fig ? Buffer.from(fig.src.split(',')[1], 'base64').toString('utf8') : '';
@@ -141,6 +143,8 @@ check('components: chart kept as a cleaned SVG picture', !!fig && /^data:image\/
 check('components: chart cleaned (no script, handler or outside link)', !/<script|onload|chatgpt\.com/.test(svgOut));
 check('components: words in the chart listed in Markdown', /\\\[Chart\. Text in the chart: Planning, Building, Åäö & more\\\]/.test(cmd));
 check('components: chart shown in the web page from inside the file', /<img alt="[^"]*" src="data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+"/.test(chtml) && /img-src data:/.test(chtml) && !/src="https?:/.test(chtml));
+check('components: turning off pictures removes chart images but keeps their text',
+  !/<img/i.test(F.html(co, { pictures: false })) && /Planning/.test(F.html(co, { pictures: false })));
 check('components: row becomes label and value on one line', /Hours saved per week: \*\*10 h\*\*/.test(cmd));
 check('components: slider value and range kept', /\*Slider set to 10 \(range 0 to 40\)\*/.test(cmd));
 check('components: two bold pieces joined with a space', /\*\*270 000 kr\*\*/.test(cmd));
@@ -183,12 +187,15 @@ check('gemini: maths from data-math', /\$\\pi r\^2\$/.test(F.markdown(ge)) && /\
 check('gemini: title from first message', ge.title === 'Write hello world in Go');
 
 fs.rmSync(tmp, { recursive: true, force: true });
-check('no-scroll read: all 40 exchanges in order, not partial, scroll position unchanged', gr.model.turns.length === 80 && !gr.model.partial && gr.scrollAfter === gr.scrollBefore && Array.from({ length: 40 }, (_, i) => 'Question ' + i).every((q, i) => F.markdown(gr.model).indexOf(q + '\n') !== -1 && (i === 0 || F.markdown(gr.model).indexOf(q + '\n') > F.markdown(gr.model).indexOf('Question ' + (i - 1) + '\n'))));
+check('no-scroll read: all 40 exchanges in order, uncertain coverage, scroll position unchanged', gr.model.turns.length === 80 && gr.model.coverage === 'uncertain' && gr.scrollAfter === gr.scrollBefore && Array.from({ length: 40 }, (_, i) => 'Question ' + i).every((q, i) => F.markdown(gr.model).indexOf(q + '\n') !== -1 && (i === 0 || F.markdown(gr.model).indexOf(q + '\n') > F.markdown(gr.model).indexOf('Question ' + (i - 1) + '\n'))));
 const ic = results[18].model, icm = F.markdown(ic), ich = F.html(ic);
 check('icons: ticks and crosses in a table become characters', /\| Plan \| \u2713 \|  \|/.test(icm) && /\| Build \| \u2717 \| \u2713 \|/.test(icm) && /<td>\u2713<\/td>/.test(ich));
 check('icons: a card keeps its icon as a drawing, and only plain shapes', /<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px[^"]*"><path d="M3 3h18v18H3z"><\/path><\/svg>/.test(ich) && !/<use|href="other/.test(ich));
 check('cards: a growing label keeps its room and a bar keeps its share of the width', /flex-grow:1/.test(ich) && /width:26\.6\d?%|width:2[5-7](\.\d+)?%/.test(ich));
 check('sources: a source chip stays in its sentence as a name, without a picture', /The feature is in beta\. \(Example Help \+1\)/.test(icm) && !/\[image|favicons/i.test(icm) && !/favicons|\[Image/.test(ich));
 check('document: a separate text keeps its label and box', /<section class="doc"><div class="doc-h"><span>Writing<\/span>/.test(ich) && /\*Writing\*\n\n### Handover/.test(icm) && !/Copy/.test(icm));
+const oversized = results[CASES.findIndex(c => c.file === 'chatgpt-oversized.html')];
+check('oversized message stops before copying and marks the retained excerpt', oversized.ok && oversized.model.coverage === 'limited' &&
+  oversized.model.turns.length === 1 && F.markdown(oversized.model).includes('Keep this short message.'));
 if (failed) { console.error(failed + ' browser check(s) failed'); process.exit(1); }
 console.log('Browser tests passed (' + CASES.length + ' fixtures, real Chrome ' + (spawnSync(CHROME, ['--version'], { encoding: 'utf8' }).stdout || '').trim() + ')');

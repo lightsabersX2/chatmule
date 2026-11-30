@@ -25,13 +25,22 @@ const body = FILES.map((f) => squeeze(fs.readFileSync(path.join(root, f), 'utf8'
 const code = '(function(globalThis){\n' + body + '\n})({});';
 const url = 'javascript:' + encodeURIComponent(code);
 
-fs.mkdirSync(path.join(root, 'bookmarklet'), { recursive: true });
-fs.writeFileSync(path.join(root, 'bookmarklet/export-bookmarklet.js'), code + '\n');
-fs.writeFileSync(path.join(root, 'bookmarklet/bookmarklet.url'), url + '\n');
-
 const page = fs.readFileSync(path.join(root, 'scripts/bookmarklet-page.template.html'), 'utf8')
   .replace('{{URL_TEXT}}', url)
   .replace('{{URL_HREF}}', url.replace(/&/g, '&amp;').replace(/"/g, '&quot;'))
   .replace('{{BYTES}}', String(Buffer.byteLength(url)));
-fs.writeFileSync(path.join(root, 'bookmarklet.html'), page);
-console.log('bookmarklet built:', Buffer.byteLength(url), 'bytes as a URL');
+const artifacts = [
+  ['bookmarklet/export-bookmarklet.js', code + '\n'],
+  ['bookmarklet/bookmarklet.url', url + '\n'],
+  ['bookmarklet.html', page]
+];
+if (process.argv.includes('--check')) {
+  for (const [file, contents] of artifacts) {
+    if (fs.readFileSync(path.join(root, file), 'utf8') !== contents) throw new Error('Bookmarklet artifact differs: ' + file);
+  }
+  console.log('Bookmarklet artifacts match the current source.');
+} else {
+  fs.mkdirSync(path.join(root, 'bookmarklet'), { recursive: true });
+  for (const [file, contents] of artifacts) fs.writeFileSync(path.join(root, file), contents);
+  console.log('Bookmarklet built:', Buffer.byteLength(url), 'bytes as a URL');
+}
