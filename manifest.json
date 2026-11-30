@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chatmule: AI Chat Exporter",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Chatmule saves the AI chat you have open as Markdown, PDF, a web page, text or JSON. Works on ChatGPT, Claude, Gemini and Grok.",
   "permissions": [
     "activeTab",

@@ -1,6 +1,6 @@
 {
   "name": "chatmule",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Exports ChatGPT, Claude, Gemini, Grok and Google AI Mode chats locally. No network, no dependencies.",
   "scripts": {
