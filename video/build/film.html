@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chatmule launch film</title>
+<style>
+  :root{--paper:#f4e6c8;--paper-deep:#ecd9b2;--ink:#2a2622;--navy:#1d4347;--rust:#a13a25;--mustard:#e2a83e;
+    --sans:"Avenir Next",system-ui,sans-serif;--caps:"Avenir Next Condensed","Avenir Next",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#3f8f93}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  #stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 240px rgba(60,30,10,.35);pointer-events:none;z-index:50}
+  #sky{position:absolute;top:0;left:0;height:1920px;max-width:none}
+  .scene{position:absolute;inset:0;opacity:0}
+  /* A painted scene reaches the lower edge of the frame, and its sky fades into the shared sky above it. */
+  .land{position:absolute;left:0;max-width:none}
+  .land{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 210px);mask-image:linear-gradient(180deg,transparent 0,#000 210px)}
+  .cut{position:absolute}
+  /* Scene 1: the wanted poster */
+  #poster{position:absolute;left:150px;top:560px;width:780px;height:880px;background:var(--paper-deep);border:7px solid var(--navy);border-radius:10px;
+    box-shadow:16px 20px 0 rgba(42,38,34,.7);transform-origin:50% 40%}
+  #poster::before{content:"";position:absolute;inset:14px;border:2.5px solid var(--navy);border-radius:4px}
+  .nail{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--ink);opacity:.8}
+  #wanted{position:absolute;left:0;right:0;top:44px;text-align:center;font:800 158px/1 var(--caps);letter-spacing:.05em;padding-left:.05em;color:var(--rust);transform-origin:50% 55%}
+  #stars{position:absolute;left:0;right:0;top:240px;text-align:center;font:700 44px/1 var(--caps);letter-spacing:.9em;color:var(--navy);padding-left:.9em}
+  #portrait{position:absolute;left:150px;top:330px;width:480px;height:501px}
+  #portrait img{position:absolute;inset:0;width:100%;height:100%;border-radius:18px}
+  #gone{position:absolute;inset:0;border:5px dashed var(--navy);border-radius:22px;opacity:0}
+  /* Words sit on paper plates, so they read on any picture. */
+  .plate{display:inline-block;background:var(--paper);border:5px solid var(--ink);border-radius:24px;box-shadow:7px 8px 0 var(--ink);padding:10px 22px 14px}
+  .w{display:inline-block;padding:2px 18px 6px;margin:0 -5px;border-radius:14px}
+  .w.on{background:var(--rust);color:var(--paper)}
+  #cap{position:absolute;left:30px;right:30px;top:300px;text-align:center;font:800 90px/1.2 var(--sans);color:var(--navy);z-index:40;letter-spacing:-.012em}
+  /* Scene 3: the five chat sites */
+  #sites{position:absolute;left:0;right:0;top:262px;text-align:center}
+  #sites .row{opacity:0;margin-bottom:14px;font:800 80px/1.15 var(--sans);color:var(--navy);letter-spacing:-.012em}
+  #sites .lead{font-size:60px}
+  #sites .plate{padding:6px 18px 10px;border-radius:20px}
+  /* Scene 4: the real demo */
+  .shot{position:absolute;border-radius:26px}
+  #ring{position:absolute;border:8px solid var(--mustard);border-radius:22px;opacity:0;box-shadow:0 0 0 6px rgba(226,168,62,.35)}
+  /* Scene 5 */
+  #nots{position:absolute;left:0;right:0;top:900px;text-align:center}
+  #nots .row{opacity:0;margin-bottom:26px;text-wrap:balance;font:800 58px/1.15 var(--sans);color:var(--navy);letter-spacing:-.012em}
+  #nots .x{display:inline-block;color:var(--rust);font-weight:800;margin-right:6px;transform-origin:50% 55%}
+  #free{position:absolute;left:30px;right:30px;top:625px;text-align:center;font:800 78px/1.2 var(--sans);color:var(--navy);letter-spacing:-.012em;opacity:0;z-index:41}
+  #url{position:absolute;left:40px;right:40px;top:800px;text-align:center;z-index:41;opacity:0}
+  #url span{display:inline-block;background:var(--mustard);color:var(--ink);border:6px solid var(--ink);border-radius:22px;box-shadow:8px 9px 0 var(--ink);
+    font:800 74px/1 var(--sans);padding:30px 34px 34px;letter-spacing:-.012em}
+</style>
+<div id="stage">
+  <img id="sky" src="../art/sky.jpg" alt="">
+  <div class="scene" id="s1">
+    <img class="land" id="canyon" src="../art/scene-canyon.jpg" data-top="420" data-h="1500" alt="">
+    <div id="poster">
+      <i class="nail" style="left:30px;top:30px"></i><i class="nail" style="right:30px;top:30px"></i><i class="nail" style="left:30px;bottom:30px"></i><i class="nail" style="right:30px;bottom:30px"></i>
+      <div id="wanted">WANTED</div><div id="stars">★★★</div>
+      <div id="portrait"><div id="gone"></div><img id="chat" src="../capture/window-start.png" alt=""></div>
+    </div>
+  </div>
+  <div class="scene" id="s2"><img class="land" id="delivery" src="../art/scene-delivery.jpg" data-top="520" data-h="1400" alt=""><img class="cut" id="mark2" src="../art/wordmark.png" style="left:190px;top:468px;width:700px" alt=""></div>
+  <div class="scene" id="s3">
+    <img class="land" id="overlook" src="../art/scene-overlook.jpg" data-top="930" data-h="990" alt="">
+    <div id="sites"><div class="row lead"></div><div class="row"></div><div class="row"></div><div class="row"></div><div class="row"></div><div class="row"></div></div>
+  </div>
+  <div class="scene" id="s4">
+    <img class="shot" id="win0" src="../capture/window-start.png" style="left:36px;top:520px;width:770px" alt="">
+    <img class="shot" id="win1" src="../capture/window-html.png" style="left:36px;top:520px;width:770px" alt="">
+    <img class="shot" id="win2" src="../capture/window-obsidian.png" style="left:36px;top:520px;width:770px" alt="">
+    <img class="shot" id="pop" src="../capture/pop-start.png" style="left:524px;top:1010px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35)" alt="">
+    <div id="ring"></div>
+  </div>
+  <div class="scene" id="s5">
+    <img class="cut" id="badge" src="../art/badge.png" style="left:250px;top:290px;width:580px" alt="">
+    <div id="nots"><div class="row"></div><div class="row"></div><div class="row"></div></div>
+  </div>
+  <div class="scene" id="s6">
+    <img src="../art/sky-sunset.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1750px" alt="">
+    <img class="land" id="sunset" src="../art/scene-sunset.jpg" data-top="400" data-h="1520" alt=""><img class="land" id="far" src="../art/scene-sunset-far.jpg" data-top="400" data-h="1520" alt="">
+    <img class="cut" id="mark6" src="../art/wordmark.png" style="left:90px;top:262px;width:900px" alt="">
+  </div>
+  <div id="free"><span class="plate">100% free of charge.</span></div>
+  <div id="url"><span>circuitgarden.dev/tools</span></div>
+  <div id="cap"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };  // soft in and out
+const out = x => 1 - Math.pow(1 - clamp(x), 3);                     // soft landing
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+let W = [], L = {}, G = [], T = {}, END = 34.5, LIFT = 26.46;
+
+function setup(words, lines, end, lift) {
+  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l);
+  const first = n => W.find(w => w.line === n).start;
+  T = { s2: first(3) - 0.28, s3: first(5) - 0.3, s4: first(6) - 0.32, s5: first(7) - 0.3, s6: first(10) - 0.36 };
+  document.querySelectorAll('.land').forEach(im => {
+    Object.assign(im.style, { top: im.dataset.top + 'px', height: im.dataset.h + 'px' });
+  });
+  // Caption groups: at most three words, a new group after punctuation. Line 5 is carried by the list in scene 3, lines 7 to 9 by the list in scene 5,
+  // and the address in line 11 is the pill.
+  for (const n of Object.keys(L).map(Number)) {
+    if (n === 5 || (n >= 7 && n <= 9)) continue;
+    let seg = [];
+    const flush = () => {
+      if (!seg.length) return;
+      const size = Math.ceil(seg.length / Math.ceil(seg.length / 3));
+      for (let i = 0; i < seg.length; i += size) G.push({ line: n, words: seg.slice(i, i + size) });
+      seg = [];
+    };
+    for (const w of W.filter(w => w.line === n)) {
+      if (w.word.includes('circuitgarden')) { flush(); G.push({ line: n, words: [w], url: true }); continue; }
+      seg.push(w); if (/[,.:]$/.test(w.word)) flush();
+    }
+    flush();
+  }
+  G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + 0.3; });
+  const s5 = W.filter(w => w.line === 5), rows = [...document.querySelectorAll('#sites .row')];
+  let i = 0;
+  [3, 1, 1, 1, 1, 4].forEach((n, r) => { rows[r].ws = s5.slice(i, i + n); i += n;
+    rows[r].innerHTML = '<span class="plate">' + rows[r].ws.map(w => `<span class="w">${w.word.replace(/[,.]$/, '')}</span>`).join(' ') + '</span>'; });
+  [...document.querySelectorAll('#nots .row')].forEach((r, k) => { r.ws = W.filter(w => w.line === 7 + k);
+    r.innerHTML = '<span class="plate"><span class="x">✕</span>' + r.ws.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; });
+}
+
+function scene(el, t, a, b, fade = 0.5) {
+  const i = ease(ramp(t, a, a + fade)), o = b == null ? 0 : ease(ramp(t, b, b + fade)), v = Math.min(i, 1 - o);
+  el.style.opacity = v; el.style.visibility = v > 0.001 ? 'visible' : 'hidden';
+}
+// Drift a painted scene sideways: its left edge moves from x0 to x1 pixels between a and b, with an optional slow push in.
+function pan(id, t, a, b, x0, x1, zoom = 0, ox = '50%') {
+  const im = $(id), x = x0 + (x1 - x0) * ease(ramp(t, a, b)), s = 1 + zoom * ease(ramp(t, a, b));
+  im.style.transformOrigin = `${ox} 60%`; im.style.transform = `translateX(${x}px) scale(${s})`;
+}
+const lit = (sp, w, nx, end, t) => { sp.className = 'w' + (t >= w.start - 0.03 && t < (nx ? nx.start - 0.03 : end) ? ' on' : ''); sp.style.opacity = t >= w.start - 0.03 ? 1 : 0.5; };
+
+function draw(t) {
+  $('sky').style.transform = `translateX(${-1500 - 14 * t}px)`;
+
+  // 1. A wanted poster in an empty desert. It is on screen at the first frame.
+  scene($('s1'), t, -1, T.s2); pan('canyon', t, 0, T.s2 + 0.6, -620, -760);
+  // The poster leaves first, downward, so no text hangs over the next picture.
+  const leave = ease(ramp(t, T.s2 - 0.12, T.s2 + 0.3));
+  $('poster').style.transform = `translateY(${leave * 240}px) scale(${0.9 - 0.03 * ease(ramp(t, 0, 4.2))}) rotate(${-1.2 + 0.6 * ease(ramp(t, 0, 4.2)) + 3 * leave}deg)`; $('poster').style.opacity = 1 - leave;
+  $('wanted').style.transform = `scale(${1.1 - 0.1 * out(ramp(t, 0, 0.4))})`;
+  const seen = W.find(w => w.line === 2).start, gone = ease(ramp(t, seen + 0.15, seen + 1.25));
+  $('chat').style.opacity = 1 - 0.93 * gone; $('chat').style.filter = `sepia(${0.25 + 0.3 * gone})`; $('gone').style.opacity = gone;
+
+  // 2. The mule on the trail.
+  scene($('s2'), t, T.s2, T.s3); pan('delivery', t, T.s2, T.s3 + 0.6, -90, -260);
+  const name = W.find(w => w.line === 3 && /Chatmule/.test(w.word)).start;  // the name gets its sign as it is spoken
+  $('mark2').style.opacity = ease(ramp(t, name - 0.05, name + 0.3)); $('mark2').style.transform = `translateY(${-30 * (1 - out(ramp(t, name - 0.05, name + 0.45)))}px)`;
+
+  // 3. The mule looks out over the desert while the five chat sites are named, each lit on its word.
+  scene($('s3'), t, T.s3, T.s4); pan('overlook', t, T.s3, T.s4 + 0.6, -30, -160);
+  document.querySelectorAll('#sites .row').forEach(r => {
+    const a = r.ws[0].start - 0.08; r.style.opacity = ease(ramp(t, a, a + 0.16)) * (1 - ease(ramp(t, T.s4 - 0.1, T.s4 + 0.15))); r.style.transform = `translateY(${12 * (1 - out(ramp(t, a, a + 0.22)))}px)`;
+    [...r.firstChild.children].forEach((sp, i) => lit(sp, r.ws[i], r.ws[i + 1], r.ws[i].end + 0.12, t));
+  });
+
+  // 4. The real popup and the sample chat from the website demo.
+  scene($('s4'), t, T.s4, T.s5); $('s4').style.transform = `translateY(${70 * (1 - out(ramp(t, T.s4, T.s4 + 0.6)))}px)`;
+  const file = W.find(w => w.line === 6 && /file/.test(w.word)).start, obs = W.find(w => w.line === 6 && /Obsidian/.test(w.word)).start;
+  const a1 = ease(ramp(t, file + 0.1, file + 0.55)), a2 = ease(ramp(t, obs + 0.12, obs + 0.57));
+  // The windows differ in height, so the one underneath stays until the new one is nearly in.
+  $('win0').style.opacity = 1 - ease(ramp(a1, 0.6, 1)); $('win1').style.opacity = a1 * (1 - ease(ramp(a2, 0.6, 1))); $('win2').style.opacity = a2;
+  // Button boxes in pop-start.png (680 px wide), shown at 520 px: the .html button, then Save to Obsidian.
+  const k = 520 / 680, early = t < obs - 0.2, box = early ? [452, 376, 192, 122] : [36, 256, 608, 100];
+  const pulse = early ? ramp(t, file - 0.22, file + 0.5) : ramp(t, obs - 0.2, obs + 0.55);
+  Object.assign($('ring').style, { left: 524 + box[0] * k - 8 + 'px', top: 1010 + box[1] * k - 8 + 'px', width: box[2] * k + 16 + 'px', height: box[3] * k + 16 + 'px',
+    opacity: pulse > 0 && pulse < 1 ? Math.sin(pulse * Math.PI) : 0 });
+
+  // 5. Three things he will not do. The mule does not move.
+  scene($('s5'), t, T.s5, T.s6);
+  $('badge').style.transform = `scale(${1 + 0.045 * ease(ramp(t, T.s5, T.s6))})`;
+  document.querySelectorAll('#nots .row').forEach(r => {
+    const a = r.ws[0].start - 0.08, end = r.ws[r.ws.length - 1], x = r.firstChild.firstChild;
+    r.style.opacity = ease(ramp(t, a, a + 0.16)); r.style.transform = `translateY(${12 * (1 - out(ramp(t, a, a + 0.22)))}px)`;
+    // The cross is stamped on the line's last word.
+    x.style.opacity = t >= end.start + 0.05 ? 1 : 0.25; x.style.transform = `scale(${t < end.start + 0.05 ? 1 : 1.6 - 0.6 * out(ramp(t, end.start + 0.05, end.start + 0.3))})`;
+    [...r.firstChild.children].slice(1).forEach((sp, i) => lit(sp, r.ws[i], r.ws[i + 1], r.ws[i].end + 0.12, t));
+  });
+
+  // 6. The mule walks into the sunset. The view drifts toward the sun, and when the song has lifted he is far down the road.
+  scene($('s6'), t, T.s6, null);
+  pan('sunset', t, T.s6, END, -990, -1290); pan('far', t, T.s6, END, -990, -1290);
+  $('far').style.opacity = ease(ramp(t, LIFT + 1.3, LIFT + 3.1));
+  const u = W.find(w => /circuitgarden/.test(w.word)), bump = Math.sin(ramp(t, LIFT, LIFT + 0.5) * Math.PI);
+  $('url').style.opacity = ease(ramp(t, u.start - 0.08, u.start + 0.14));
+  $('url').style.transform = `translateY(${14 * (1 - out(ramp(t, u.start - 0.08, u.start + 0.2)))}px) scale(${1 + 0.04 * bump})`;
+  // Once the voice has finished, the offer stays on screen beside the address.
+  $('free').style.opacity = ease(ramp(t, LIFT - 0.05, LIFT + 0.3)); $('free').style.transform = `translateY(${12 * (1 - out(ramp(t, LIFT - 0.05, LIFT + 0.4)))}px)`;
+
+  // Captions: each word lights when it is spoken.
+  const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);
+  if (!gr || gr.url) { cap.innerHTML = ''; cap.g = null; return; }
+  cap.style.top = (gr.line >= 10 ? 625 : 300) + 'px';
+  if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
+  [...cap.firstChild.children].forEach((sp, i) => lit(sp, gr.words[i], gr.words[i + 1], gr.end, t));
+  const e = ramp(t, gr.start, gr.start + 0.14); cap.style.opacity = ease(e); cap.style.transform = `translateY(${10 * (1 - out(e))}px)`;
+}
+// Live preview: open build/film.html?preview from a local web server. The film plays with its sound, and the slider scrubs it.
+if (location.search.includes('preview')) (async () => {
+  const j = u => fetch(u).then(r => r.json()), V = '../voice/takes/adam/';
+  const [words, lines, cues] = await Promise.all([j(V + 'words.json'), j(V + 'lines.json'), j('../audio/cues.json')]);
+  setup(words, lines, 34.5, cues.lift);
+  document.documentElement.style.cssText = 'width:auto;height:auto;background:#222'; document.body.style.cssText = 'width:auto;height:auto;background:#222;overflow:hidden';
+  const fit = () => { const k = Math.max(0.05, Math.min(innerWidth / 1080, (innerHeight - 70) / 1920));
+    Object.assign($('stage').style, { transform: `scale(${k})`, transformOrigin: '0 0', marginLeft: (innerWidth - 1080 * k) / 2 + 'px' }); };
+  fit(); addEventListener('resize', fit); setTimeout(fit, 300);
+  const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;gap:12px;align-items:center;padding:0 16px;background:#111;color:#eee;font:15px system-ui;z-index:99';
+  bar.innerHTML = '<button id="pp" style="font:15px system-ui;padding:6px 14px">Play</button><input id="seek" type="range" min="0" max="34.5" step="0.01" value="0" style="flex:1"><span id="clock" style="width:70px">0.00 s</span>';
+  document.body.append(bar);
+  const au = new Audio('../audio/mix.wav'), seek = $('seek');
+  $('pp').onclick = () => { au.paused ? au.play() : au.pause(); $('pp').textContent = au.paused ? 'Play' : 'Pause'; };
+  seek.oninput = () => { au.currentTime = +seek.value; };
+  (function loop() { const t = au.currentTime; draw(t); if (!au.paused) seek.value = t; $('clock').textContent = t.toFixed(2) + ' s'; requestAnimationFrame(loop); })();
+})();
+</script>

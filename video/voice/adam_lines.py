@@ -1,0 +1,134 @@
+"""Chatmule launch film: render every script line in Adam Overserious on Ming, several seeds per line, transcribe each take
+and measure it against Adam's preferred read. Copied from project/voicelab/scripts/parival_lab_films.py. Never plays audio.
+  HF_HUB_OFFLINE=1 .venv/bin/python -I <this file> <voicelab dir> <out dir> <ming snapshot> <asr snapshot>"""
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import mlx.core as mx
+import numpy as np
+from mlx_audio.audio_io import write
+from mlx_audio.stt.utils import load_model as load_stt
+from mlx_audio.tts.models.bailingmm.bailingmm import ming3_instruction
+from mlx_audio.tts.utils import load_model
+
+# (text, energy, pause after in seconds). E2 for body lines, E1 for the call to action.
+FILMS = {
+    "chatmule": [
+        ("Wanted: your best AI chat.", "E2", 0.3),
+        ("Last seen somewhere in a sidebar.", "E2", 0.7),
+        ("This is Chat Mule.", "E2", 0.3),  # written as two words: "Chatmule" in this short line came out as "ChatML" on three seeds
+        ("He brings it home.", "E2", 0.5),
+        ("He works with Chat G P T, Claude, Gemini, Grok, and Google AI Mode.", "E2", 0.45),
+        ("Save the open chat as a file, or send it to Obsidian.", "E2", 0.7),
+        ("He will not ask for an account.", "E2", 0.35),
+        ("He doesn't go online on his own.", "E2", 0.35),
+        ("And he won't ask for a tip.", "E2", 0.8),
+        ("Chatmule is one hundred percent free of charge.", "E1", 0.45),
+        ("Visit circuit garden dot dev slash tools to learn more.", "E1", 0.3),
+    ],
+}
+ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
+SEEDS = (7, 42, 11)
+# Second pass: python ... <asr> retry  renders three more seeds for the lines listed in retry.json, and keeps the first pass.
+RETRY = len(sys.argv) > 5
+if RETRY: SEEDS = tuple(int(x) for x in __import__("os").environ.get("SEEDS", "3,11,23").split(","))
+R = 16000
+
+
+def words(text):
+    t = text.lower().replace("%", " percent ").replace("100", "one hundred").replace("chatgpt", "chat g p t").replace(".dev", " dot dev").replace("/", " slash ")
+    for v in ("chat mule", "chatmul ", "chat mool", "chatmool", "chatmew", "chat-mule"): t = t.replace(v, "chatmule ")
+    for v in ("grock", "groc ", "grokk"): t = t.replace(v, "grok ")
+    for v in ("cloud", "claw", "clawed", "clod"): t = t.replace(v, "claude")
+    t = t.replace("circuitgarden", "circuit garden").replace("scene", "seen")
+    return re.findall(r"[a-z']+", t.replace("-", " "))
+
+
+def syl(text):
+    n = 0
+    for w in words(text):
+        k = len(re.findall(r"[aeiouy]+", w)) - (1 if w.endswith("e") and not w.endswith("le") and len(w) > 3 else 0)
+        n += max(1, k) + (1 if w == "ai" else 0)
+    return n
+
+
+def measure(path, text):
+    a = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path), "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
+                                     capture_output=True, check=True).stdout, dtype=np.float32)
+    hop = int(0.05 * R)
+    lev = np.array([np.sqrt((a[i:i + hop] ** 2).mean()) for i in range(0, len(a) - hop, hop)])
+    db = 20 * np.log10(lev + 1e-9)
+    speech = db > db.max() - 30
+    first, last = int(np.argmax(speech)), len(speech) - int(np.argmax(speech[::-1]))
+    inner = speech[first:last]
+    fr = int(0.03 * R); f0 = []
+    for i in range(first * hop, last * hop - fr * 2, fr):
+        s = a[i:i + fr * 2] - a[i:i + fr * 2].mean()
+        if np.sqrt((s ** 2).mean()) < lev.max() * 0.08:
+            f0.append(np.nan); continue
+        c = np.correlate(s, s, "full")[len(s) - 1:]
+        lo, hi = int(R / 350), int(R / 65)
+        lag = lo + int(np.argmax(c[lo:hi]))
+        f0.append(R / lag if c[lag] > 0.5 * c[0] else np.nan)
+    f0 = np.array(f0); v = f0[~np.isnan(f0)]
+    if len(v) < 6:
+        return dict(ok=False)
+    st = 12 * np.log2(f0 / np.median(v))
+    moves = np.abs(np.diff(st)); moves = moves[~np.isnan(moves)]; moves = moves[moves < 4]
+    tail = v[-max(3, len(v) // 5):]
+    gaps, run = [], 0
+    for x in inner:  # silences inside the line, in seconds
+        if not x: run += 1
+        elif run: gaps.append(run * 0.05); run = 0
+    return dict(ok=True, seconds=round((last - first) * 0.05, 2), syl_per_s=round(syl(text) / max(inner.sum() * 0.05, 0.1), 2),
+                pitch_hz=round(float(np.median(v)), 1), range_st=round(float(12 * np.log2(np.percentile(v, 95) / np.percentile(v, 5))), 1),
+                jumps_st=round(float(moves.mean()), 2) if len(moves) else 0.0,
+                end_st=round(float(12 * np.log2(np.median(tail) / np.median(v))), 1), longest_gap=round(max(gaps), 2) if gaps else 0.0,
+                trim=[round(first * 0.05, 2), round(last * 0.05, 2)])
+
+
+voicelab, out = Path(sys.argv[1]), Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=True)
+wav = voicelab / "voices" / "adam-overserious" / "adam-overserious.wav"
+ref = dict(ref_audio=str(wav), ref_text=json.loads(wav.with_suffix(".json").read_text())["text"])
+# Voice F (Adam's pick on 2026-11-22 for sounding most like his real accent): the Swedish reference plus five seconds of
+# his own English recording, and a written accent instruction in place of the energy controls. Set VOICE=F to use it.
+import os
+VOICE_F = os.environ.get("VOICE") == "F"
+if VOICE_F:
+    mixed = Path(os.environ["MIXED_REF"])
+    ref = dict(ref_audio=str(mixed), ref_text=ref["ref_text"] + " Most of my work starts with a rough idea and a cup of coffee. Sometimes.", lang_code="en")
+    FILMS = {k: v for k, v in FILMS.items() if k in ("freedom", "ending")}
+tts, stt = load_model(sys.argv[3]), load_stt(sys.argv[4])
+report, done = [], {}
+todo = None
+ONLY = os.environ.get("ONLY")  # render just this film and keep every other film's takes
+if ONLY and not RETRY:
+    report = [r for r in json.loads((out / "takes.json").read_text()) if r["film"] != ONLY]
+    FILMS = {k: v for k, v in FILMS.items() if k == ONLY}
+if RETRY:
+    report = json.loads((out / "takes.json").read_text())
+    todo = {tuple(x) for x in json.loads((out / "retry.json").read_text())}
+for film, lines in FILMS.items():
+    for n, (text, eid, pause) in enumerate(lines, 1):
+        if todo is not None and (film, n) not in todo: continue
+        for seed in SEEDS:
+            key = (text, eid, seed)
+            name = f"{film}-{n:02d}-seed{seed}.wav"
+            if key in done:  # the shared closing lines are rendered once
+                report.append({**done[key], "film": film, "line": n, "pause": pause}); continue
+            mx.random.seed(seed)
+            audio = np.concatenate([np.array(r.audio) for r in tts.generate(text=text, instruct="Speak English with an American accent." if VOICE_F else ming3_instruction(**ENERGY[eid]), **ref)])
+            write(str(out / name), audio, tts.sample_rate)
+            heard = stt.generate(str(out / name)).text
+            target, got = words(text), words(heard)
+            misses = sum(1 for w in target if w not in got) + abs(len(target) - len(got))
+            row = dict(film=film, line=n, text=text, energy=eid, seed=seed, pause=pause, file=name, heard=heard, misses=misses, **measure(out / name, text))
+            done[key] = row; report.append(row)
+            print(film, n, seed, row.get("seconds"), "s misses", misses, "|", heard, flush=True)
+            (out / "takes.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
+(out / "takes.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
+print("DONE", len(report))

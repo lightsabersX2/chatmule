@@ -1,0 +1,43 @@
+# Chatmule launch film: script
+
+Vertical film, 1080 x 1920, 34.5 seconds. Adam chose angles 1 (the wanted poster) and 5 (what the mule will not do) on 2026-11-30. Every spoken word is shown as a caption in time with the voice.
+
+| # | Spoken line | Picture |
+|---|---|---|
+| 1 | Wanted: your best AI chat. | A wanted poster in an empty desert, with the sample chat as its portrait. |
+| 2 | Last seen somewhere in a sidebar. | The chat fades from the poster. |
+| 3 | This is Chatmule. He brings it home. | The mule on the trail, and the wordmark as the name is spoken. |
+| 4 | He works with ChatGPT, Claude, Gemini, Grok and Google AI Mode. | The mule looks out over the desert. The five names light one at a time, as text with no logos. |
+| 5 | Save the open chat as a file, or send it to Obsidian. | The real popup and the sample chat from the website demo. The chat becomes a web page, then a note in Obsidian. |
+| 6 | He will not ask for an account. | The mule, deadpan. Each line stays as a list row and gets a cross. |
+| 7 | He doesn't go online on his own. | The same. |
+| 8 | And he won't ask for a tip. | The same. |
+| 9 | Chatmule is 100% free of charge. | The mule walks into the sunset under the wordmark. |
+| 10 | Visit circuitgarden.dev/tools to learn more. | The address stays on screen. When the song lifts, the mule is far down the road. |
+
+Lines 9 and 10 are Adam's exact call to action.
+
+## Blind review, 2026-11-30
+
+A fresh reviewer read the first draft against `adam-english-writing`. Four lines changed:
+
+- Line 5 said "One click saves the open chat". Real use is two clicks (the toolbar button, then a format), so the count is gone.
+- Line 6 said "This mule"; every other line says "he".
+- Line 7 said "He makes no network requests of his own", which is developer wording that does not land when heard once.
+- Line 8 said "And he never sends a bill", which spent the payoff of line 9 one line early.
+
+## Build
+
+1. `voice/adam_lines.py` renders every line in Adam's voice (run from Voicelab), `voice/join.py` picks a take per line and joins them, and `voice/align_words.py` measures when each word is spoken.
+2. `build/capture.mjs` captures the website demo, `build/cutout.mjs` removes the white ground around a drawing, and `build/fetch_sfx.py` fetches the sound effects.
+3. `build/mix.py` mixes voice, song and effects. `build/render.mjs` renders `build/film.html` frame by frame.
+4. `build/film.html?preview`, opened from a local web server in this folder, plays the film with sound and a scrub bar.
+5. `build/share.mjs` makes the share pictures.
+
+The Node scripts load Playwright from `node_modules`, or from the folder in the `PLAYWRIGHT` environment variable.
+
+The art, the song, the voice takes, the frames and the renders are not in the repository.
+
+## Claims
+
+Each claim follows `README.md`: the five chat sites, saving as a file, Save to Obsidian, no account, and no network requests of the extension's own. The film does not say that Chatmule is in the Chrome Web Store, and it does not say that nothing leaves your computer.

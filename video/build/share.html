@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chatmule share picture</title>
+<style>
+  :root{--paper:#f4e6c8;--ink:#2a2622;--navy:#1d4347;--rust:#a13a25;--mustard:#e2a83e;--serif:"Iowan Old Style",Palatino,Georgia,serif;--sans:"Avenir Next",system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#3f8f93;overflow:hidden}
+  #card{position:relative;overflow:hidden}
+  #sky,#art{position:absolute;max-width:none}
+  #art{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}
+  #card::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 200px rgba(60,30,10,.32)}
+  #mark{position:absolute;left:50%;transform:translateX(-50%)}
+  #text{position:absolute;left:50%;transform:translateX(-50%);background:var(--paper);border:6px solid var(--ink);border-radius:26px;box-shadow:9px 10px 0 var(--ink);padding:26px 36px 30px;text-align:center}
+  h1{font:italic 600 62px/1.08 var(--serif);color:var(--ink);letter-spacing:-.01em}
+  p{font:500 33px/1.3 var(--sans);color:var(--ink);margin-top:14px}
+  #pill{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--mustard);color:var(--ink);border:6px solid var(--ink);border-radius:20px;box-shadow:8px 9px 0 var(--ink);font:800 40px/1 var(--sans);padding:20px 28px 23px}
+</style>
+<div id="card">
+  <img id="sky" src="../art/sky.jpg" alt=""><img id="art" src="../art/scene-delivery.jpg" alt="">
+  <img id="mark" src="../art/wordmark.png" alt="">
+  <div id="text"><h1>The internet’s hardest-working mule.</h1><p>Chatmule saves the AI chat you have open as a file you keep. It is 100% free and needs no account.</p></div>
+  <div id="pill">circuitgarden.dev/tools</div>
+</div>
+<script>
+// Layouts per size: [width, height, art height, art left, art top, wordmark width, wordmark top, text width, text top, pill top]
+// The last number scales the text.
+const LAYOUT = { square: [1080, 1080, 800, -110, 30, 520, 22, 960, 664, 950, 0.86], portrait: [1080, 1350, 940, -150, 130, 680, 36, 960, 880, 1205, 1], story: [1080, 1920, 1300, -250, 420, 820, 285, 960, 1010, 1345, 1.08] };
+function layout(name) {
+  const [w, h, ah, al, at, mw, mt, tw, tt, pt, z] = LAYOUT[name], px = v => v + 'px', $ = id => document.getElementById(id);
+  Object.assign($('card').style, { width: px(w), height: px(h) });
+  Object.assign($('sky').style, { height: px(h), left: px(-h * 0.75), top: 0 });
+  Object.assign($('art').style, { height: px(ah), left: px(al), top: px(at) });
+  Object.assign($('mark').style, { width: px(mw), top: px(mt) });
+  Object.assign($('text').style, { width: px(tw), top: px(tt) });
+  $('pill').style.top = px(pt); $('text').style.zoom = z; $('text').style.width = px(tw / z); $('text').style.top = px(tt / z); $('text').style.left = px(w / 2 / z);
+  return [w, h];
+}
+</script>

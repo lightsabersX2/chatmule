@@ -1,0 +1,9 @@
+voice/audition/
+voice/takes/
+voice/listen/
+voice/*.html
+capture/
+frames/
+out/
+audio/
+art/
