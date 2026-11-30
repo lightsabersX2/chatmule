@@ -42,10 +42,15 @@
   #nots{position:absolute;left:0;right:0;top:900px;text-align:center}
   #nots .row{opacity:0;margin-bottom:26px;text-wrap:balance;font:800 58px/1.15 var(--sans);color:var(--navy);letter-spacing:-.012em}
   #nots .x{display:inline-block;color:var(--rust);font-weight:800;margin-right:6px;transform-origin:50% 55%}
-  #free{position:absolute;left:30px;right:30px;top:625px;text-align:center;font:800 78px/1.2 var(--sans);color:var(--navy);letter-spacing:-.012em;opacity:0;z-index:41}
   #url{position:absolute;left:40px;right:40px;top:800px;text-align:center;z-index:41;opacity:0}
-  #url span{display:inline-block;background:var(--mustard);color:var(--ink);border:6px solid var(--ink);border-radius:22px;box-shadow:8px 9px 0 var(--ink);
-    font:800 74px/1 var(--sans);padding:30px 34px 34px;letter-spacing:-.012em}
+  /* The address sits on a piece of the day sky. Each part lights in sun yellow as it is spoken, then stays cream. */
+  #url .pill{display:inline-block;background:#3f8f93 url(../art/sky.jpg) -520px -40px/2300px auto;border:6px solid var(--ink);border-radius:22px;box-shadow:8px 9px 0 var(--ink);
+    font:800 67px/1 var(--sans);white-space:nowrap;padding:32px 30px 36px;letter-spacing:-.005em;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+  #url .pill b{display:inline-block;font-weight:800;transform-origin:50% 70%}
+  /* A rubber stamp on the closing picture. It is not spoken. */
+  #stamp{position:absolute;left:0;right:0;top:610px;text-align:center;z-index:41;opacity:0}
+  #stamp span{display:inline-block;background:var(--paper);color:var(--rust);border:8px solid var(--rust);outline:3px solid var(--rust);outline-offset:-20px;border-radius:14px;
+    font:800 62px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;padding:34px 40px 34px 48px}
 </style>
 <div id="stage">
   <img id="sky" src="../art/sky.jpg" alt="">
@@ -78,8 +83,8 @@
     <img class="land" id="sunset" src="../art/scene-sunset.jpg" data-top="400" data-h="1520" alt=""><img class="land" id="far" src="../art/scene-sunset-far.jpg" data-top="400" data-h="1520" alt="">
     <img class="cut" id="mark6" src="../art/wordmark.png" style="left:90px;top:262px;width:900px" alt="">
   </div>
-  <div id="free"><span class="plate">100% free of charge.</span></div>
-  <div id="url"><span>circuitgarden.dev/tools</span></div>
+  <div id="stamp"><span>Free Chrome plugin</span></div>
+  <div id="url"><span class="pill"><b>circuitgarden</b><b>.dev</b><b>/tools</b></span></div>
   <div id="cap"></div>
 </div>
 <script>
@@ -114,7 +119,7 @@ function setup(words, lines, end, lift) {
     }
     flush();
   }
-  G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + 0.3; });
+  G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + (g.line === 11 ? 0.06 : 0.3); });  // the last caption leaves before the stamp lands
   const s5 = W.filter(w => w.line === 5), rows = [...document.querySelectorAll('#sites .row')];
   let i = 0;
   [3, 1, 1, 1, 1, 4].forEach((n, r) => { rows[r].ws = s5.slice(i, i + n); i += n;
@@ -188,8 +193,11 @@ function draw(t) {
   const u = W.find(w => /circuitgarden/.test(w.word)), bump = Math.sin(ramp(t, LIFT, LIFT + 0.5) * Math.PI);
   $('url').style.opacity = ease(ramp(t, u.start - 0.08, u.start + 0.14));
   $('url').style.transform = `translateY(${14 * (1 - out(ramp(t, u.start - 0.08, u.start + 0.2)))}px) scale(${1 + 0.04 * bump})`;
-  // Once the voice has finished, the offer stays on screen beside the address.
-  $('free').style.opacity = ease(ramp(t, LIFT - 0.05, LIFT + 0.3)); $('free').style.transform = `translateY(${12 * (1 - out(ramp(t, LIFT - 0.05, LIFT + 0.4)))}px)`;
+  [...$('url').firstChild.children].forEach((b, i) => { const p = u.parts[i], nx = u.parts[i + 1], on = t >= p.start - 0.03 && t < (nx ? nx.start - 0.03 : u.end);
+    b.style.opacity = t >= p.start - 0.03 ? 1 : 0.5; b.style.color = on ? '#ffd24a' : ''; b.style.transform = `scale(${1 + 0.07 * Math.sin(ramp(t, p.start - 0.03, p.start + 0.3) * Math.PI)})`; });
+
+  // The stamp lands on the beat where the song lifts.
+  $('stamp').style.opacity = clamp(ramp(t, LIFT - 0.2, LIFT - 0.08)); $('stamp').style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(ramp(t, LIFT - 0.2, LIFT))})`;
 
   // Captions: each word lights when it is spoken.
   const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);

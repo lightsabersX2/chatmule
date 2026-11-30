@@ -20,7 +20,7 @@ All sounds are from Freesound and are in the public domain (Creative Commons 0).
 |---|---|---|---|---|
 | Opening wind | Desert Simple.wav | Proxima4 | https://freesound.org/people/Proxima4/sounds/104320/ | 23,900 |
 | Opening tumbleweed | Wind with tumbleweed rolling on the road and gravel, close recording with pump motor far away in Texas | felix.blume | https://freesound.org/people/felix.blume/sounds/666249/ | 293 |
-| Stamp on WANTED and on the three crosses | traditional stamp.wav | I.fekry | https://freesound.org/people/I.fekry/sounds/470710/ | 10,600 |
+| Stamp on WANTED, on the three crosses and on the closing stamp | traditional stamp.wav | I.fekry | https://freesound.org/people/I.fekry/sounds/470710/ | 10,600 |
 | Hooves on the trail | sfx-horse-steps-1.wav | davilca | https://freesound.org/people/davilca/sounds/159498/ | 5,400 |
 | Clicks on the popup | Mouse Click.wav | abstraktgeneriert | https://freesound.org/people/abstraktgeneriert/sounds/213004/ | 13,800 |
 | The file appears | Page Turn | davidbain | https://freesound.org/people/davidbain/sounds/136778/ | 5,700 |

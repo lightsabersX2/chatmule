@@ -78,8 +78,9 @@ cue("click", first(6, "Obsidian") - 0.08, -12, fade(sfx("click", dur=0.25), 0, 0
 cue("bell", first(6, "Obsidian") + 0.75, -15, fade(sfx("bell", dur=1.6), 0, 0.9))
 # One stamp for each thing he will not do.
 for n in (7, 8, 9): cue("stamp", last(n) + 0.05, -11, fade(sfx("stamp", dur=0.6), 0, 0.2))
-# The mule answers when the song lifts.
-cue("mule", LIFT + 0.12, -4, fade(sfx("mule"), 0, 0.15))
+# The stamp lands as the song lifts, and the mule answers.
+cue("stamp", LIFT - 0.03, -7, fade(sfx("stamp", dur=0.7), 0, 0.2))
+cue("mule", LIFT + 0.55, -4, fade(sfx("mule"), 0, 0.15))
 
 peak = np.abs(mix).max(); mix *= min(1, 0.95 / peak)
 raw = mix.astype(np.float32).tobytes()

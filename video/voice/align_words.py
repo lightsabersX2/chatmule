@@ -1,7 +1,8 @@
 """Chatmule launch film: measure when each caption word is spoken. Whisper's word timestamps are read line by line from the
 joined voice-over, then matched to the words shown on screen. Never plays audio.
   HF_HUB_OFFLINE=1 ~/.local/share/media-tools/whisper-venv/bin/python -I voice/align_words.py voice/takes/adam
-Reads lines.json and vo.wav, writes words.json: [{line, word, start, end}]."""
+Reads lines.json and vo.wav, writes words.json: [{line, word, start, end, parts}]. A shown word that covers several heard words,
+such as the web address, also gets the time of each part."""
 import json, re, subprocess, sys, tempfile
 from pathlib import Path
 import mlx_whisper
@@ -26,7 +27,7 @@ for ln in tl["lines"]:
         while j < len(heard) - (len(shown) - k - 1) - 1 and used + len(norm(heard[j][0])) < target - 0.5 * len(norm(heard[j + 1][0])):
             used += len(norm(heard[j][0])); j += 1
         used += len(norm(heard[j][0]))
-        out.append(dict(line=ln["line"], word=s, start=round(max(ln["start"] - 0.05, heard[i][1]), 3), end=round(min(ln["end"] + 0.1, heard[j][2]), 3), heard=" ".join(h[0] for h in heard[i:j + 1])))
+        out.append(dict(line=ln["line"], word=s, start=round(max(ln["start"] - 0.05, heard[i][1]), 3), end=round(min(ln["end"] + 0.1, heard[j][2]), 3), heard=" ".join(h[0] for h in heard[i:j + 1]), parts=[dict(word=h[0], start=round(h[1], 3), end=round(h[2], 3)) for h in heard[i:j + 1]] if j > i else None))
         i = j + 1
     print(ln["line"], [(o["word"], o["heard"], o["start"]) for o in out if o["line"] == ln["line"]], flush=True)
 (V / "words.json").write_text(json.dumps(out, indent=1))

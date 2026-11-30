@@ -13,7 +13,7 @@ Vertical film, 1080 x 1920, 34.5 seconds. Adam chose angles 1 (the wanted poster
 | 7 | He doesn't go online on his own. | The same. |
 | 8 | And he won't ask for a tip. | The same. |
 | 9 | Chatmule is 100% free of charge. | The mule walks into the sunset under the wordmark. |
-| 10 | Visit circuitgarden.dev/tools to learn more. | The address stays on screen. When the song lifts, the mule is far down the road. |
+| 10 | Visit circuitgarden.dev/tools to learn more. | The address lights part by part and stays on screen. When the song lifts, a stamp reads FREE CHROME PLUGIN (not spoken) and the mule is far down the road. |
 
 Lines 9 and 10 are Adam's exact call to action.
 
