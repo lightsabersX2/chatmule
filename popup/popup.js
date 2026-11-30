@@ -17,7 +17,6 @@
     'src/inject.js'
   ];
   var statusEl = document.getElementById('status');
-  var siteEl = document.getElementById('site');
   var titleEl = document.getElementById('title');
   var buttons = document.getElementById('buttons');
   var choose = document.getElementById('choose');
@@ -31,6 +30,44 @@
   var model = null;
   var tabId = null;
   var loading = false;
+  var progressEl = document.getElementById('progress');
+  var elapsedEl = document.getElementById('elapsed');
+  var partialNote = document.getElementById('partialNote');
+  var progress = null;
+  var ticker = null;
+  var STALL = 20000;
+
+  // While the whole chat is read, the popup says what is happening every second,
+  // so a pause in the page's loading never looks like a frozen popup.
+  function tell() {
+    if (!progress) return;
+    var now = Date.now(), n = progress.turns, site = (model && model.siteName) || 'The chat site';
+    var secs = Math.round((now - progress.started) / 1000);
+    var quiet = now - progress.changed;
+    var text;
+    if (quiet >= STALL) text = 'Nothing new for ' + Math.round(quiet / 1000) + ' seconds. Press Stop to keep ' + count(n) + ', or reload the tab and try again.';
+    else if (!n) text = 'Starting to read the whole chat…';
+    else if (progress.phase === 'checking') text = 'Found ' + count(n) + '. Checking that nothing more is coming…';
+    else if (progress.phase === 'scrolling') text = 'Scrolling through the chat: ' + count(n) + ' so far.';
+    else text = site + ' is loading older messages: ' + count(n) + ' so far.';
+    say(text);
+    elapsedEl.textContent = secs + ' s. Stop keeps what has been read.';
+  }
+  function count(n) { return n + ' message' + (n === 1 ? '' : 's'); }
+  function busy(on) {
+    loading = on;
+    loadBtn.textContent = on ? 'Stop' : 'Load the whole chat';
+    progressEl.hidden = !on;
+    partialNote.hidden = !on;
+    whole.querySelector('.hint').hidden = on;
+    buttons.classList.toggle('reading', on);
+    if (ticker) { clearInterval(ticker); ticker = null; }
+    if (on) {
+      progress = { started: Date.now(), changed: Date.now(), turns: 0, phase: null };
+      ticker = setInterval(tell, 1000);
+      tell();
+    } else progress = null;
+  }
 
   // While the page reads the whole chat it pings this popup and waits for the
   // answer. When the popup closes the answers stop, and the page stops scrolling.
@@ -45,7 +82,12 @@
         shot().then(function (url) { try { port.postMessage({ captured: msg.capture, url: url }); } catch (e) { /* page finished */ } });
         return;
       }
-      if (loading && msg && msg.turns) say('Reading the whole chat: ' + msg.turns + ' exchanges so far. Press Stop to keep what has been read.');
+      if (loading && msg && msg.turns) {
+        if (msg.turns !== progress.turns) progress.changed = Date.now();
+        progress.turns = msg.turns;
+        progress.phase = msg.phase || progress.phase;
+        tell();
+      }
     });
   });
 
@@ -67,7 +109,6 @@
     model = out.model;
     chosen = null; // a new read replaces the list, so the ticks start over
     var n = model.turns.length;
-    siteEl.textContent = model.siteName;
     titleEl.textContent = model.title;
     say(n + ' message' + (n === 1 ? '' : 's') + ' found' + note);
     buttons.hidden = false;
@@ -85,18 +126,14 @@
       });
       return;
     }
-    loading = true;
-    loadBtn.textContent = 'Stop';
-    say('Reading the whole chat. Keep this window open.');
+    busy(true);
     run('all').then(function (out) {
-      loading = false;
-      loadBtn.textContent = 'Load the whole chat';
+      busy(false);
       if (!out || !out.ok) { say((out && out.error) || 'The whole chat could not be read.', true); return; }
       if (out.model.partial) show(out, '. Stopped early, so older messages may be missing.');
       else { show(out, '. This is the whole chat.'); whole.hidden = true; keep(out.model); }
     }, function () {
-      loading = false;
-      loadBtn.textContent = 'Load the whole chat';
+      busy(false);
       say('The whole chat could not be read.', true);
     });
   }

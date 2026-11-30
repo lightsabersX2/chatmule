@@ -10,6 +10,7 @@
   <div class="top"><div class="brand"><span class="mark" aria-hidden="true"></span><p class="site" id="site">Chatmule</p></div><a class="by" href="https://circuitgarden.dev" target="_blank" rel="noopener">// circuitgarden.dev</a></div>
   <h1 id="title">Reading the chat on this tab…</h1>
   <p id="status" class="status" role="status"></p>
+  <div id="progress" class="progress" hidden><div class="bar"><span></span></div><p id="elapsed" class="elapsed"></p></div>
 </header>
 
 <section id="whole" class="whole" hidden>
@@ -29,6 +30,7 @@
 </section>
 
 <section id="buttons" class="actions" hidden aria-label="Export">
+<p id="partialNote" class="hint partial-note" hidden>The chat is still being read. Exporting now saves only what has been read so far.</p>
 <button type="button" class="primary" data-action="obsidian">Save to Obsidian</button>
 <div class="formats">
   <button type="button" data-action="markdown"><span class="ext">.md</span><span class="name">Markdown</span></button>
