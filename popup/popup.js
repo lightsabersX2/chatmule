@@ -265,7 +265,7 @@
         show({ model: w.model }, '. This is the whole chat, read ' + (min < 1 ? 'just now' : min + ' min ago') + '.');
         return;
       }
-      if (out.canLoadMore && settings.wholeChat) loadWhole(); // your own choice in Settings
+      if (out.canLoadMore && settings.readWhole) loadWhole(); // your own choice in Settings
     } catch (err) {
       fail('Open a chat on chatgpt.com, claude.ai, gemini.google.com, grok.com or google.com (AI Mode) and try again.');
     }

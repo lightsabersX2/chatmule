@@ -8,9 +8,9 @@
   var CE = (root.ChatExport = root.ChatExport || {});
   var KEY = 'settings';
 
-  // Settings that are not export options. wholeChat: read the whole chat as soon as the popup opens.
+  // Settings that are not export options. readWhole: read the whole chat as soon as the popup opens. Renamed from wholeChat so an old saved "off" is not carried over.
   // obsidianVault and obsidianFolder: where "Save to Obsidian" puts the note.
-  var EXTRA = { wholeChat: false, obsidianVault: '', obsidianFolder: 'Chat exports' };
+  var EXTRA = { readWhole: true, obsidianVault: '', obsidianFolder: 'Chat exports' };
 
   function clean(raw) {
     var out = CE.format.options(raw || {});
