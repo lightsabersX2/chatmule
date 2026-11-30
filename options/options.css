@@ -5,8 +5,7 @@ body{margin:0;background-color:var(--page);background-image:radial-gradient(rgba
 main{max-width:46rem;margin:0 auto;padding:2.5rem 1rem 4rem}
 h1{font:italic 700 2.3rem/1.05 var(--serif);letter-spacing:-.01em;margin:0 0 .3rem}
 .mark{width:270px;max-width:80%;margin:0 0 1.2rem -8px}
-.mark img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
-@media (prefers-color-scheme:dark){.mark{background:#f4e6c8;border-radius:16px;padding:8px 10px;margin-left:0}}
+.mark img{display:block;width:100%;height:auto}
 h2{font:italic 700 1.4rem/1.15 var(--serif);margin:0 0 .2rem}
 .lead{margin:0;color:var(--muted)}
 .saved{min-height:1.5em;margin:.4rem 0 1rem;color:var(--ok);font-size:.9rem;font-weight:600}
