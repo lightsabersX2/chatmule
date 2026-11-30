@@ -8,8 +8,8 @@ import numpy as np
 V = Path(sys.argv[1]); rows = json.loads((V / "takes.json").read_text()); R = 24000
 LEAD = 0.3  # seconds of music before the first word
 # Pause after each line, set so the last word lands where the song's full section enters (26.46 s in build/mix.py).
-PAUSE = {1: 0.3, 2: 0.45, 3: 0.25, 4: 0.35, 5: 0.3, 6: 0.4, 7: 0.3, 8: 0.3, 9: 0.45, 10: 0.3, 11: 0.3}
-FORCE = {}  # line number -> file name, for Adam's picks by ear
+PAUSE = {1: 0.2, 2: 0.35, 3: 0.25, 4: 0.25, 5: 0.2, 6: 0.3, 7: 0.25, 8: 0.3, 9: 0.35, 10: 0.3, 11: 0.3}
+FORCE = {5: "chatmule-05-seed42.wav"}  # line number -> file name, for Adam's picks by ear. Line 5: the "Google" in seed 3 sounded guttural (Adam, 2026-11-30)
 SMALL = ("highpass=f=90,highpass=f=90,equalizer=f=300:t=o:w=1.2:g=-2,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
          "deesser=i=0.5:m=0.5:f=0.5,acompressor=threshold=-20dB:ratio=2:attack=8:release=120:makeup=1,"
          "agate=threshold=0.012:ratio=4:attack=5:release=120:range=0.05")

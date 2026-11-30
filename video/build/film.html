@@ -14,6 +14,8 @@
   /* A painted scene reaches the lower edge of the frame, and its sky fades into the shared sky above it. */
   .land{position:absolute;left:0;max-width:none}
   .land{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 210px);mask-image:linear-gradient(180deg,transparent 0,#000 210px)}
+  /* The mule's cap starts 110 px below the top of this picture, so the fade into the sky ends above it. */
+  #overlook{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 95px);mask-image:linear-gradient(180deg,transparent 0,#000 95px)}
   .cut{position:absolute}
   /* Scene 1: the wanted poster */
   #poster{position:absolute;left:150px;top:560px;width:780px;height:880px;background:var(--paper-deep);border:7px solid var(--navy);border-radius:10px;
@@ -71,9 +73,12 @@
     <div id="sites"><div class="row lead"></div><div class="row"></div><div class="row"></div><div class="row"></div><div class="row"></div><div class="row"></div></div>
   </div>
   <div class="scene" id="s4">
-    <img class="shot" id="win0" src="../capture/window-start.png" style="left:36px;top:520px;width:770px" alt="">
-    <img class="shot" id="win1" src="../capture/window-html.png" style="left:36px;top:520px;width:770px" alt="">
-    <img class="shot" id="win2" src="../capture/window-obsidian.png" style="left:36px;top:520px;width:770px" alt="">
+    <img class="shot" id="win0" src="../capture/window-start-cut.png" style="left:36px;top:520px;width:770px" alt="">
+    <!-- The captured windows sit on the site's ground colour; build/cutout.mjs removes it (threshold 172) so only the card shows.
+         The exported web page is pure white in real life. The film shows it multiplied by a paper colour so it sits with the painted scenes:
+         ffmpeg -i capture/window-html-cut.png -vf "format=rgba,colorchannelmixer=rr=0.945:gg=0.875:bb=0.73" capture/window-html-warm.png -->
+    <img class="shot" id="win1" src="../capture/window-html-warm.png" style="left:36px;top:520px;width:770px" alt="">
+    <img class="shot" id="win2" src="../capture/window-obsidian-cut.png" style="left:36px;top:520px;width:770px" alt="">
     <img class="shot" id="pop" src="../capture/pop-start.png" style="left:524px;top:1010px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35)" alt="">
     <div id="ring"></div>
   </div>
