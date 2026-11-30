@@ -29,8 +29,11 @@
   #gone{position:absolute;inset:0;border:5px dashed var(--navy);border-radius:22px;opacity:0}
   /* Words sit on paper plates, so they read on any picture. */
   .plate{display:inline-block;background:var(--paper);border:5px solid var(--ink);border-radius:24px;box-shadow:7px 8px 0 var(--ink);padding:10px 22px 14px}
-  .w{display:inline-block;padding:2px 18px 6px;margin:0 -5px;border-radius:14px}
-  .w.on{background:var(--rust);color:var(--paper)}
+  .plate{position:relative}
+  .w{display:inline-block;position:relative;z-index:1;padding:2px 18px 6px;margin:0 -5px;border-radius:14px}
+  .w.on{color:var(--paper)}
+  /* One rust highlight per plate. It glides from word to word instead of jumping. */
+  .hl{position:absolute;left:0;top:0;background:var(--rust);border-radius:14px;opacity:0}
   #cap{position:absolute;left:30px;right:30px;top:300px;text-align:center;font:800 90px/1.2 var(--sans);color:var(--navy);z-index:40;letter-spacing:-.012em}
   /* Scene 3: the five chat sites */
   #sites{position:absolute;left:0;right:0;top:262px;text-align:center}
@@ -128,6 +131,15 @@ function setup(words, lines, end, lift) {
     }
     flush();
   }
+  // A group that would stay under MIN_GROUP seconds joins its neighbour on the same line: the one before if it ends a phrase, else the one after.
+  const MIN_GROUP = 0.4, at = i => G[i + 1] && G[i + 1].line === G[i].line ? G[i + 1].words[0].start : L[G[i].line].end + 0.3;
+  for (let i = 0; i < G.length; i++) {
+    const g = G[i]; if (g.url || at(i) - g.words[0].start >= MIN_GROUP) continue;
+    const prev = G[i - 1], next = G[i + 1], back = /[,.:]$/.test(g.words[g.words.length - 1].word);
+    const into = back && prev && prev.line === g.line && !prev.url ? prev : next && next.line === g.line && !next.url ? next : null;
+    if (!into || into.words.length + g.words.length > 4) continue;
+    into.words = into === prev ? prev.words.concat(g.words) : g.words.concat(next.words); G.splice(i, 1); i--;
+  }
   G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + (g.line === 11 ? 0.06 : 0.3); });  // the last caption leaves before the stamp lands
   const s5 = W.filter(w => w.line === 5), rows = [...document.querySelectorAll('#sites .row')];
   let i = 0;
@@ -146,7 +158,26 @@ function pan(id, t, a, b, x0, x1, zoom = 0, ox = '50%') {
   const im = $(id), x = x0 + (x1 - x0) * ease(ramp(t, a, b)), s = 1 + zoom * ease(ramp(t, a, b));
   im.style.transformOrigin = `${ox} 60%`; im.style.transform = `translateX(${x}px) scale(${s})`;
 }
-const lit = (sp, w, nx, end, t) => { sp.className = 'w' + (t >= w.start - 0.03 && t < (nx ? nx.start - 0.03 : end) ? ' on' : ''); sp.style.opacity = t >= w.start - 0.03 ? 1 : 0.5; };
+// The highlight glides between words on the same line. Words spoken closer together than MIN_STEP light as one step, so it never jumps faster than that.
+const MIN_STEP = 0.16, GLIDE = 0.12;
+function lit(plate, spans, ws, end, t) {
+  let hl = plate.querySelector('.hl');
+  if (!hl) { hl = document.createElement('span'); hl.className = 'hl'; plate.prepend(hl); }
+  if (!plate.steps) {
+    plate.steps = [];
+    for (let i = 0; i < ws.length;) { let j = i; while (j + 1 < ws.length && ws[j + 1].start - ws[i].start < MIN_STEP) j++; plate.steps.push({ a: i, b: j, start: ws[i].start - 0.03 }); i = j + 1; }
+  }
+  const box = st => { const f = spans[st.a], l = spans[st.b]; return { x: f.offsetLeft, y: f.offsetTop, w: l.offsetLeft + l.offsetWidth - f.offsetLeft, h: f.offsetHeight }; };
+  let k = -1; plate.steps.forEach((st, i) => { if (t >= st.start) k = i; });
+  spans.forEach((sp, i) => sp.style.opacity = t >= ws[i].start - 0.03 ? 1 : 0.5);
+  if (k < 0 || t >= end) { hl.style.opacity = 0; spans.forEach(sp => sp.className = 'w'); return; }
+  const st = plate.steps[k], to = box(st), from = k > 0 && box(plate.steps[k - 1]).y === to.y ? box(plate.steps[k - 1]) : null, g = out(ramp(t, st.start, st.start + GLIDE));
+  const r = from ? { x: from.x + (to.x - from.x) * g, w: from.w + (to.w - from.w) * g } : to;
+  Object.assign(hl.style, { left: r.x + 'px', top: to.y + 'px', width: r.w + 'px', height: to.h + 'px', opacity: from ? 1 : g });
+  // A word turns light only when the highlight covers nearly all of it, so no word is ever half light on paper.
+  spans.forEach(sp => { const cover = Math.min(sp.offsetLeft + sp.offsetWidth, r.x + r.w) - Math.max(sp.offsetLeft, r.x);
+    sp.className = 'w' + (sp.offsetTop === to.y && cover > 0.9 * sp.offsetWidth ? ' on' : ''); });
+}
 
 function draw(t) {
   $('sky').style.transform = `translateX(${-1500 - 14 * t}px)`;
@@ -169,7 +200,7 @@ function draw(t) {
   scene($('s3'), t, T.s3, T.s4); pan('overlook', t, T.s3, T.s4 + 0.6, -30, -160);
   document.querySelectorAll('#sites .row').forEach(r => {
     const a = r.ws[0].start - 0.08; r.style.opacity = ease(ramp(t, a, a + 0.16)) * (1 - ease(ramp(t, T.s4 - 0.1, T.s4 + 0.15))); r.style.transform = `translateY(${12 * (1 - out(ramp(t, a, a + 0.22)))}px)`;
-    [...r.firstChild.children].forEach((sp, i) => lit(sp, r.ws[i], r.ws[i + 1], r.ws[i].end + 0.12, t));
+    lit(r.firstChild, [...r.firstChild.querySelectorAll('.w')], r.ws, r.ws[r.ws.length - 1].end + 0.12, t);
   });
 
   // 4. The real popup and the sample chat from the website demo.
@@ -192,7 +223,7 @@ function draw(t) {
     r.style.opacity = ease(ramp(t, a, a + 0.16)); r.style.transform = `translateY(${12 * (1 - out(ramp(t, a, a + 0.22)))}px)`;
     // The cross is stamped on the line's last word.
     x.style.opacity = t >= end.start + 0.05 ? 1 : 0.25; x.style.transform = `scale(${t < end.start + 0.05 ? 1 : 1.6 - 0.6 * out(ramp(t, end.start + 0.05, end.start + 0.3))})`;
-    [...r.firstChild.children].slice(1).forEach((sp, i) => lit(sp, r.ws[i], r.ws[i + 1], r.ws[i].end + 0.12, t));
+    lit(r.firstChild, [...r.firstChild.querySelectorAll('.w')], r.ws, end.end + 0.12, t);
   });
 
   // 6. The mule walks into the sunset. The view drifts toward the sun, and when the song has lifted he is far down the road.
@@ -214,7 +245,7 @@ function draw(t) {
   if (!gr || gr.url) { cap.innerHTML = ''; cap.g = null; return; }
   cap.style.top = (gr.line >= 10 ? 625 : 300) + 'px';
   if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
-  [...cap.firstChild.children].forEach((sp, i) => lit(sp, gr.words[i], gr.words[i + 1], gr.end, t));
+  lit(cap.firstChild, [...cap.firstChild.querySelectorAll('.w')], gr.words, gr.end, t);
   const e = ramp(t, gr.start, gr.start + 0.14); cap.style.opacity = ease(e); cap.style.transform = `translateY(${10 * (1 - out(e))}px)`;
 }
 // Live preview: open build/film.html?preview from a local web server. The film plays with its sound, and the slider scrubs it.

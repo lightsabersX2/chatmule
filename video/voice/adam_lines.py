@@ -27,7 +27,7 @@ FILMS = {
         ("He doesn't go online on his own.", "E2", 0.35),
         ("And he won't ask for a tip.", "E2", 0.8),
         ("Chatmule is one hundred percent free of charge.", "E1", 0.45),
-        ("Visit circuit garden dot dev slash tools to learn more.", "E1", 0.3),
+        ("Visit circuit garden dot devv slash tools to learn more.", "E1", 0.3)  # "devv" keeps the vowel short; "dev" came out as "deev" (Adam, 2026-11-30),
     ],
 }
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}

@@ -32,8 +32,27 @@ def put(a, at, gain=1.0):
     i = int(at * R); a = a[:max(0, len(mix) - i)]; mix[i:i + len(a)] += a * gain
 
 
+def tame_bursts(v, flag=12.5, to=11.0, most=8.0):
+    """The "ch" in chat and the "G" in Gemini hit 5 to 9 dB harder above 2.5 kHz than the voice's "s" sounds and crack on phone
+    speakers (Adam, 2026-11-30). Only the 2.5-9 kHz band of those word onsets is turned down: onsets more than `flag` dB above the typical onset go down to `to` dB above it."""
+    x = v[:, 0].astype(np.float64); f = np.fft.rfftfreq(len(x), 1 / R); X = np.fft.rfft(x)
+    hi = np.fft.irfft(X * ((f > 2500) & (f < 9000)), len(x)); n, hop = int(0.03 * R), int(0.005 * R)
+    lev = lambda k: 10 * np.log10((hi[k:k + n] ** 2).sum() + 1e-12)
+    peaks = []
+    for w in words:
+        i = int((w["start"] - 0.06) * R); k = max(range(i, i + int(0.2 * R), hop), key=lev); peaks.append((lev(k), k))
+    mid = np.median([p for p, _ in peaks]); limit = mid + to; gain = np.ones(len(x))
+    for p, k in peaks:
+        if p <= mid + flag: continue
+        g = 10 ** (-min(p - limit, most) / 20); a, b, r = k - int(0.03 * R), k + n + int(0.03 * R), int(0.015 * R)
+        env = np.ones(len(x)); env[a:b] = g; env[a - r:a] = np.linspace(1, g, r); env[b:b + r] = np.linspace(g, 1, r); gain = np.minimum(gain, env)
+        print(f"burst at {k / R:.2f} s ({[w['word'] for w in words if abs(w['start'] + 0.07 - k / R) < 0.13][0]}) turned down {min(p - limit, most):.1f} dB")
+    y = (x - hi + hi * gain).astype(np.float32)
+    return np.stack([y, y], axis=1)
+
+
 # Voice: the level every other sound is set against.
-vo = load(V / "vo.wav", mono=True); loud = np.abs(vo[:, 0]) > 0.02; VOICE = rms(vo[loud]); put(vo, 0)
+vo = tame_bursts(load(V / "vo.wav", mono=True)); loud = np.abs(vo[:, 0]) > 0.02; VOICE = rms(vo[loud]); put(vo, 0)
 voice_end = max(w["end"] for w in words)
 
 # Song: one cut on the bar, 30 ms crossfade, then a level that rises when the voice has finished.

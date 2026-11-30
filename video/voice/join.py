@@ -8,8 +8,8 @@ import numpy as np
 V = Path(sys.argv[1]); rows = json.loads((V / "takes.json").read_text()); R = 24000
 LEAD = 0.3  # seconds of music before the first word
 # Pause after each line, set so the last word lands where the song's full section enters (26.46 s in build/mix.py).
-PAUSE = {1: 0.2, 2: 0.35, 3: 0.25, 4: 0.25, 5: 0.355, 6: 0.3, 7: 0.25, 8: 0.3, 9: 0.35, 10: 0.3, 11: 0.3}
-FORCE = {5: "chatmule-05-seed42.wav"}  # line number -> file name, for Adam's picks by ear. Line 5: the "Google" in seed 3 sounded guttural (Adam, 2026-11-30)
+PAUSE = {1: 0.2, 2: 0.3, 3: 0.25, 4: 0.25, 5: 0.355, 6: 0.6, 7: 0.25, 8: 0.3, 9: 0.35, 10: 0.3, 11: 0.3}
+FORCE = {5: "chatmule-05-seed42.wav", 11: "chatmule-11-seed47.wav"}  # line number -> file name, for Adam's picks by ear. Line 5: the "Google" in seed 3 sounded guttural (Adam, 2026-11-30)
 # Line number -> (donor file, donor trim, donor from, donor to, cut from, cut to), in seconds of each file: the donor's stretch replaces the cut in the chosen take.
 # Every edge sits in a silence between words. Line 5: Adam preferred "ChatGPT" as spoken in seed 3 (2026-11-30).
 SPLICE = {5: ("chatmule-05-seed3.wav", (0.05, 4.0), 1.14, 1.92, 1.19, 2.125)}
@@ -18,7 +18,7 @@ SMALL = ("highpass=f=90,highpass=f=90,equalizer=f=300:t=o:w=1.2:g=-2,equalizer=f
          "agate=threshold=0.012:ratio=4:attack=5:release=120:range=0.05")
 SHOW = {"This is Chat Mule.": "This is Chatmule.", "He fetches your chats from Chat G P T, Claude, Gemini, Grok, and Google AI Mode.": "He fetches your chats from ChatGPT, Claude, Gemini, Grok and Google AI Mode.",
         "Chatmule is one hundred percent free of charge.": "Chatmule is 100% free of charge.",
-        "Visit circuit garden dot dev slash tools to learn more.": "Visit circuitgarden.dev/tools to learn more."}
+        "Visit circuit garden dot devv slash tools to learn more.": "Visit circuitgarden.dev/tools to learn more."}
 
 
 def faults(r):

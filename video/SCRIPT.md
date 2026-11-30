@@ -30,6 +30,13 @@ Line 4 said "He works with" until 2026-11-30. Adam changed it because "works wit
 
 The "ChatGPT" in line 4 is cut in from another take of the same line (`SPLICE` in `voice/join.py`), which Adam preferred by ear.
 
+Changes on 2026-11-30, from Adam's notes on version 7:
+
+- The address is written "devv" for the voice, because "dev" came out with a long vowel. Adam picked seed 47 by ear.
+- The pause after "Obsidian" is 0.3 s longer. Other pauses are shorter by the same amount, so the voice still ends where the song lifts.
+- The "ch" in chat and Chatmule, and the "G" in Gemini, cracked on a phone speaker. `build/mix.py` turns down only those onsets above 2.5 kHz, by 2.5 to 7 dB.
+- The rust highlight in the captions glides from word to word. Words spoken less than 160 ms apart light as one step, and a caption group shorter than 0.4 s joins its neighbour.
+
 ## Build
 
 1. `voice/adam_lines.py` renders every line in Adam's voice (run from Voicelab), `voice/join.py` picks a take per line and joins them, and `voice/align_words.py` measures when each word is spoken.
