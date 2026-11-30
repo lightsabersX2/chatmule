@@ -1,24 +1,35 @@
 # Install
 
-## Brave on Mac (extension)
+## Chrome or Brave on a computer
 
-1. Open `brave://extensions`.
-2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the folder you downloaded (the one that contains `manifest.json`). Do not choose a parent or the `src` folder.
-4. Pin the extension from the puzzle icon so the button is visible.
-5. Open a chat on chatgpt.com, claude.ai, gemini.google.com, grok.com, google.com (the AI Mode tab), click the button, choose a format. Files go to your Downloads folder. For PDF choose **Save as PDF**, then in the print window pick "Save as PDF" as the destination.
+[Add Chatmule from the Chrome Web Store](https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn). Brave installs extensions from the same store.
+
+1. Click **Add to Chrome** on the store page and confirm.
+2. Pin Chatmule from the Extensions icon, the puzzle piece in the toolbar, so its button is visible.
+3. Open a chat on chatgpt.com, claude.ai, gemini.google.com, grok.com or google.com (the AI Mode tab), click the button and choose a format. Files go to your Downloads folder. For PDF, Chatmule opens a print page, and you pick **Save as PDF** as the destination.
+
+Notes for version 0.9.0:
+- Opening the popup reads the messages the page has loaded. It does not scroll or resize the page.
+- On a long ChatGPT chat, click **Load older messages** to read the earlier ones. The page may grow or scroll for a moment while the chat site sends them. Click **Stop** or close the popup to stop, and the messages read so far stay. The export says when a read was stopped or may be incomplete.
+- Keep Brave Shields on; the extension does not need them off.
+
+## Load a released version by hand
+
+Use this to read the code before you run it, or to try a version before it reaches the store.
+
+1. Download the zip of a version from [Releases](https://github.com/lightsabersX2/chatmule/releases) and check its SHA-256 against the one in the release notes.
+2. Unpack it and open `chrome://extensions` (or `brave://extensions`).
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and choose the folder that contains `manifest.json`. Do not choose a parent or the `src` folder.
+5. Pin the extension from the Extensions icon.
 
 Notes:
 - Loading unpacked means the folder is the extension. If you edit or delete files there, the extension changes. Click the reload arrow on its card after edits.
-- Brave may show a "disable developer mode extensions" notice on start. That is Chromium's normal warning for unpacked extensions.
-- After exporting, run `chat-exports sweep` in a terminal to move the files from Downloads into `~/ChatExports`, then `chat-exports list` to see what is saved and when (see `technical-notes.md`).
-- On ChatGPT, opening the popup starts reading the whole chat at once: the page shows every message for a moment, and the chat site fetches the older ones from its own server. While it reads, a moving bar and a seconds counter show it is working, and the status line says what the page is doing. Wait for "This is the whole chat" before you export. If nothing new arrives for 20 seconds, the popup says so: press **Stop** to keep what was read, or reload the tab and try again. You can turn this off in Settings and click **Load the whole chat** yourself. Click **Stop** or close the popup to stop, and you keep what was read.
-- After an update to the files, open `brave://extensions` and press the reload arrow on Chatmule.
-- Keep Brave Shields on; the extension does not need them off.
+- The browser may show a "disable developer mode extensions" notice on start. That is Chromium's normal warning for unpacked extensions.
 
-## Brave on Android (bookmarklet)
+## Brave on Android (bookmarklet, experimental)
 
-Brave for Android cannot run extensions, so the same export code is packed into a bookmark.
+Brave for Android cannot run extensions, so the same export code is packed into a bookmark. The bookmarklet runs inside the chat page, with that page's access, so it does not have the isolation the extension has.
 
 1. On the Mac, open `bookmarklet.html` in a browser. Press **Copy bookmarklet code**.
 2. Move the text to the phone (a note you sync, or a message to yourself) and copy it there. It is about 46 KB.

@@ -1,34 +1,46 @@
 # Chatmule
 
-**AI Chat Exporter.** Chatmule is a browser extension that saves the AI chat you have open as a file you keep.
+**AI Chat Exporter.** Export your AI conversations to files you can keep and reuse.
 
 ![The Chatmule logo beside a mule in flying goggles, galloping across a desert with a satchel full of papers](docs/readme-hero.jpg)
 
-Chatmule is free, open source and needs no account. It is a tool from [// circuitgarden.dev](https://circuitgarden.dev).
+Chatmule is free and open source, and your conversations are processed locally. It is a tool from [// circuitgarden.dev](https://circuitgarden.dev).
 
 The website is [lightsabersx2.github.io/chatmule](https://lightsabersx2.github.io/chatmule/).
 
 ## What Chatmule does
 
 - Chatmule works with ChatGPT, Claude, Gemini, Grok and Google AI Mode.
-- Chatmule saves a chat as Markdown, PDF, a web page, plain text or JSON.
-- One button, **Save to Obsidian**, puts the chat in your Obsidian vault as a note. Obsidian must be installed and needs no plugin, and you set the vault name and the folder in Chatmule's Settings.
-- Tables, code, formulas and the cards and charts that ChatGPT draws are kept. In Markdown and plain text, cards and charts become quote blocks, tables and lists.
-- On ChatGPT, **Load the whole chat** collects a long chat, not only the messages on screen.
+- Chatmule exports a chat as Markdown, PDF, a web page (HTML), plain text or JSON, or sends it to Obsidian.
+- **Save to Obsidian** copies the note to your clipboard and asks Obsidian to create it in the vault and folder you set in Chatmule's Settings. Obsidian must be installed and needs no plugin. Chatmule cannot see whether Obsidian made the note, so check your vault the first time.
+- Tables, code and formulas are kept in every format. The cards and charts that ChatGPT draws are kept in the web page and the PDF; in Markdown and plain text they become quote blocks, tables and lists.
+- Chatmule exports the messages the page has loaded. On a long ChatGPT chat, **Load older messages** asks the page for the earlier ones. The file says when a read was stopped or may be incomplete.
 - You can choose which messages to export.
+- [Sample files](site/samples/) show each format, made from an invented chat.
 
 ## Install
 
-[Add Chatmule from the Chrome Web Store](https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn) in Chrome or Brave. After adding Chatmule, pin it from the Extensions icon, the puzzle piece in the toolbar, so the Chatmule button appears there.
+[Add to Chrome](https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn). Also works in Brave. After adding Chatmule, pin it from the Extensions icon, the puzzle piece in the toolbar, so the Chatmule button appears there.
 
-To run the code from this repository instead, load the folder as an unpacked extension:
+To load a released version by hand instead, for example to read the code first:
 
-1. [Download the folder](https://github.com/lightsabersX2/chatmule/archive/refs/heads/main.zip) and unpack it.
-2. Open `chrome://extensions` and turn on **Developer mode**.
+1. Download the zip of a version from [Releases](https://github.com/lightsabersX2/chatmule/releases). Each release lists the commit and the SHA-256 of the zip.
+2. Unpack it, open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the folder that contains `manifest.json`.
-4. Pin Chatmule from the puzzle icon, so its button shows in the toolbar.
+4. Pin Chatmule from the Extensions icon.
 
-[docs/install.md](docs/install.md) has more detail, and a bookmarklet for Brave on Android.
+[docs/install.md](docs/install.md) has more detail, and an experimental bookmarklet for Android that runs inside the chat page and does not have the extension's isolation.
+
+## Where it has been tested
+
+| Where | What has been tested |
+|---|---|
+| ChatGPT | Test pages built like ChatGPT, including a long chat, cards, charts and pictures. |
+| Claude, Gemini, Grok, Google AI Mode | Test pages built like each site. Live, signed-in chats have not been tested. |
+| Brave on a Mac | The toolbar button on the release package. |
+| Chrome on a Mac | Reading and exporting the test pages. A click on the toolbar button in Chrome has not been tested. |
+| Obsidian | The note text and its properties. Whether Obsidian creates the file has not been tested. |
+| Edge, Firefox, phones | Not tested. |
 
 ## Use
 
@@ -42,13 +54,13 @@ For PDF, Chatmule opens a print page and you choose **Save as PDF** in the print
 
 - The extension makes no network requests of its own. It has no server, no account and no analytics.
 - The extension reads a page only when you click its button, and only the chat that is open in that tab.
-- When you load a whole chat on ChatGPT, the chat site fetches the older messages from its own server, as it does when you scroll up.
+- When you click **Load older messages**, the chat site sends the older messages from its own server, as it does when you scroll up.
 - **Save to Obsidian** copies the note to your clipboard and opens an `obsidian://new` link, so whatever you had copied is replaced.
-- Settings are stored in the browser on your computer.
+- Settings are stored in the browser on your computer. What else each version keeps, and for how long, is in the privacy policy.
 
 The privacy policy is at [lightsabersx2.github.io/chatmule/privacy.html](https://lightsabersx2.github.io/chatmule/privacy.html).
 
-`npm test` runs `scripts/check-no-network.js`. The script fails if network code appears in the extension, or if the manifest asks for more than the permissions below.
+`npm test` runs `scripts/check-no-network.js`. It searches the extension's source for known network calls and fails if it finds one, or if the manifest asks for more than the permissions below. It finds known patterns only, and it does not prove what a chat site or the app you open a file in will fetch.
 
 ## Permissions
 
@@ -56,7 +68,7 @@ The privacy policy is at [lightsabersx2.github.io/chatmule/privacy.html](https:/
 |---|---|
 | `activeTab` | Chatmule reads the tab you are on, at the moment you click the button. |
 | `scripting` | Chatmule runs its reading code in that tab. |
-| `storage` | Chatmule keeps your settings in the browser. |
+| `storage` | Chatmule keeps your settings and short-term data in the browser. |
 
 Chatmule asks for no access to any site in advance, and it has no background script.
 
@@ -82,7 +94,9 @@ npm run test:e2e
 
 ## Report a problem
 
-Open an issue in this repository and say which site and which format the problem is about. Do not paste a private chat into an issue.
+Open an issue in this repository and say which site, which format and which version (shown on `chrome://extensions`) the problem is about. Use a made-up chat, never a private one. Report a security problem privately, as [SECURITY.md](SECURITY.md) describes.
+
+Changes per version are in [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
