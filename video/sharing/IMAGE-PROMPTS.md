@@ -27,6 +27,12 @@ All pictures are made in one ChatGPT chat, in order, so the model keeps the styl
 
 **G. Delivered.** A ranch fence at golden hour. The mule holds one sealed envelope in his mouth and hands it over the fence. Only a hand and sleeve reach out to take it, no face. Same style and mule as before.
 
+## Ordered 2026-12-01
+
+All seven were made in one ChatGPT chat ("Mule Post Office Scene", Adam's account) with both references attached to the first message, which also held prompt A. The files are `art/chatmule-film2-A-post-office.png` to `art/chatmule-film2-G-delivered.png`, 1024 x 1536 each, with `art/contact-sheet.jpg` beside them. The art folder is git-ignored. Each prompt also repeated "no words or letters"; none of the seven shows text.
+
+Small departures from the prompts: in E the mule looks at the viewer, not down the road, and in F the crate is about two and a half times his height.
+
 ## Checks for each picture before it goes in the film
 
 - The mule matches the sprite sheet: cap, badge, saddlebags, bedroll, eyes.
