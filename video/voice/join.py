@@ -8,8 +8,11 @@ import numpy as np
 V = Path(sys.argv[1]); rows = json.loads((V / "takes.json").read_text()); R = 24000
 LEAD = 0.3  # seconds of music before the first word
 # Pause after each line, set so the last word lands where the song's full section enters (26.46 s in build/mix.py).
-PAUSE = {1: 0.2, 2: 0.35, 3: 0.25, 4: 0.25, 5: 0.2, 6: 0.3, 7: 0.25, 8: 0.3, 9: 0.35, 10: 0.3, 11: 0.3}
+PAUSE = {1: 0.2, 2: 0.35, 3: 0.25, 4: 0.25, 5: 0.355, 6: 0.3, 7: 0.25, 8: 0.3, 9: 0.35, 10: 0.3, 11: 0.3}
 FORCE = {5: "chatmule-05-seed42.wav"}  # line number -> file name, for Adam's picks by ear. Line 5: the "Google" in seed 3 sounded guttural (Adam, 2026-11-30)
+# Line number -> (donor file, donor trim, donor from, donor to, cut from, cut to), in seconds of each file: the donor's stretch replaces the cut in the chosen take.
+# Every edge sits in a silence between words. Line 5: Adam preferred "ChatGPT" as spoken in seed 3 (2026-11-30).
+SPLICE = {5: ("chatmule-05-seed3.wav", (0.05, 4.0), 1.14, 1.92, 1.19, 2.125)}
 SMALL = ("highpass=f=90,highpass=f=90,equalizer=f=300:t=o:w=1.2:g=-2,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
          "deesser=i=0.5:m=0.5:f=0.5,acompressor=threshold=-20dB:ratio=2:attack=8:release=120:makeup=1,"
          "agate=threshold=0.012:ratio=4:attack=5:release=120:range=0.05")
@@ -32,12 +35,23 @@ def faults(r):
     return f
 
 
-def load(name, trim):
+def level(name, trim):
     a = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(V / name), "-af", SMALL, "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
                                      capture_output=True, check=True).stdout, dtype=np.float32)
-    a = a[max(0, int((trim[0] - 0.05) * R)):int((trim[1] + 0.08) * R)].copy()
-    k = int(0.01 * R); a[:k] *= np.linspace(0, 1, k); a[-k:] *= np.linspace(1, 0, k)
-    return a * (0.08 / (np.sqrt((a ** 2).mean()) + 1e-9))
+    b = a[max(0, int((trim[0] - 0.05) * R)):int((trim[1] + 0.08) * R)]
+    return a * (0.08 / (np.sqrt((b ** 2).mean()) + 1e-9))
+
+
+def faded(a, k=int(0.005 * R)):
+    a = a.copy(); a[:k] *= np.linspace(0, 1, k); a[-k:] *= np.linspace(1, 0, k); return a
+
+
+def load(name, trim, cut=None):
+    a, end = level(name, trim), trim[1]
+    if cut:
+        d, donor_trim, d0, d1, c0, c1 = cut
+        a = np.concatenate([faded(a[:int(c0 * R)]), faded(level(d, donor_trim)[int(d0 * R):int(d1 * R)]), faded(a[int(c1 * R):])]); end += (d1 - d0) - (c1 - c0)
+    return faded(a[max(0, int((trim[0] - 0.05) * R)):int((end + 0.08) * R)], int(0.01 * R))
 
 
 lines = {}
@@ -51,7 +65,7 @@ for n in sorted(lines):
     best = next((t for t in takes if t["file"] == FORCE.get(n)), best)
     for t in takes:
         md.append(f"| {n}. {t['text']} | {t['seed']} | {'yes' if t is best else ''} | {'; '.join(t['faults']) or 'passed'} | {t.get('pitch_hz')} Hz | {t.get('syl_per_s')} syll/s | {t.get('range_st')} st |")
-    a = load(best["file"], best["trim"]); d = len(a) / R
+    a = load(best["file"], best["trim"], SPLICE.get(n)); d = len(a) / R
     tl.append(dict(line=n, file=best["file"], seed=best["seed"], start=round(pos + 0.05, 3), end=round(pos + d - 0.08, 3), text=best["text"], show=SHOW.get(best["text"], best["text"]), faults=best["faults"]))
     parts += [a, np.zeros(int(PAUSE[n] * R), np.float32)]; pos += d + PAUSE[n]
 a = np.concatenate(parts)

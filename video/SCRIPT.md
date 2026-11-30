@@ -13,7 +13,7 @@ Vertical film, 1080 x 1920, 34.5 seconds. Adam chose angles 1 (the wanted poster
 | 7 | He doesn't go online on his own. | The same. |
 | 8 | And he won't ask for a tip. | The same. |
 | 9 | Chatmule is 100% free of charge. | The mule walks into the sunset under the wordmark. |
-| 10 | Visit circuitgarden.dev/tools to learn more. | The address lights part by part and stays on screen. When the song lifts, a stamp reads FREE CHROME PLUGIN (not spoken) and the mule is far down the road. Small print at the very foot of the picture, below the safe zone (not spoken): "Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence." |
+| 10 | Visit circuitgarden.dev/tools to learn more. | The address takes the caption's place and lights part by part, then gives way to "to learn more." When the song lifts, a stamp reads FREE CHROME PLUGIN (not spoken) and the mule is far down the road. Small print at the very foot of the picture, below the safe zone (not spoken): "Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence." |
 
 Lines 9 and 10 are Adam's exact call to action.
 
@@ -26,7 +26,9 @@ A fresh reviewer read the first draft against `adam-english-writing`. Four lines
 - Line 7 said "He makes no network requests of his own", which is developer wording that does not land when heard once.
 - Line 8 said "And he never sends a bill", which spent the payoff of line 9 one line early.
 
-Line 4 said "He works with" until 2026-11-30. Adam changed it because "works with" can be read as a partnership, and Chatmule has no connection to the companies named. He also asked for the small print on the closing picture.
+Line 4 said "He works with" until 2026-11-30. Adam changed it because "works with" can be read as a partnership, and Chatmule has no connection to the companies named. He also asked for the small print on the closing picture. The address stayed on screen to the end until Adam asked for it to leave: an address in a film cannot be clicked, and the link goes in the post text.
+
+The "ChatGPT" in line 4 is cut in from another take of the same line (`SPLICE` in `voice/join.py`), which Adam preferred by ear.
 
 ## Build
 
