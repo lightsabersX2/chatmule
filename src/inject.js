@@ -149,7 +149,7 @@
   // Like extractConversation, but for sites that only keep the turns near the
   // viewport in the page (ChatGPT): scrolls the chat to the top in small steps,
   // reads every turn as it appears, then puts the scroll position back.
-  // opts.onProgress(turnCount) is optional. It makes no requests.
+  // opts.onProgress(turnCount, phase) is optional; phase is 'loading', 'checking' or 'scrolling'. It makes no requests.
   CE.extractConversationAsync = function (doc, loc, opts) {
     opts = opts || {};
     CE.dom.resetPictures();
@@ -219,7 +219,6 @@
         while (!cancelled() && Date.now() - t0 < 120000) {
           await sleep(500);
           var n = count();
-          if (opts.onProgress) opts.onProgress(n);
           // The page fetches older parts of a long chat in rounds with pauses between them
           // (seen: 2 to 4 s). Done only after 6 s with no new message and nothing newly loaded.
           var loaded = win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
@@ -227,6 +226,7 @@
           else if (n === last && loaded === lastLoaded) { if (++same >= 12) break; }
           else same = 0;
           last = n; lastLoaded = loaded;
+          if (opts.onProgress) opts.onProgress(n, same >= 2 ? 'checking' : 'loading');
         }
         var f = site.extract(doc);
         // Worked only if the page drew more messages and kept the ones that were there before.
@@ -274,7 +274,7 @@
         }
         if (anchor === -1) order.push(keys[i]); else order.splice(anchor, 0, keys[i]);
       }
-      if (opts.onProgress) opts.onProgress(order.length);
+      if (opts.onProgress) opts.onProgress(order.length, 'scrolling');
     }
 
     var started = Date.now();
@@ -407,7 +407,7 @@
     connect(true);
     return CE.extractConversationAsync(document, location, {
       isCancelled: function () { return !port || Date.now() - lastAnswer > 2000; },
-      onProgress: function (n) { post({ turns: n }); },
+      onProgress: function (n, phase) { post({ turns: n, phase: phase }); },
       capture: capture
     }).then(finished, function (e) { finished(); throw e; });
   };

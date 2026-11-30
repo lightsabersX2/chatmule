@@ -12,7 +12,7 @@ Notes:
 - Loading unpacked means the folder is the extension. If you edit or delete files there, the extension changes. Click the reload arrow on its card after edits.
 - Brave may show a "disable developer mode extensions" notice on start. That is Chromium's normal warning for unpacked extensions.
 - After exporting, run `chat-exports sweep` in a terminal to move the files from Downloads into `~/ChatExports`, then `chat-exports list` to see what is saved and when (see `technical-notes.md`).
-- On ChatGPT, opening the popup starts reading the whole chat at once: the page shows every message for a moment, and the chat site fetches the older ones from its own server. Wait for "This is the whole chat" before you export. You can turn this off in Settings and click **Load the whole chat** yourself. Click **Stop** or close the popup to stop, and you keep what was read.
+- On ChatGPT, opening the popup starts reading the whole chat at once: the page shows every message for a moment, and the chat site fetches the older ones from its own server. While it reads, a moving bar and a seconds counter show it is working, and the status line says what the page is doing. Wait for "This is the whole chat" before you export. If nothing new arrives for 20 seconds, the popup says so: press **Stop** to keep what was read, or reload the tab and try again. You can turn this off in Settings and click **Load the whole chat** yourself. Click **Stop** or close the popup to stop, and you keep what was read.
 - After an update to the files, open `brave://extensions` and press the reload arrow on Chatmule.
 - Keep Brave Shields on; the extension does not need them off.
 

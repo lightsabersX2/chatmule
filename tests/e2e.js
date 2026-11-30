@@ -141,6 +141,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const helper = await open('chrome-extension://' + extId + '/popup/popup.html?tab=-1');
       await sleep(800);
       const tabId = await ev(helper, "chrome.tabs.query({}).then(t => (t.find(x => (x.url||'').includes('/virtual'))||{}).id)");
+      // the manual path first: with "read the whole chat" off, nothing scrolls until asked
+      await ev(helper, "chrome.storage.local.set({settings:{readWhole:false}}).then(()=>true)");
       const top = () => ev(page, "document.getElementById('sc').scrollTop");
       const start = await top();
       const popUrl = 'chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId;
@@ -158,6 +160,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await ev(pop, "document.getElementById('load').click()");
       await sleep(700);
       check('long chat: reading has started scrolling', (await top()) < start);
+      check('long chat: progress bar and timer show while reading', (await ev(pop, "!document.getElementById('progress').hidden && /\\d+ s\\./.test(document.getElementById('elapsed').textContent) && document.getElementById('buttons').classList.contains('reading')")) === true);
       await send('Target.closeTarget', { targetId: pop.targetId });
       await sleep(3500); // the page notices within about two seconds
       const a = await top();
@@ -189,6 +192,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await front();
       await sleep(1500);
       check('long chat: reopening the popup keeps the whole chat "' + (await st(pop)) + '"', /^80 messages found\. This is the whole chat, read /.test(await st(pop)));
+      check('long chat: popup corner still says Chatmule', (await ev(pop, "document.getElementById('site').textContent")) === 'Chatmule');
+      await send('Target.closeTarget', { targetId: pop.targetId });
+
+      // the default: the popup reads the whole chat as soon as it opens
+      await ev(helper, "Promise.all([chrome.storage.local.remove('settings'), chrome.storage.session.remove('whole')]).then(()=>true)");
+      pop = await open(popUrl);
+      await front();
+      whole = '';
+      for (let i = 0; i < 120 && !/whole chat\.$/.test(whole); i++) { await sleep(500); whole = await st(pop); }
+      check('long chat: opening the popup reads the whole chat by itself "' + whole + '"', /80 messages found\. This is the whole chat\./.test(whole) &&
+        (await ev(pop, "document.getElementById('progress').hidden && !document.getElementById('buttons').classList.contains('reading')")) === true);
+      await send('Target.closeTarget', { targetId: pop.targetId });
     }
     // Settings page, choosing messages, and pictures of the popup and the settings page.
     {
