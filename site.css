@@ -1,5 +1,5 @@
 :root{
-  --paper:#f4e6c8;--paper-deep:#ecd9b2;--ink:#2a2622;--soft:#5a4a3c;--navy:#1d4347;--rust:#a13a25;--rust-dark:#84301f;
+  --paper:#f4e6c8;--paper-deep:#ecd9b2;--ink:#2a2622;--soft:#5a4a3c;--navy:#46635b;--mustard-light:#f7dc9c;--rust:#a13a25;--rust-dark:#84301f;
   --mustard:#e2a83e;--line:#c9a877;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --sans:"Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -163,15 +163,15 @@ h2{margin:0}
 
 /* the Obsidian card: short, three facts, a picture of the note */
 .obsidian{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:36px;align-items:center;margin:10px 44px 44px;padding:40px 44px;
-  background:var(--navy);color:var(--paper);border-radius:24px;box-shadow:0 8px 0 #12302f}
-.obsidian .kicker{color:var(--mustard)}
+  background:var(--navy);color:var(--paper);border-radius:24px;box-shadow:0 8px 0 #2f4640}
+.obsidian .kicker{color:var(--mustard-light)}
 .obsidian h2{font:italic 700 clamp(30px,3.6vw,46px)/1.05 var(--serif);letter-spacing:-.01em;text-wrap:balance;margin:0 0 14px}
 .ob-lead{font-size:19px;line-height:1.45;margin:0 0 16px;max-width:26em}
 .obsidian ul{margin:0;padding:0;list-style:none}
 .obsidian li{padding:10px 0 10px 28px;border-top:1.5px dashed rgba(244,230,200,.32);position:relative;font-size:17px}
 .obsidian li::before{content:"";position:absolute;left:3px;top:1.15em;width:10px;height:10px;border-radius:50%;background:var(--mustard)}
 .ob-side{display:grid;place-items:center}
-.ob-side img{display:block;width:min(100%,300px);height:auto;border-radius:50%;box-shadow:0 0 0 6px var(--paper),0 8px 0 6px #12302f}
+.ob-side img{display:block;width:min(100%,300px);height:auto;border-radius:50%;box-shadow:0 0 0 6px var(--paper),0 8px 0 6px #2f4640}
 
 /* install: one centred call at the foot of the page */
 .install{text-align:center;padding:20px 24px 56px;border-top:2px solid var(--line)}
