@@ -1,0 +1,30 @@
+{
+  "schema": "chatmule/1",
+  "site": "chatgpt",
+  "siteName": "ChatGPT",
+  "title": "Plan a weekend in Lisbon",
+  "url": "https://chatgpt.com/c/sample-conversation",
+  "exportedAt": "2026-12-01T09:30:00.000Z",
+  "turns": [
+    {
+      "role": "user",
+      "markdown": "Can you help me plan a weekend in Lisbon? We arrive on Friday evening and like walking more than museums.",
+      "text": "Can you help me plan a weekend in Lisbon? We arrive on Friday evening and like walking more than museums."
+    },
+    {
+      "role": "assistant",
+      "markdown": "Here is a relaxed plan for two days, built around walks.\n\n### The plan\n\n| Day | Morning | Afternoon |\n| --- | --- | --- |\n| Saturday | Alfama and the castle | Viewpoint at Senhora do Monte |\n| Sunday | Belém by the river | LX Factory |\n\n- **Shoes:** the hills are steep and the pavements are slippery.\n- **Tram 28:** go early, before the queue.",
+      "text": "Here is a relaxed plan for two days, built around walks.\n\nTHE PLAN\n\nDay | Morning | Afternoon\nSaturday | Alfama and the castle | Viewpoint at Senhora do Monte\nSunday | Belém by the river | LX Factory\n\n- Shoes: the hills are steep and the pavements are slippery.\n- Tram 28: go early, before the queue."
+    },
+    {
+      "role": "user",
+      "markdown": "Can you give me the plan as a small JSON list for my notes script?",
+      "text": "Can you give me the plan as a small JSON list for my notes script?"
+    },
+    {
+      "role": "assistant",
+      "markdown": "Here it is:\n\n```json\n[\n  { \"day\": \"Saturday\", \"places\": [\"Alfama\", \"Castle\", \"Senhora do Monte\"] },\n  { \"day\": \"Sunday\", \"places\": [\"Belém\", \"LX Factory\"] }\n]\n```",
+      "text": "Here it is:\n\n    [\n      { \"day\": \"Saturday\", \"places\": [\"Alfama\", \"Castle\", \"Senhora do Monte\"] },\n      { \"day\": \"Sunday\", \"places\": [\"Belém\", \"LX Factory\"] }\n    ]"
+    }
+  ]
+}
