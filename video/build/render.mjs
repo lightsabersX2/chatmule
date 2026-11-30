@@ -1,5 +1,7 @@
 // Chatmule launch film, 1080 x 1920 at 30 fps. Every frame is draw(t) in build/film.html, screenshotted with Playwright.
-// Usage: node build/render.mjs [--stills t1,t2,...]   Stills go to out/stills/, a full render to frames/ and out/chatmule-launch-silent.mp4.
+// Usage: node build/render.mjs [--stills t1,t2,...] [--from seconds]
+// Stills go to out/stills/, a full render to frames/ and out/chatmule-launch-silent.mp4. --from renders only the frames from that time on
+// and keeps the earlier ones, for a change late in the film.
 import { readFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -24,7 +26,8 @@ if (stills) {
 } else {
   mkdirSync(join(ROOT, 'frames'), { recursive: true }); mkdirSync(join(ROOT, 'out'), { recursive: true });
   const n = Math.round(END * FPS);
-  for (let f = 0; f < n; f++) await shot(f / FPS, join(ROOT, `frames/f${String(f).padStart(5, '0')}.jpg`));
+  const j = process.argv.indexOf('--from'), f0 = j > 0 ? Math.floor(Number(process.argv[j + 1]) * FPS) : 0;
+  for (let f = f0; f < n; f++) await shot(f / FPS, join(ROOT, `frames/f${String(f).padStart(5, '0')}.jpg`));
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', join(ROOT, 'frames/f%05d.jpg'), '-vf', 'scale=in_range=pc:out_range=tv,noise=c0s=5:c0f=t+u,format=yuv420p',
     '-c:v', 'libx264', '-crf', '17', '-tune', 'grain', '-pix_fmt', 'yuv420p', join(ROOT, 'out/chatmule-launch-silent.mp4')]);
 }
