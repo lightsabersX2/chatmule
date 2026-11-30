@@ -51,6 +51,9 @@
   #stamp{position:absolute;left:0;right:0;top:610px;text-align:center;z-index:41;opacity:0}
   #stamp span{display:inline-block;background:var(--paper);color:var(--rust);border:8px solid var(--rust);outline:3px solid var(--rust);outline-offset:-20px;border-radius:14px;
     font:800 62px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;padding:34px 40px 34px 48px}
+  /* Small print on the closing picture, at the foot of the safe zone. It is not spoken. */
+  #fine{position:absolute;left:90px;right:90px;top:1318px;text-align:center;z-index:41;opacity:0}
+  #fine span{display:inline-block;background:rgba(42,38,34,.82);color:var(--paper);border-radius:14px;padding:16px 26px 18px;font:600 32px/1.32 var(--sans);text-wrap:balance}
 </style>
 <div id="stage">
   <img id="sky" src="../art/sky.jpg" alt="">
@@ -84,6 +87,7 @@
     <img class="cut" id="mark6" src="../art/wordmark.png" style="left:90px;top:262px;width:900px" alt="">
   </div>
   <div id="stamp"><span>Free Chrome plugin</span></div>
+  <div id="fine"><span>Independent project. Not affiliated with OpenAI, Anthropic, Google or xAI. The code is released under the MIT licence.</span></div>
   <div id="url"><span class="pill"><b>circuitgarden</b><b>.dev</b><b>/tools</b></span></div>
   <div id="cap"></div>
 </div>
@@ -122,7 +126,7 @@ function setup(words, lines, end, lift) {
   G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + (g.line === 11 ? 0.06 : 0.3); });  // the last caption leaves before the stamp lands
   const s5 = W.filter(w => w.line === 5), rows = [...document.querySelectorAll('#sites .row')];
   let i = 0;
-  [3, 1, 1, 1, 1, 4].forEach((n, r) => { rows[r].ws = s5.slice(i, i + n); i += n;
+  [5, 1, 1, 1, 1, 4].forEach((n, r) => { rows[r].ws = s5.slice(i, i + n); i += n;
     rows[r].innerHTML = '<span class="plate">' + rows[r].ws.map(w => `<span class="w">${w.word.replace(/[,.]$/, '')}</span>`).join(' ') + '</span>'; });
   [...document.querySelectorAll('#nots .row')].forEach((r, k) => { r.ws = W.filter(w => w.line === 7 + k);
     r.innerHTML = '<span class="plate"><span class="x">✕</span>' + r.ws.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; });
@@ -197,6 +201,7 @@ function draw(t) {
     b.style.opacity = t >= p.start - 0.03 ? 1 : 0.5; b.style.color = on ? '#ffd24a' : ''; b.style.transform = `scale(${1 + 0.07 * Math.sin(ramp(t, p.start - 0.03, p.start + 0.3) * Math.PI)})`; });
 
   // The stamp lands on the beat where the song lifts.
+  $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
   $('stamp').style.opacity = clamp(ramp(t, LIFT - 0.2, LIFT - 0.08)); $('stamp').style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(ramp(t, LIFT - 0.2, LIFT))})`;
 
   // Captions: each word lights when it is spoken.

@@ -21,7 +21,7 @@ FILMS = {
         ("Last seen somewhere in a sidebar.", "E2", 0.7),
         ("This is Chat Mule.", "E2", 0.3),  # written as two words: "Chatmule" in this short line came out as "ChatML" on three seeds
         ("He brings it home.", "E2", 0.5),
-        ("He works with Chat G P T, Claude, Gemini, Grok, and Google AI Mode.", "E2", 0.45),
+        ("He fetches your chats from Chat G P T, Claude, Gemini, Grok, and Google AI Mode.", "E2", 0.45),
         ("Save the open chat as a file, or send it to Obsidian.", "E2", 0.7),
         ("He will not ask for an account.", "E2", 0.35),
         ("He doesn't go online on his own.", "E2", 0.35),

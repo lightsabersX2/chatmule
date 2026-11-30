@@ -7,13 +7,13 @@ Vertical film, 1080 x 1920, 34.5 seconds. Adam chose angles 1 (the wanted poster
 | 1 | Wanted: your best AI chat. | A wanted poster in an empty desert, with the sample chat as its portrait. |
 | 2 | Last seen somewhere in a sidebar. | The chat fades from the poster. |
 | 3 | This is Chatmule. He brings it home. | The mule on the trail, and the wordmark as the name is spoken. |
-| 4 | He works with ChatGPT, Claude, Gemini, Grok and Google AI Mode. | The mule looks out over the desert. The five names light one at a time, as text with no logos. |
+| 4 | He fetches your chats from ChatGPT, Claude, Gemini, Grok and Google AI Mode. | The mule looks out over the desert. The five names light one at a time, as text with no logos. |
 | 5 | Save the open chat as a file, or send it to Obsidian. | The real popup and the sample chat from the website demo. The chat becomes a web page, then a note in Obsidian. |
 | 6 | He will not ask for an account. | The mule, deadpan. Each line stays as a list row and gets a cross. |
 | 7 | He doesn't go online on his own. | The same. |
 | 8 | And he won't ask for a tip. | The same. |
 | 9 | Chatmule is 100% free of charge. | The mule walks into the sunset under the wordmark. |
-| 10 | Visit circuitgarden.dev/tools to learn more. | The address lights part by part and stays on screen. When the song lifts, a stamp reads FREE CHROME PLUGIN (not spoken) and the mule is far down the road. |
+| 10 | Visit circuitgarden.dev/tools to learn more. | The address lights part by part and stays on screen. When the song lifts, a stamp reads FREE CHROME PLUGIN (not spoken) and the mule is far down the road. Small print at the foot of the picture (not spoken): "Independent project. Not affiliated with OpenAI, Anthropic, Google or xAI. The code is released under the MIT licence." |
 
 Lines 9 and 10 are Adam's exact call to action.
 
@@ -25,6 +25,8 @@ A fresh reviewer read the first draft against `adam-english-writing`. Four lines
 - Line 6 said "This mule"; every other line says "he".
 - Line 7 said "He makes no network requests of his own", which is developer wording that does not land when heard once.
 - Line 8 said "And he never sends a bill", which spent the payoff of line 9 one line early.
+
+Line 4 said "He works with" until 2026-11-30. Adam changed it because "works with" can be read as a partnership, and Chatmule has no connection to the companies named. He also asked for the small print on the closing picture.
 
 ## Build
 
