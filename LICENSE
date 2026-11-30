@@ -19,3 +19,10 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+The licence above covers the source code only. The Chatmule name, the mule
+drawings and icons in `icons/` and `site/img/`, and the other graphics in this
+repository belong to Circuit Garden. They are not licensed under the MIT
+licence, and you may not use them without permission.
