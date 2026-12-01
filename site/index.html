@@ -145,7 +145,7 @@
     <li>
       <img src="img/mule-laptop.png" width="200" height="220" alt="The mule works at a laptop.">
       <h3>2. Click the mule</h3>
-      <p>Chatmule reads the messages the page has loaded. On a long ChatGPT chat you click Load older messages, and ChatGPT sends the older messages to the page.</p>
+      <p>Chatmule reads the messages the page has loaded. On a long chat you click Load the whole chat, and the chat site sends the older messages to the page.</p>
     </li>
     <li>
       <img src="img/mule-stand.png" width="300" height="290" alt="The mule stands loaded with papers.">
@@ -159,7 +159,7 @@
   <img src="img/mule-badge.png" width="180" height="180" alt="">
   <div>
     <h2 id="st">Built for my own chats first.</h2>
-    <p>I wanted to keep my long ChatGPT chats as files, with the tables and charts still in them. I built Chatmule with Claude for that, and I use it myself. Circuit Garden gives it away free, and the source code is on GitHub.</p>
+    <p>I wanted to keep my long ChatGPT chats as files, with the tables and charts still in them. I built Chatmule with Claude for that, and I use Chatmule in my own workflow. Circuit Garden gives it away free, and the source code is on GitHub.</p>
     <p class="small">Adam Lithner, Circuit Garden</p>
   </div>
 </section>
@@ -173,8 +173,8 @@
       <tbody>
         <tr><th scope="row">ChatGPT</th><td>Test pages built like ChatGPT, including a long chat, cards, charts and pictures.</td></tr>
         <tr><th scope="row">Claude, Gemini, Grok and Google AI Mode</th><td>Test pages built like each site. Live, signed-in chats have not been tested.</td></tr>
-        <tr><th scope="row">Brave on a Mac</th><td>The toolbar button on the release package.</td></tr>
         <tr><th scope="row">Chrome on a Mac</th><td>Reading and exporting the test pages. A click on the toolbar button in Chrome has not been tested.</td></tr>
+        <tr><th scope="row">Brave on a Mac</th><td>Adam Lithner uses Chatmule in Brave. The automated tests run in Chrome.</td></tr>
         <tr><th scope="row">Edge, Firefox, phones</th><td>Not tested.</td></tr>
       </tbody>
     </table>
@@ -226,20 +226,21 @@
     <p>Your conversations are processed locally.</p>
     <ul>
       <li>Chatmule reads one chat, in the tab where you click its button, and turns it into a file in your browser.</li>
-      <li>The extension makes no network requests of its own. When you click Load older messages, the chat site sends the older messages to the page, as it does when you scroll up.</li>
-      <li>Chatmule keeps no chat text after the popup closes, except in a PDF preview tab you have open. It keeps your settings and which messages you chose, as fingerprints without the text. Those choices are cleared when the browser restarts, or when you open Chatmule a day later.</li>
-      <li>Markdown files and Obsidian notes link to pictures on the chat site instead of holding them, so opening a link loads the picture from there.</li>
+      <li>The extension makes no network requests of its own. When you click Load the whole chat, the chat site sends the older messages to the page, as it does when you scroll up.</li>
+      <li>After you load a whole chat, Chatmule keeps it in the browser's session memory on your computer, so the popup can show the chat again. The chat stays there until the browser closes.</li>
+      <li>To put a picture from the chat into a web page or PDF, Chatmule can take a screenshot of the visible tab and cut the picture out. The screenshot stays in your browser.</li>
+      <li>Markdown files and Obsidian notes show pictures by their address on the chat site, so an app that opens the note loads the picture from there.</li>
     </ul>
     <h3>Limitations</h3>
     <ul>
-      <li>Chatmule cannot promise a complete file. It exports the messages the page has loaded and says in the file when a read was stopped or may be incomplete.</li>
+      <li>Chatmule cannot promise a complete file. Chatmule exports the messages the page has loaded, and the popup says when a read stopped early.</li>
       <li>File attachments in a chat, such as a download button for a .zip file, are not exported.</li>
       <li>Each chat service has its own terms about saving chats, so read them if you are unsure.</li>
     </ul>
     <h3>Privacy policy</h3>
     <p><a href="privacy.html">The privacy policy</a> says what each version of Chatmule reads, keeps and sends.</p>
     <h3>Source code</h3>
-    <p>The code is open source under the MIT licence and <a href="https://github.com/lightsabersX2/chatmule">is on GitHub</a>, with the <a href="https://github.com/lightsabersX2/chatmule/blob/main/CHANGELOG.md">changelog</a> and <a href="https://github.com/lightsabersX2/chatmule/blob/main/SECURITY.md">how to report a security problem</a>. The mule drawings belong to Circuit Garden and are not under the MIT licence.</p>
+    <p>The code is open source under the MIT licence and <a href="https://github.com/lightsabersX2/chatmule">is on GitHub</a>, with a <a href="https://github.com/lightsabersX2/chatmule/blob/main/CHANGELOG.md">changelog</a>. The mule drawings belong to Circuit Garden and are not under the MIT licence.</p>
   </div>
 </section>
 
