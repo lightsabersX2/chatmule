@@ -22,7 +22,7 @@ await page.evaluate(([w, l, e, lift]) => setup(w, l, e, lift), [words, lines, EN
 const shot = async (t, path) => { await page.evaluate(x => draw(x), t); await page.screenshot({ path, type: 'jpeg', quality: 95 }); };
 // Low-res gate (Adam, 2026-12-01: the sunset crop was upscaled 2.46x and looked soft). Every 0.1 s, each visible, unblurred picture's
 // on-screen width is divided by its own pixel width; above LIMIT for 0.3 s or longer (a fast punch-in is allowed) stops the render.
-// --lowres runs only this check; --force renders anyway.
+// --check (or --lowres) runs only the checks; --force renders anyway.
 const LIMIT = 1.5;
 async function lowres() {
   const runs = {}, bad = [];
@@ -41,9 +41,36 @@ async function lowres() {
   }
   return bad;
 }
-const bad = await lowres();
-console.log(bad.length ? 'LOW-RES pictures (over ' + LIMIT + 'x for 0.3 s or more):\n  ' + bad.join('\n  ') : 'low-res check passed: no picture over ' + LIMIT + 'x');
-if (process.argv.includes('--lowres')) { await browser.close(); process.exit(bad.length ? 1 : 0); }
+// Safe-zone gate (Adam, 2026-12-01). Every subject marked in film.html (SUBJECTS) must sit at least 85 % inside the area Reels and TikTok
+// leave free (x 60 to 1020, y 220 to 1500, minus the button column right of x 960 below y 900), and a face or story object may not sit
+// more than 15 % under the caption line (y 1225 to 1355) while a caption shows. Checked every 0.1 s while its picture is fully on screen and sharp.
+async function safezone() {
+  const runs = {}, bad = [];
+  for (let t = 0; t < END; t += 0.1) {
+    const hits = await page.evaluate(x => { draw(x); const out = [], cap = +getComputedStyle(document.getElementById('cap')).opacity > 0.3 && document.getElementById('cap').textContent;
+      const safe = (px, py) => px >= 60 && px <= 1020 && py >= 220 && py <= 1500 && !(px > 960 && py > 900);
+      for (const m of document.querySelectorAll('.subj')) {
+        let o = 1, blur = false; for (let e = m.parentElement; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e);
+          o *= +cs.opacity; if (cs.visibility === 'hidden') o = 0; if (/blur\(([1-9])/.test(cs.filter)) blur = true; }
+        if (o < 0.9 || blur) continue;
+        if (m.dataset.when && !window.subjectDue(m.dataset.when, x)) continue;
+        const r = m.getBoundingClientRect(); let inside = 0, under = 0;
+        for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const px = r.left + (i + 0.5) * r.width / 10, py = r.top + (j + 0.5) * r.height / 10;
+          if (safe(px, py)) inside++; if (cap && py >= 1225 && py <= 1355) under++; }
+        if (inside < 85) out.push([m.dataset.pic + ' ' + m.dataset.name, `${inside}% inside the safe zone`]);
+        else if (under > 15) out.push([m.dataset.pic + ' ' + m.dataset.name, `${under}% under the caption`]);
+      } return out; }, t);
+    const now = new Set(hits.map(h => h[0]));
+    for (const [k, why] of hits) { runs[k] = (runs[k] || 0) + 1; if (runs[k] === 3) bad.push(`${k} at ${(t - 0.2).toFixed(1)} s: ${why}`); }
+    for (const k of Object.keys(runs)) if (!now.has(k)) runs[k] = 0;
+  }
+  return bad;
+}
+const unsafe = await safezone();
+console.log(unsafe.length ? 'SAFE-ZONE faults (0.3 s or more):\n  ' + unsafe.join('\n  ') : 'safe-zone check passed');
+const lowList = await lowres(), bad = lowList.concat(unsafe);
+console.log(lowList.length ? 'LOW-RES pictures (over ' + LIMIT + 'x for 0.3 s or more):\n  ' + lowList.join('\n  ') : 'low-res check passed: no picture over ' + LIMIT + 'x');
+if (process.argv.includes('--lowres') || process.argv.includes('--check')) { await browser.close(); process.exit(bad.length ? 1 : 0); }
 if (bad.length && !process.argv.includes('--force')) { await browser.close(); process.exit(1); }
 if (stills) {
   mkdirSync(join(ROOT, 'out/stills'), { recursive: true });

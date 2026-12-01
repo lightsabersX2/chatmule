@@ -1,13 +1,13 @@
 {
  "title": "Chatmule film 2: sharing a chat",
- "draft": "Draft 4, 2026-12-01",
+ "draft": "Draft 5, 2026-12-01",
  "lines": {
   "1": {
    "picture": "F: the crate on the road at the Chatmule stop",
    "motion": "Hook. The camera is knocked back as the crate lands and shakes; \".zip\" is stamped on the crate on \"zip\".",
    "sound": "Crate thud, paper, desert wind, stamp",
    "text": "Caption LOW",
-   "why": "A picture that makes no sense yet stops the scroll; the line names the problem before the story starts."
+   "why": "Adam's line names the exact problem: one idea you wanted to keep, and the whole account you got instead. The crate shows it before the story starts."
   },
   "2": {
    "picture": "F, scrubbing backwards",
@@ -31,8 +31,8 @@
    "why": "A share link puts the chat up in public."
   },
   "5": {
-   "picture": "C: the crowd reads it; then H: a townsman throws it from a roof as a paper plane to a woman below",
-   "motion": "Crowd from the same camera as B; on \"pass\" the camera tilts down with the plane.",
+   "picture": "C: the crowd reads it; then H2: a townsman throws it from a roof as a paper plane to a woman in the street",
+   "motion": "Crowd from the same camera as B; on \"pass\" thrower, plane and catcher are all in frame, with a slow push in.",
    "sound": "Crowd murmur, paper fold, throw whoosh, catch",
    "text": "Caption LOW",
    "why": "Anyone with the link can read it and pass it on (Adam's idea, 2026-12-01)."
@@ -46,30 +46,30 @@
   },
   "7": {
    "picture": "A again: the counter, now ordering the export",
-   "motion": "A \"Data controls\" card rises in on HIGH; the pointer clicks Export; the button says Requested; the pointer fades.",
-   "sound": "One click",
-   "text": "Card HIGH, caption LOW",
+   "motion": "A \"Data controls\" card on MID, the counter blurred behind it; the pointer clicks Export; the button says Requested.",
+   "sound": "A western gunshot with a ricochet on the click",
+   "text": "Card MID, caption LOW",
    "why": "The export is ordered where mail is ordered."
   },
   "8": {
    "picture": "E: waiting at the Chatmule stop; on \"zip\" F, the crate",
-   "motion": "An email card rises in on HIGH: \"Your data export is ready\", export.zip. On \"zip\" the crate lands again.",
-   "sound": "Email ding, crate thud, stamp",
-   "text": "Card HIGH, caption LOW",
-   "why": "Later the delivery comes, and it is the whole account."
+   "motion": "A paper plane with an envelope on its wing flies in over the blurred stop and unfolds into the email card on MID: \"Your data export is ready\", export.zip. On \"zip\" the crate lands again.",
+   "sound": "Throw whoosh as the plane flies in, crate thud, stamp",
+   "text": "Card MID, caption LOW",
+   "why": "In this western, messages travel as paper planes: the link was one, so the email is one too."
   },
   "9": {
-   "picture": "I: the mule swings a sledgehammer at one walnut",
+   "picture": "I2: the mule swings a sledgehammer over one walnut on a stump",
    "motion": "Punch in and shake on \"crack\".",
-   "sound": "Swing, nut crack",
+   "sound": "Swing, then the deep hit from the Parival promo hook on the shake",
    "text": "Caption LOW",
    "why": "Adam's line: a sledgehammer to crack a nut."
   },
   "10": {
    "picture": "E: back at the Chatmule stop",
-   "motion": "A browser bar drops in on HIGH; the Chatmule badge pops into it with a ring.",
+   "motion": "A browser bar on MID, the stop blurred behind it; the Chatmule badge pops into it with a ring.",
    "sound": "Pop",
-   "text": "Browser bar HIGH, caption LOW",
+   "text": "Browser bar MID, caption LOW",
    "why": "The install, shown as an IT explainer would."
   },
   "11": {
@@ -87,15 +87,15 @@
    "why": "The two ways to keep it: a PDF, or a note in Obsidian."
   },
   "13": {
-   "picture": "J: the mule walks into the sunset",
-   "motion": "Slow drift; the wordmark on HIGH.",
+   "picture": "The sunset in layers: sky, a sinking sun, land, and the mule seen from behind (K)",
+   "motion": "The wordmark drops in and settles and gives a small press on \"Chatmule\"; the sky drifts slower than the land; the sun sinks behind the hills; the mule walks up the road.",
    "sound": "The song lifts at the end of line 14",
    "text": "Wordmark HIGH, caption LOW",
-   "why": "Adam's call to action, unchanged."
+   "why": "Adam's call to action, read at full speed after a short pause."
   },
   "14": {
    "picture": "J",
-   "motion": "The address pill rises out of a mask; each part warms to gold as it is spoken. Then the stamp lands between the wordmark and MID, and the small print.",
+   "motion": "The address pill rises out of a mask; each part warms to gold as it is spoken. The stamp lands between the wordmark and MID on the lift, the wordmark brightens once, and the small print fades in.",
    "sound": "Stamp on the lift, the mule brays",
    "text": "Address LOW, stamp under the wordmark, small print at the bottom",
    "why": "Where to get it, said once and shown once."
@@ -289,6 +289,76 @@
    "note": "\"dev\" in the address still sounds odd",
    "decision": "Adam picked B (\"devvy\" with the y cut, more energy) for fast speech and calls to action, and C (\"devv\") for BRISK speech. B is in the film.",
    "where": "Line 14, voice/APPROVED.md",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "A better hook: \"You wanted one brilliant idea from AI saved to your local machine, and now you got a huge zip of your entire account history.\"",
+   "decision": "Used as written; kept as the positive example in the video skill",
+   "where": "Line 1, adam-video format-social-reel.md",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "UI at the top fights the scene; the UI must be the hero",
+   "decision": "Cards and the browser bar on MID, larger, picture blurred and dimmed behind them; rule in the video skill",
+   "where": "Lines 7, 8, 10",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "The email as a letter breaks the paper-plane idea",
+   "decision": "The email flies in as a paper plane (new picture L) and unfolds into the card",
+   "where": "Line 8",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "\"Chatmule is 100%\" is slow although it is the call to action",
+   "decision": "The 1.55 s pause before it was the cause; now 0.85 s, and a new take at full speed",
+   "where": "Line 13",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "The woman at 0:11 is off screen; safe-zone thinking missed",
+   "decision": "H recomposed (H2); every face and story object is marked and the render stops if one leaves the safe zone or sits under the caption",
+   "where": "Line 5, build/render.mjs",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "Export sound horrible: use a western gun ricochet",
+   "decision": "A .22 shot and ricochet from Freesound (CC0) on the click",
+   "where": "Line 7",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "Nut crack sound awful and does not match the shake",
+   "decision": "The hook hit from the Parival promo film on the shake",
+   "where": "Line 9",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "The logo in the CTA does not animate",
+   "decision": "Drops in and settles, presses on \"Chatmule\", brightens on the lift",
+   "where": "Lines 13, 14",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "The CTA is one still picture",
+   "decision": "Layers: sky, sinking sun, land, walking mule (pictures J-plate and K), with parallax",
+   "where": "Lines 13, 14",
+   "status": "done"
+  },
+  {
+   "draft": 5,
+   "note": "(Found by the new gate) the sledgehammer and walnut could not both clear the top bar and the caption",
+   "decision": "I recomposed (I2) in ChatGPT",
+   "where": "Line 9",
    "status": "done"
   }
  ]

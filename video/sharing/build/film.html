@@ -25,7 +25,8 @@
   /* Interface cards drawn in the film's own paper-and-ink style: generic, no product names or logos. */
   .card{position:absolute;left:110px;width:860px;background:var(--paper);border:5px solid var(--ink);border-radius:28px;box-shadow:9px 10px 0 var(--ink);color:var(--green);
     font:600 46px/1.2 var(--sans);opacity:0;z-index:620}
-  #exp{top:280px;padding:34px 40px}
+  /* UI on MID, the hero of its scene; the picture behind it blurs (Adam, 2026-12-01: UI on top fought the scene for attention). */
+  #exp{top:840px;padding:34px 40px}
   #exp h3{font:800 34px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#7b6a55;margin-bottom:26px}
   #exp .row{display:flex;align-items:center;justify-content:space-between;border-top:3px solid rgba(42,38,34,.18);padding-top:26px}
   #exp button{font:800 42px/1 var(--sans);color:var(--paper);background:var(--green);border:4px solid var(--ink);border-radius:18px;padding:18px 30px 22px;width:310px}
@@ -33,12 +34,15 @@
   #cursor{position:absolute;width:44px;height:62px;z-index:621;opacity:0;background:var(--paper);transform-origin:0 0;
     clip-path:polygon(0 0,0 100%,30% 77%,48% 100%,66% 92%,50% 70%,100% 70%)}
   #cursor::after{content:"";position:absolute;inset:0;background:var(--ink);clip-path:polygon(9% 12%,9% 82%,31% 64%,51% 89%,58% 86%,40% 62%,78% 62%)}
-  #mail{top:290px;padding:30px 36px;display:flex;gap:30px;align-items:center}
+  #mail{top:860px;padding:30px 36px;display:flex;gap:30px;align-items:center}
+  /* In this western, messages travel as paper planes: the link was one, so the email is one too (Adam, 2026-12-01: a letter broke the story). */
+  #eplane{position:absolute;left:0;top:0;width:300px;z-index:619;opacity:0;transform-origin:50% 50%}
+  #mail .pl{flex:none;width:130px}
   #mail .env{flex:none;width:120px;height:86px;background:var(--paper);border:5px solid var(--rust);border-radius:10px;position:relative;overflow:hidden}
   #mail .env::after{content:"";position:absolute;left:-5px;top:-5px;border-left:60px solid transparent;border-right:60px solid transparent;border-top:50px solid var(--rust)}
   #mail b{display:block;font:800 44px/1.15 var(--sans)}
   #mail .chip{display:inline-block;margin-top:14px;font:800 36px/1 var(--sans);color:var(--rust);border:4px solid var(--rust);border-radius:12px;padding:8px 16px 11px}
-  #bar{position:absolute;left:60px;width:960px;height:112px;top:365px;background:var(--paper);border:5px solid var(--ink);border-radius:26px;box-shadow:8px 9px 0 var(--ink);opacity:0;z-index:622;
+  #bar{position:absolute;left:60px;width:960px;height:112px;top:904px;background:var(--paper);border:5px solid var(--ink);border-radius:26px;box-shadow:8px 9px 0 var(--ink);opacity:0;z-index:622;
     display:flex;align-items:center;gap:22px;padding:0 26px}
   #bar .dots{display:flex;gap:12px}#bar .dots i{width:20px;height:20px;border-radius:50%;border:4px solid var(--ink)}
   #bar .url{flex:1;height:58px;border-radius:29px;background:#ead7b0;border:3px solid rgba(42,38,34,.3)}
@@ -90,7 +94,7 @@
   <div class="scene" id="s1"><img class="pic" id="pA" src="../art/chatmule-film2-A-post-office-chat.png" alt=""></div>
   <div class="scene" id="s2"><img class="pic" id="pB" src="../art/chatmule-film2-B-notice-board-link.png" alt=""></div>
   <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd-link.png" alt=""></div>
-  <div class="scene" id="sH"><img class="pic" id="pH" src="../art/chatmule-film2-H-paper-plane.png" alt=""></div>
+  <div class="scene" id="sH"><img class="pic" id="pH" src="../art/chatmule-film2-H2-paper-plane-safe.png" alt=""></div>
   <div class="scene" id="s4"><img class="pic" id="pD" src="../art/chatmule-film2-D-empty-drawer.png" alt=""></div>
   <div class="scene" id="s5"><div class="pic" id="pE"><img src="../art/chatmule-film2-E-stagecoach-stop.png" style="width:100%;height:100%" alt="">
     <img class="sign" src="../art/logo-stamp.png" style="left:760px;top:800px;width:336px" alt=""></div></div>
@@ -98,7 +102,8 @@
     <!-- A painted-on label, so the crate reads as the zip from the email. It sits on the crate front (x 630, y 830 in the 1024 px picture). -->
     <img class="sign" src="../art/logo-stamp.png" style="left:341px;top:994px;width:130px" alt="">
     <span class="tag" id="ziptag" style="left:787px;top:1010px">.zip</span></div></div>
-  <div class="scene" id="sI"><img class="pic" id="pI" src="../art/chatmule-film2-I-sledgehammer.png" alt=""></div>
+  <div class="scene" id="sI"><!-- I2: Adam's sledgehammer edit, recomposed in ChatGPT so the hammer head clears the top bar and the walnut sits above the caption line. -->
+    <div class="pic" id="pI"><img src="../art/chatmule-film2-I2-sledgehammer-safe.png" style="width:100%;height:100%" alt=""></div></div>
   <div class="scene" id="s7">
     <img class="pic" id="pE2" src="../art/chatmule-film2-E-stagecoach-stop.png" alt="" style="filter:blur(10px) brightness(.85)">
     <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:270px;width:700px" alt="">
@@ -114,13 +119,21 @@
         <p><b>You</b> Can you help me plan a weekend in Lisbon?</p><p><b>Assistant</b> Here is a relaxed plan for two days. On Saturday you explore Alfama and visit a viewpoint.</p></div></div>
   </div>
   <div class="scene" id="s9">
-    <!-- Picture J: a sharp 2:3 copy of draft 3's sunset crop (Adam, 2026-12-01: the crop was 2.46x upscaled). The far mule walks above the address pill. -->
-    <img class="pic" id="sunset" src="../art/chatmule-film2-J-sunset.png" alt="">
+    <!-- The closing scene in layers, so it lives (Adam, 2026-12-01: one still picture felt dead). From the back: the sky of the clean plate
+         (picture J without mule and sun), the sun cut from J, the land of the plate clipped at the hills, and the mule seen from behind (K).
+         The sky drifts slower than the land, the sun sinks behind the hills, and the mule walks up the road into the distance. -->
+    <div class="pic" id="sunset">
+      <img id="jsky" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">
+      <img id="jsun" src="../art/sun-J.png" style="position:absolute;left:85px;top:461px;width:550px" alt="">
+      <img id="jland" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%;clip-path:inset(46.6% 0 0 0)" alt="">
+      <img id="jmule" src="../art/chatmule-film2-K-mule-back.png" style="position:absolute;left:0;top:0;width:200px;transform-origin:50% 100%" alt="">
+    </div>
     <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt="">
   </div>
   <div id="rew"><span>&#9664;&#9664;</span></div>
   <div class="card" id="exp"><h3>Data controls</h3><div class="row"><span>Export data</span><button id="expb">Export</button></div></div>
-  <div class="card" id="mail"><div class="env"></div><div><b>Your data export is ready</b><span class="chip">export.zip</span></div></div>
+  <div class="card" id="mail"><img class="pl" src="../art/chatmule-film2-L-plane.png" alt=""><div><b>Your data export is ready</b><span class="chip">export.zip</span></div></div>
+  <img id="eplane" src="../art/chatmule-film2-L-plane.png" alt="">
   <div id="cursor"></div>
   <div id="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"></div><div class="ext"></div><div class="slot"><img id="badge" src="../../art/badge.png" alt=""><div id="pulse"></div></div></div>
   <div id="file"><div class="sheet"></div><div class="ln" style="top:64px;right:140px"></div><div class="ln" style="top:98px;right:120px"></div><div class="ln" style="top:282px"></div><div class="ln" style="top:314px;right:90px"></div>
@@ -143,7 +156,7 @@ const word = (n, rx) => W.find(w => w.line === n && rx.test(w.word));
 const first = n => W.find(w => w.line === n).start;
 
 function setup(words, lines, end, lift) {
-  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l); eyes();
+  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l); eyes(); subjects();
   // When each picture arrives. The stop (E) and the crate (F) are seen twice.
   T = { rew: word(2, /Rewind/).start - 0.12, s1: first(3) - 0.3, ml: word(8, /Later/).start - 0.3, s2: first(4) - 0.3, s3: first(5) - 0.25, sH: word(5, /pass/).start - 0.3, s4: first(6) - 0.3,
         s5: first(7) - 0.3, s6b: word(8, /zip/).start - 0.12, sI: first(9) - 0.3, s5b: first(10) - 0.3, s7: first(11) - 0.3, s8: first(12) - 0.3, s9: first(13) - 0.36 };
@@ -182,13 +195,35 @@ const EYES = { pA: [[395, 600, 60, 40, '#fca742'], [462, 582, 26, 30, '#f2a447']
   pF: [[285, 967, 34, 22, '#eea24c'], [312, 950, 15, 15, '#eea24c']] };
 function eyes() {
   for (const [id, list] of Object.entries(EYES)) {
-    let el = $(id);
-    if (el.tagName === 'IMG') { const d = document.createElement('div'); d.className = el.className; d.id = id; d.style.cssText = el.style.cssText;
-      el.removeAttribute('id'); el.className = ''; el.style.cssText = 'width:100%;height:100%'; el.replaceWith(d); d.append(el); el = d; }
+    const el = wrap(id);
     el.lids = list.map(([x, y, w, h, c]) => { const e = document.createElement('div'); e.className = 'eye';
       Object.assign(e.style, { left: (x - w / 2) * 1.25 + 'px', top: (y - h / 2) * 1.25 + 'px', width: w * 1.25 + 'px', height: h * 1.25 + 'px' });
       const l = document.createElement('div'); l.className = 'lid'; l.style.background = c; e.append(l); el.append(e); return l; });
   }
+}
+// What must stay in the safe zone, as fractions of each picture (x0, y0, x1, y1, name). Measured on 2026-12-01 from gridded copies.
+// build/render.mjs checks every one against the Reels and TikTok safe zone and the caption line (Adam, 2026-12-01: the woman at 0:11 was off screen).
+const SUBJECTS = {
+  pA: [[0.18, 0.28, 0.57, 0.50, 'mule face'], [0.45, 0.50, 0.78, 0.66, 'chat sheet']],
+  pB: [[0.47, 0.46, 0.73, 0.70, 'link sheet']], pC: [[0.55, 0.44, 0.75, 0.63, 'link sheet']],
+  // H2: Adam's plane edit, recomposed in ChatGPT for 9:16 (the woman stood at 97 % of the width, which no crop can show).
+  pH: [[0.15, 0.14, 0.38, 0.24, 'thrower'], [0.53, 0.28, 0.69, 0.41, 'paper plane'], [0.58, 0.44, 0.85, 0.69, 'woman catching']],  // the mule here is a background cameo: his cap touches the caption line, and no crop frees it without losing the thrower or the woman
+  pE: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.56, 0.40, 0.88, 0.50, 'Chatmule sign']],
+  pF: [[0.17, 0.57, 0.36, 0.69, 'mule face'], [0.25, 0.50, 0.38, 0.57, 'Chatmule sign']],
+  pI: [[0.38, 0.27, 0.58, 0.40, 'mule face'], [0.07, 0.12, 0.27, 0.27, 'hammer head'], [0.62, 0.50, 0.71, 0.56, 'walnut on stump']],
+  };
+// A subject with a sixth field is only due inside that window, for shots where the camera moves from one subject to the next.
+window.subjectDue = (when, t) => { const [a, b] = { 'H-top': [T.sH + 0.1, T.sH + 0.7], 'H-catch': [T.s4 - 0.7, T.s4] }[when]; return t >= a && t <= b; };
+function wrap(id) {
+  let el = $(id);
+  if (el.tagName === 'IMG') { const d = document.createElement('div'); d.className = el.className; d.id = id; d.style.cssText = el.style.cssText;
+    el.removeAttribute('id'); el.className = ''; el.style.cssText = 'width:100%;height:100%'; el.replaceWith(d); d.append(el); el = d; }
+  return el;
+}
+function subjects() {
+  for (const [id, list] of Object.entries(SUBJECTS)) { const el = wrap(id);
+    for (const [x0, y0, x1, y1, name, when] of list) { const m = document.createElement('i'); m.className = 'subj'; m.dataset.name = name; m.dataset.pic = id; if (when) m.dataset.when = when;
+      Object.assign(m.style, { position: 'absolute', left: x0 * 100 + '%', top: y0 * 100 + '%', width: (x1 - x0) * 100 + '%', height: (y1 - y0) * 100 + '%', pointerEvents: 'none' }); el.append(m); } }
 }
 // A blink every 2.6 to 3.4 s from `from`: 70 ms down, 110 ms up.
 function blink(id, t, from) {
@@ -244,8 +279,8 @@ function draw(t) {
   vis($('s6'), t, [[-1, T.rew + 0.95], [T.s6b, T.sI]], 0.15);
   const hit = 0.12, [hx, hy] = shake(t, hit), [bx, by] = shake(t, T.s6b + 0.1, 16, 0.35);
   if (t < T.s6b - 0.5) { const k = out(ramp(t, 0, hit)); $('pF').style.transformOrigin = '62% 45%';
-    $('pF').style.transform = `translate(${150 + hx}px, ${-120 + hy}px) scale(${lerp(1.3, 1.15, k) + 0.02 * ramp(t, hit, T.rew)})`; }
-  else pan('pF', t, T.s6b, T.sI + 0.5, 150 + bx, 130 + bx, 0.03, -120 + by, 1.15);
+    $('pF').style.transform = `translate(${150 + hx}px, ${-220 + hy}px) scale(${lerp(1.3, 1.15, k) + 0.02 * ramp(t, hit, T.rew)})`; }
+  else pan('pF', t, T.s6b, T.sI + 0.5, 150 + bx, 130 + bx, 0.03, -220 + by, 1.15);  // 220 px up: the mule's face clears the caption line
   blink('pF', t, t < T.s6b ? 0.9 : T.s6b + 0.6);
   // ".zip" lands on the crate as the word is spoken, both times.
   const z1 = word(1, /zip/).start, z2 = word(8, /zip/).start;
@@ -260,41 +295,51 @@ function draw(t) {
   // 3. The mule at the post office counter with one sheet.
   // 7. The export is ordered at the same post office counter (Adam: the stop had nothing to do with exporting).
   vis($('s1'), t, [[T.rew + 0.95, T.s2], [T.s5, T.ml]], 0.12);
-  if (t < T.s4) pan('pA', t, T.rew + 0.95, T.s2 + 0.5, 0, -40); else pan('pA', t, T.s5, T.ml + 0.5, -40, -70, 0.04);
+  if (t < T.s4) pan('pA', t, T.rew + 0.95, T.s2 + 0.5, 0, -40, 0.04, -110, 1.13); else pan('pA', t, T.s5, T.ml + 0.5, -40, -70, 0.04, -110, 1.13);  // 1.13x covers the 110 px lift, so no edge shows  // 110 px up: the chat sheet clears the caption line
   blink('pA', t, t < T.s4 ? T.s1 + 0.9 : T.s5 + 0.7);
   // 4. The sheet alone on the notice board, then 5. the crowd from the same camera, then the paper plane from the roof.
-  vis($('s2'), t, [[T.s2, T.s3 + 0.1]]); pan('pB', t, T.s2, T.s4, 30, -30, 0.05);
-  vis($('s3'), t, [[T.s3, T.sH]], 0.6); pan('pC', t, T.s2, T.sH + 0.4, 30, -30, 0.05);
-  // The camera starts on the thrower on the roof and tilts down with the plane to the woman who catches it.
-  vis($('sH'), t, [[T.sH, T.s4]], 0.3); pan('pH', t, T.sH + 0.2, T.s4 - 0.1, 20, -10, 0, 180, 1.18, -180);
+  vis($('s2'), t, [[T.s2, T.s3 + 0.1]]); pan('pB', t, T.s2, T.s4, 30, -30, 0.05, -170);  // 170 px up: the sheet clears the caption line
+  vis($('s3'), t, [[T.s3, T.sH]], 0.6); pan('pC', t, T.s2, T.sH + 0.4, 30, -30, 0.05, -170);
+  // Thrower, plane and catcher all in one frame; a slow push in follows the throw.
+  vis($('sH'), t, [[T.sH, T.s4]], 0.3); pan('pH', t, T.sH, T.s4, 8, -12, 0, -35, 1.03, -35);  // values from the safe-zone gate: the thrower clears the top bar, the woman's feet the caption line
   // 6. The empty drawer.
   vis($('s4'), t, [[T.s4, T.s5]]); pan('pD', t, T.s4, T.s5 + 0.5, -20, 20);
   // 8. Later: waiting at the Chatmule stop until the email comes. 10. Back at the stop to install.
   vis($('s5'), t, [[T.ml, T.s6b], [T.s5b, T.s7]], 0.35);
-  if (t < T.sI) pan('pE', t, T.ml, T.s6b + 0.5, 40, 10); else pan('pE', t, T.s5b, T.s7 + 0.5, 10, -20, 0.05);
+  if (t < T.sI) pan('pE', t, T.ml, T.s6b + 0.5, 0, -20); else pan('pE', t, T.s5b, T.s7 + 0.5, 10, -20, 0.05);
   blink('pE', t, t < T.sI ? T.ml + 0.6 : T.s5b + 0.5);
   const ex = word(7, /export/).start, ml = word(8, /Later/).start;
   card($('exp'), t, T.s5 + 0.15, ml - 0.35);
   // The pointer glides to the button and clicks it on "export".
-  const cx = lerp(900, 790, out(ramp(t, T.s5 + 0.3, ex - 0.05))), cy = lerp(720, 520, out(ramp(t, T.s5 + 0.3, ex - 0.05)));
+  const cx = lerp(900, 790, out(ramp(t, T.s5 + 0.3, ex - 0.05))), cy = lerp(1300, 1080, out(ramp(t, T.s5 + 0.3, ex - 0.05)));
   Object.assign($('cursor').style, { left: cx + 'px', top: cy + 'px', opacity: Math.min(ease(ramp(t, T.s5 + 0.3, T.s5 + 0.5)), 1 - ease(ramp(t, ex + 0.35, ex + 0.6))),
     transform: `scale(${t > ex && t < ex + 0.15 ? 0.88 : 1})` });
   const pr = ramp(t, ex, ex + 0.12); $('expb').style.transform = `scale(${1 - 0.08 * Math.sin(pr * Math.PI)})`;
   $('expb').textContent = t >= ex + 0.1 ? 'Requested' : 'Export'; 
   // 8. Later, the email arrives; on "zip" the picture cuts to the crate on the road.
-  card($('mail'), t, ml + 0.15, T.s6b - 0.05, -60);
+  // The email flies in as a paper plane and unfolds into the card on "email".
+  const em = word(8, /email/).start, pf = ramp(t, ml + 0.05, em), pk = inq(pf) * 0.4 + out(pf) * 0.6;
+  Object.assign($('eplane').style, { opacity: Math.min(ease(ramp(t, ml + 0.05, ml + 0.2)), 1 - ease(ramp(t, em - 0.05, em + 0.12))),
+    transform: `translate(${lerp(1160, 390, pk)}px, ${lerp(380, 860, pk) - 120 * Math.sin(pf * Math.PI)}px) rotate(${lerp(-8, 10, pf)}deg) scale(${lerp(1, 0.75, pf)})` });
+  card($('mail'), t, em - 0.08, T.s6b - 0.05, 0); $('mail').style.transform += ` scaleY(${0.3 + 0.7 * out(ramp(t, em - 0.08, em + 0.2))})`;
   // 9. The sledgehammer comes down on "crack": a punch in and a shake.
   vis($('sI'), t, [[T.sI, T.s5b]], 0.25);
   const ck = word(9, /crack/).start, [ix, iy] = shake(t, ck + 0.05, 26, 0.4);
-  $('pI').style.transformOrigin = '45% 80%'; $('pI').style.transform = `translate(${ix}px, ${iy}px) scale(${1 + 0.03 * ramp(t, T.sI, ck) + 0.1 * out(ramp(t, ck, ck + 0.12)) - 0.04 * ease(ramp(t, ck + 0.15, ck + 0.8))})`;
+  // The punch-in centres between the hammer and the walnut, so both stay in the safe zone.
+  $('pI').style.transformOrigin = '25% 35%'; $('pI').style.transform = `translate(${80 + ix}px, ${iy}px) scale(${1 + 0.03 * ramp(t, T.sI, ck) + 0.06 * out(ramp(t, ck, ck + 0.12)) - 0.03 * ease(ramp(t, ck + 0.15, ck + 0.8))})`;
 
   // 10. Install: a browser bar drops in, the Chatmule badge pops into its slot, and the blank sign is branded.
   const ins = word(10, /install/).start, nm = word(10, /Chatmule/).start, n11 = word(11, /Chatmule/).start, asf = word(11, /^as$/).start;
   const barIn = out(ramp(t, ins - 0.15, ins + 0.2)), barUp = out(ramp(t, T.s7, T.s7 + 0.45)), barOut = ease(ramp(t, asf, asf + 0.35));
-  Object.assign($('bar').style, { opacity: Math.min(barIn, 1 - barOut), top: lerp(365, 120, barUp) + 'px', transform: `translateY(${-50 * (1 - barIn)}px) scale(${1 - 0.6 * barOut})` });
+  Object.assign($('bar').style, { opacity: Math.min(barIn, 1 - barOut), top: lerp(904, 120, barUp) + 'px', transform: `translateY(${-50 * (1 - barIn)}px) scale(${1 - 0.6 * barOut})` });
   const bd = ramp(t, nm - 0.05, nm + 0.25); $('badge').style.opacity = ease(ramp(t, nm - 0.05, nm + 0.05)); $('badge').style.transform = `translateY(${-70 * (1 - out(bd))}px) scale(${1.35 - 0.35 * out(bd)})`;
   const pu = ramp(t, nm + 0.2, nm + 0.75); $('pulse').style.opacity = pu > 0 && pu < 1 ? 1 - pu : 0; $('pulse').style.transform = `scale(${1 + 0.6 * pu})`;
 
+  // While a card or the bar is up, its picture blurs and dims, so the UI is the one thing to read.
+  const uiK = (el) => +el.style.opacity || 0;
+  const bA = t >= T.s5 && t < T.ml + 0.6 ? uiK($('exp')) : 0, bE = t < T.sI ? uiK($('mail')) : uiK($('bar'));
+  $('pA').style.filter = bA ? `blur(${9 * bA}px) brightness(${1 - 0.15 * bA})` : '';
+  $('pE').style.filter = bE ? `blur(${9 * bE}px) brightness(${1 - 0.15 * bE})` : '';
   // 11. The sample chat; the popup opens from the badge; the ring visits the five formats; on "as a file" it all folds into one file.
   vis($('s7'), t, [[T.s7, T.s8]], 0.35);
   const pp = out(ramp(t, n11 - 0.1, n11 + 0.3));
@@ -322,7 +367,16 @@ function draw(t) {
 
   // 13. The mule walks into the sunset, as in film 1.
   vis($('s9'), t, [[T.s9, null]]);
-    pan('sunset', t, T.s9, END, 20, -20, 0.03);
+    // Parallax: the land drifts 40 px, the sky 14 px; the sun sinks 70 px behind the hills; the mule walks from the near bend to the far road.
+  const cta = ramp(t, T.s9, END), cE = ease(cta);
+  $('sunset').style.transform = `translateX(${20 - 40 * cE}px) scale(${1 + 0.03 * cE})`; $('sunset').style.transformOrigin = '50% 60%';
+  $('jsky').style.transform = `translateX(${26 * cE}px)`; $('jsun').style.transform = `translate(${26 * cE}px, ${70 * cE}px)`;
+  // Road points in the 1280 x 1920 picture box, from the near bend to where the road meets the hills.
+  // Measured on the plate (src x, y times 1.25); the first point sits just above the address pill (top 1217), so the pill never covers him.
+  const ROAD = [[375, 1206, 0.36], [312, 1188, 0.3], [200, 1156, 0.2], [338, 1129, 0.11]];
+  const seg = Math.min(ROAD.length - 2, Math.floor(cta * (ROAD.length - 1))), fr = cta * (ROAD.length - 1) - seg, A = ROAD[seg], B = ROAD[seg + 1];
+  const mx = lerp(A[0], B[0], fr), my = lerp(A[1], B[1], fr), ms = lerp(A[2], B[2], fr), bob = Math.abs(Math.sin(t * 7.5)) * 6 * ms;
+  $('jmule').style.transform = `translate(${mx - 100}px, ${my - 372 - bob}px) scale(${ms}) rotate(${Math.sin(t * 7.5) * 2}deg)`;
   // The address rises out of a mask and each part warms to gold as it is spoken; no bounce (Adam found the bounce comical, 2026-12-01).
   const u = W.find(w => /circuitgarden/.test(w.word)), ug = G.find(g => g.url), ur = out(ramp(t, u.start - 0.12, u.start + 0.25));
   $('url').style.opacity = ease(ramp(t, u.start - 0.12, u.start + 0.05)) * (1 - ease(ramp(t, ug.end - 0.15, ug.end)));
@@ -330,6 +384,11 @@ function draw(t) {
   [...$('url').firstChild.children].forEach((b, i) => { const p = u.parts[i], g = ramp(t, p.start - 0.05, p.start + 0.2);
     b.style.opacity = 0.55 + 0.45 * ease(g); b.style.color = `rgb(${lerp(244, 255, g)},${lerp(230, 210, g)},${lerp(200, 74, g)})`; });
   $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
+  // The wordmark drops in like a sign being hung and settles; on "Chatmule" it gives one small press; on the lift a light sweep crosses it.
+  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(13, /Chatmule/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
+  $('mark').style.opacity = ease(ramp(t, T.s9 + 0.1, T.s9 + 0.35));
+  $('mark').style.transform = `translateY(${-60 * (1 - mk)}px) rotate(${-2.5 * (1 - mk)}deg) scale(${(0.92 + 0.08 * mk) * (1 + 0.035 * pr2)})`;
+  $('mark').style.filter = `brightness(${1 + 0.22 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.5) * Math.PI)})`;
   $('stamp').style.opacity = clamp(ramp(t, LIFT - 0.2, LIFT - 0.08)); $('stamp').style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(ramp(t, LIFT - 0.2, LIFT))})`;
 
   // Captions: the plate rises in from 96 % and each word follows 35 ms after the last; the plate lifts out in its last 90 ms.

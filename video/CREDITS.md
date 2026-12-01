@@ -54,3 +54,12 @@ Film 2 also uses the opening wind, the stamp, the mouse click, the bell, the mul
 | The nut cracks | crack nut.wav | gusgus26 | https://freesound.org/people/gusgus26/sounds/121193/ |
 
 Downloaded and not used: weathervane (Fenfright, 759692).
+
+## Film 2, draft 5: changed sound effects
+
+| Used for | Sound | Author | Source |
+|---|---|---|---|
+| The export click: a western shot and ricochet | .22 ricochet.mp3 | cedarstudios | https://freesound.org/people/cedarstudios/sounds/148827/ (Creative Commons 0, checked 2026-12-01) |
+| The sledgehammer hit | impact_punch.wav | made with Earshot forge for the Parival promo film | Adam's own sound, `Grownoli/Parival/out/video/sfx/impact_punch.wav` |
+
+No longer used in film 2: Clean Mouse Click, UI Bubble Pop on the export, Notification Ding, crack nut.wav. Downloaded and not used: Bullet Ricochet 1_3 (Joao_Janz, 478345).

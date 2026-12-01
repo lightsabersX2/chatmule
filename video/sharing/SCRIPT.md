@@ -94,3 +94,10 @@ From draft 4 on, the scene-by-scene description and the log of Adam's notes live
 - Pictures H and I are Adam's own marked edits in ChatGPT.
 - Colours come from `../../docs/colours.md`.
 - The address is Adam's pick B: "devvy" with the "y" cut (`voice/cut_y.py`). Both approved address takes are listed in `../voice/APPROVED.md`.
+
+## Draft 5, 2026-12-01
+
+Scene by scene and Adam's notes: `storyboard.json` / `storyboard.html`. Build changes:
+
+- The hook is Adam's line; the free line is a new take at full speed (`sharing5` in `voice/adam_lines.py`). The pause before the call to action is 0.85 s; the extra time sits in the story's pauses, so the voice ends at 43.37 s just before the song lifts at 43.76 s (two intro bars four times).
+- `build/render.mjs --check` runs two gates before any render: low-res (no picture above 1.5x for 0.3 s) and safe zone (every subject in `SUBJECTS` in `film.html`). Both pass on draft 5.

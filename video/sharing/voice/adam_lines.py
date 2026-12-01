@@ -44,6 +44,11 @@ FILMS = {
         ("Visit circuit garden dot devvy slash tools to learn more.", "E1", 0.3),
         ("Visit circuit garden dot dehv slash tools to learn more.", "E1", 0.3),
     ],
+    # Draft 5 (Adam, 2026-12-01): his hook line, which names the exact problem; and a livelier "free" line for the call to action.
+    "sharing5": [
+        ("You wanted one brilliant idea from AI saved to your local machine, and now you got a huge zip of your entire account history.", "E2", 0.4),
+        ("Chat Mule is one hundred percent free of charge.", "E1", 0.3),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)

@@ -8,7 +8,7 @@ import json, subprocess
 from pathlib import Path
 import numpy as np
 
-R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150, 55.125, 4.325, 3
+R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150, 55.125, 4.325, 4
 LIFT = CUT_A + REPEATS * BARS2 + (72.436 - CUT_B); END = round(LIFT + 7.5, 2)  # 7.5 s after the lift: the stamp, the mule and the small print
 V = Path("sharing/voice/takes/adam"); OUT = Path("sharing/audio"); OUT.mkdir(exist_ok=True); words = json.loads((V / "words.json").read_text())
 
@@ -96,7 +96,7 @@ cue("paper-rustle", 0.3, -22, fade(sfx("paper-rustle", dur=1.0), 0.1, 0.6))
 cue("wind-desert", 0, -24, fade(sfx("wind-desert", 4, 3.4, trim=False), 0.2, 1.2))
 cue("stamp", first_w(1, "zip") - 0.04, -13, fade(sfx("stamp", dur=0.5), 0, 0.2))
 # 2. The tape rewinds.
-cue("rewind", first_w(2, "Rewind") - 0.15, -13, fade(sfx("rewind", dur=1.05), 0.02, 0.25))
+cue("rewind", first_w(2, "Rewind") + 0.4, -14, fade(sfx("rewind", dur=1.05), 0.02, 0.25))
 # 3. Post office: a quiet room with a clock, and the one sheet slid across the counter.
 cue("room-clock", first(3) - 0.35, -24, fade(sfx("room-clock", 2, 2.2, trim=False), 0.15, 0.5))
 cue("paper-slide", first_w(3, "one") - 0.1, -17, fade(sfx("paper-slide", dur=0.9), 0, 0.3))
@@ -110,13 +110,13 @@ cue("paper-slide", start_of(6) - 0.15, -18, fade(sfx("paper-slide", dur=0.3), 0,
 # 6. The empty drawer: only dusty wind.
 cue("wind-cactus", start_of(6) + 0.1, -23, fade(sfx("wind-cactus", dur=2.2, trim=False), 0.3, 0.9))
 # 7. The export button is clicked. 8. The email arrives with a ding, then the crate lands again.
-cue("click", first_w(7, "export"), -13, fade(sfx("click", dur=0.25), 0, 0.05))  # film 1's click; the new click and pop sounded odd (Adam, 2026-12-01)
-cue("ding", first_w(8, "Later") + 0.2, -14, fade(sfx("ding", dur=0.9), 0, 0.3))
+cue("ricochet", first_w(7, "export") - 0.08, -11, fade(sfx("ricochet", 0.25, 1.0, trim=False), 0.01, 0.3))  # a western shot and ricochet on the click: the story is a western (Adam, 2026-12-01)
+cue("throw", first_w(8, "email") - 0.6, -15, fade(sfx("throw", dur=0.8), 0, 0.3))  # the email arrives as a paper plane, like the link did
 cue("crate", first_w(8, "zip") - 0.02, -12, fade(sfx("crate", dur=0.45), 0, 0.25))
 cue("stamp", first_w(8, "zip") + 0.02, -14, fade(sfx("stamp", dur=0.5), 0, 0.2))
 # 9. The sledgehammer swings and cracks the nut.
 cue("swing", first_w(9, "crack") - 0.3, -12, fade(sfx("swing", dur=0.6), 0, 0.15))
-cue("nut", first_w(9, "crack") + 0.04, -11, fade(sfx("nut", dur=0.3), 0, 0.12))  # ends before "nut" is said
+cue("impact-punch", first_w(9, "crack") + 0.02, -7, fade(sfx("impact-punch", dur=1.2), 0, 0.5))  # the hook hit from the Parival promo film, on the camera shake (Adam, 2026-12-01)
 # 10. The badge pops into the browser bar; the sign is nailed up with two knocks.
 cue("pop", first_w(10, "Chatmule") + 0.02, -13, fade(sfx("pop", dur=0.3), 0, 0.08))
 cue("hammer", first_w(10, "Chatmule") + 0.42, -13, fade(sfx("hammer", dur=0.28), 0, 0.1))

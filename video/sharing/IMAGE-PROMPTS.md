@@ -47,9 +47,18 @@ In the same chat, two new pictures. Files `art/chatmule-film2-H-paper-plane.png`
 
 The sign logo is not a ChatGPT edit: `art/logo-stamp.png` is the stamp-style logo cut from the asset sheet (`art/refs/mule-sheet.png`), laid on the blank sign in picture E.
 
+## Draft 5 pictures, 2026-12-01
+
+- **H2** (`art/chatmule-film2-H2-paper-plane-safe.png`) and **I2** (`art/chatmule-film2-I2-sledgehammer-safe.png`): Adam's own edits of H and I, uploaded and recomposed for 9:16 in ChatGPT with exact percentages ("the woman between 50 and 72 % of the width", "the walnut at about 52 % of the height, nothing between 62 and 72 %"). In H the woman stood at 97 % of the width, which no 9:16 crop can show; in I the hammer and the walnut could not both clear the top bar and the caption line.
+- **J-plate** (`art/chatmule-film2-J-plate.png`): picture J without the mule and the sun, asked for in text. The editor's erase brush returned the picture unchanged.
+- **K** (`art/chatmule-film2-K-mule-back.png`): the mule seen from behind on a transparent background, trimmed to his outline.
+- **L** (`art/chatmule-film2-L-plane.png`): a paper plane with a rust envelope on its wing, transparent, trimmed. The email arrives as this plane.
+- `art/sun-J.png` is the sun disc cut from J with a soft round edge; not a ChatGPT picture of its own.
+
 ## Checks for each picture before it goes in the film
 
 - The mule matches the sprite sheet: cap, badge, saddlebags, bedroll, eyes.
 - No letters or logos anywhere, including on papers, the crate and the sign post.
 - The top third is calm enough for a caption plate.
+- Every face and story object inside the safe zone of a 9:16 crop: nothing beyond about 12 % from the left or right edge, nothing important above 11 % or below 78 % of the height, nothing that matters between 62 and 72 %. `build/render.mjs --check` proves it once the picture is in the film.
 - One light per scene, and the same time of day as the scene next to it (A to F daylight, G golden hour, the closing scenes sunset).

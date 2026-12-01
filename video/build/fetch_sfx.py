@@ -19,6 +19,8 @@ SOUNDS = {
     "rewind": "simplewave/sounds/372876", "mouse": "ChickenMan669/sounds/330899", "ding": "NoTomorrow12/sounds/700332",
     "swing": "magnuswaker/sounds/523230", "nut": "gusgus26/sounds/121193", "creak": "Fenfright/sounds/759692",
     "hammer": "180007/sounds/445520", "pop": "Qvantor/sounds/878245",
+    # Draft 5: a western gunshot ricochet for the export click (Adam, 2026-12-01).
+    "ricochet": "cedarstudios/sounds/148827", "ricochet-2": "Joao_Janz/sounds/478345",
 }
 ONLY = sys.argv[2:]  # optional keys: fetch only these and keep the rest of sfx.json
 
