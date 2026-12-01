@@ -93,4 +93,4 @@ From draft 4 on, the scene-by-scene description and the log of Adam's notes live
 - Picture J (`art/chatmule-film2-J-sunset.png`) replaces the 2.46x sunset crop; `build/render.mjs` now stops a render when any picture shows above 1.5x for 0.3 s or more (`--lowres` runs only the check). The check fails on draft 3, as it should, and passes on draft 4.
 - Pictures H and I are Adam's own marked edits in ChatGPT.
 - Colours come from `../../docs/colours.md`.
-- The address take is still film 1's; four new takes wait for Adam on `voice/address.html` (`voice/cut_y.py` cuts the "y" from "devvy").
+- The address is Adam's pick B: "devvy" with the "y" cut (`voice/cut_y.py`). Both approved address takes are listed in `../voice/APPROVED.md`.

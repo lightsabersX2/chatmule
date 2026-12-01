@@ -2,48 +2,294 @@
  "title": "Chatmule film 2: sharing a chat",
  "draft": "Draft 4, 2026-12-01",
  "lines": {
-  "1": {"picture": "F: the crate on the road at the Chatmule stop", "motion": "Hook. The camera is knocked back as the crate lands and shakes; \".zip\" is stamped on the crate on \"zip\".", "sound": "Crate thud, paper, desert wind, stamp", "text": "Caption LOW", "why": "A picture that makes no sense yet stops the scroll; the line names the problem before the story starts."},
-  "2": {"picture": "F, scrubbing backwards", "motion": "Tape lines, a rewind symbol on HIGH, the crate jitters backwards.", "sound": "Tape rewind", "text": "Rewind symbol HIGH, caption LOW", "why": "Tells the viewer the story now goes back to how this happened."},
-  "3": {"picture": "A: the mule at the post office counter with one chat sheet", "motion": "Slow drift left; the mule blinks.", "sound": "Room with a ticking clock; the sheet slides on the counter", "text": "Caption LOW", "why": "One chat, one sheet."},
-  "4": {"picture": "B: the sheet with a link symbol nailed alone to the notice board", "motion": "Slow drift.", "sound": "One hammer knock", "text": "Caption LOW", "why": "A share link puts the chat up in public."},
-  "5": {"picture": "C: the crowd reads it; then H: a townsman throws it from a roof as a paper plane to a woman below", "motion": "Crowd from the same camera as B; on \"pass\" the camera tilts down with the plane.", "sound": "Crowd murmur, paper fold, throw whoosh, catch", "text": "Caption LOW", "why": "Anyone with the link can read it and pass it on (Adam's idea, 2026-12-01)."},
-  "6": {"picture": "D: an empty filing drawer", "motion": "Slow drift.", "sound": "Only dusty wind", "text": "Caption LOW", "why": "A link is not a file you keep: the drawer stays empty."},
-  "7": {"picture": "A again: the counter, now ordering the export", "motion": "A \"Data controls\" card rises in on HIGH; the pointer clicks Export; the button says Requested; the pointer fades.", "sound": "One click", "text": "Card HIGH, caption LOW", "why": "The export is ordered where mail is ordered."},
-  "8": {"picture": "E: waiting at the Chatmule stop; on \"zip\" F, the crate", "motion": "An email card rises in on HIGH: \"Your data export is ready\", export.zip. On \"zip\" the crate lands again.", "sound": "Email ding, crate thud, stamp", "text": "Card HIGH, caption LOW", "why": "Later the delivery comes, and it is the whole account."},
-  "9": {"picture": "I: the mule swings a sledgehammer at one walnut", "motion": "Punch in and shake on \"crack\".", "sound": "Swing, nut crack", "text": "Caption LOW", "why": "Adam's line: a sledgehammer to crack a nut."},
-  "10": {"picture": "E: back at the Chatmule stop", "motion": "A browser bar drops in on HIGH; the Chatmule badge pops into it with a ring.", "sound": "Pop", "text": "Browser bar HIGH, caption LOW", "why": "The install, shown as an IT explainer would."},
-  "11": {"picture": "The sample chat with the Chatmule popup, over a blurred E", "motion": "The popup opens from the badge; a ring visits the five formats; on \"as a file\" everything folds into one file card (MD) on MID.", "sound": "Click, paper slide", "text": "File card MID, caption LOW", "why": "Just the chat you have open becomes one file."},
-  "12": {"picture": "The file card over a blurred G (the delivered envelope)", "motion": "The card flips to PDF on \"PDF\", back to MD on \"or\", and flies into an Obsidian-like vault window on \"Obsidian\".", "sound": "Click, whoosh, bell", "text": "Window HIGH to MID, caption LOW", "why": "The two ways to keep it: a PDF, or a note in Obsidian."},
-  "13": {"picture": "J: the mule walks into the sunset", "motion": "Slow drift; the wordmark on HIGH.", "sound": "The song lifts at the end of line 14", "text": "Wordmark HIGH, caption LOW", "why": "Adam's call to action, unchanged."},
-  "14": {"picture": "J", "motion": "The address pill rises out of a mask; each part warms to gold as it is spoken. Then the stamp lands between the wordmark and MID, and the small print.", "sound": "Stamp on the lift, the mule brays", "text": "Address LOW, stamp under the wordmark, small print at the bottom", "why": "Where to get it, said once and shown once."}
+  "1": {
+   "picture": "F: the crate on the road at the Chatmule stop",
+   "motion": "Hook. The camera is knocked back as the crate lands and shakes; \".zip\" is stamped on the crate on \"zip\".",
+   "sound": "Crate thud, paper, desert wind, stamp",
+   "text": "Caption LOW",
+   "why": "A picture that makes no sense yet stops the scroll; the line names the problem before the story starts."
+  },
+  "2": {
+   "picture": "F, scrubbing backwards",
+   "motion": "Tape lines, a rewind symbol on HIGH, the crate jitters backwards.",
+   "sound": "Tape rewind",
+   "text": "Rewind symbol HIGH, caption LOW",
+   "why": "Tells the viewer the story now goes back to how this happened."
+  },
+  "3": {
+   "picture": "A: the mule at the post office counter with one chat sheet",
+   "motion": "Slow drift left; the mule blinks.",
+   "sound": "Room with a ticking clock; the sheet slides on the counter",
+   "text": "Caption LOW",
+   "why": "One chat, one sheet."
+  },
+  "4": {
+   "picture": "B: the sheet with a link symbol nailed alone to the notice board",
+   "motion": "Slow drift.",
+   "sound": "One hammer knock",
+   "text": "Caption LOW",
+   "why": "A share link puts the chat up in public."
+  },
+  "5": {
+   "picture": "C: the crowd reads it; then H: a townsman throws it from a roof as a paper plane to a woman below",
+   "motion": "Crowd from the same camera as B; on \"pass\" the camera tilts down with the plane.",
+   "sound": "Crowd murmur, paper fold, throw whoosh, catch",
+   "text": "Caption LOW",
+   "why": "Anyone with the link can read it and pass it on (Adam's idea, 2026-12-01)."
+  },
+  "6": {
+   "picture": "D: an empty filing drawer",
+   "motion": "Slow drift.",
+   "sound": "Only dusty wind",
+   "text": "Caption LOW",
+   "why": "A link is not a file you keep: the drawer stays empty."
+  },
+  "7": {
+   "picture": "A again: the counter, now ordering the export",
+   "motion": "A \"Data controls\" card rises in on HIGH; the pointer clicks Export; the button says Requested; the pointer fades.",
+   "sound": "One click",
+   "text": "Card HIGH, caption LOW",
+   "why": "The export is ordered where mail is ordered."
+  },
+  "8": {
+   "picture": "E: waiting at the Chatmule stop; on \"zip\" F, the crate",
+   "motion": "An email card rises in on HIGH: \"Your data export is ready\", export.zip. On \"zip\" the crate lands again.",
+   "sound": "Email ding, crate thud, stamp",
+   "text": "Card HIGH, caption LOW",
+   "why": "Later the delivery comes, and it is the whole account."
+  },
+  "9": {
+   "picture": "I: the mule swings a sledgehammer at one walnut",
+   "motion": "Punch in and shake on \"crack\".",
+   "sound": "Swing, nut crack",
+   "text": "Caption LOW",
+   "why": "Adam's line: a sledgehammer to crack a nut."
+  },
+  "10": {
+   "picture": "E: back at the Chatmule stop",
+   "motion": "A browser bar drops in on HIGH; the Chatmule badge pops into it with a ring.",
+   "sound": "Pop",
+   "text": "Browser bar HIGH, caption LOW",
+   "why": "The install, shown as an IT explainer would."
+  },
+  "11": {
+   "picture": "The sample chat with the Chatmule popup, over a blurred E",
+   "motion": "The popup opens from the badge; a ring visits the five formats; on \"as a file\" everything folds into one file card (MD) on MID.",
+   "sound": "Click, paper slide",
+   "text": "File card MID, caption LOW",
+   "why": "Just the chat you have open becomes one file."
+  },
+  "12": {
+   "picture": "The file card over a blurred G (the delivered envelope)",
+   "motion": "The card flips to PDF on \"PDF\", back to MD on \"or\", and flies into an Obsidian-like vault window on \"Obsidian\".",
+   "sound": "Click, whoosh, bell",
+   "text": "Window HIGH to MID, caption LOW",
+   "why": "The two ways to keep it: a PDF, or a note in Obsidian."
+  },
+  "13": {
+   "picture": "J: the mule walks into the sunset",
+   "motion": "Slow drift; the wordmark on HIGH.",
+   "sound": "The song lifts at the end of line 14",
+   "text": "Wordmark HIGH, caption LOW",
+   "why": "Adam's call to action, unchanged."
+  },
+  "14": {
+   "picture": "J",
+   "motion": "The address pill rises out of a mask; each part warms to gold as it is spoken. Then the stamp lands between the wordmark and MID, and the small print.",
+   "sound": "Stamp on the lift, the mule brays",
+   "text": "Address LOW, stamp under the wordmark, small print at the bottom",
+   "why": "Where to get it, said once and shown once."
+  }
  },
  "log": [
-  {"draft": 3, "note": "Faster speech is better as slow explainer tempo; remember tempo modes", "decision": "FAST, MEDIUM, SLOW written into the video skill; later replaced by BRISK", "where": "adam-video craft-voice.md", "status": "done"},
-  {"draft": 3, "note": "Needs a stronger social hook", "decision": "Open on the crate: \"You wanted one chat. You got a zip of everything.\" then Rewind", "where": "Lines 1, 2", "status": "done"},
-  {"draft": 3, "note": "Install and export need animations", "decision": "Export card with a pointer, email card, browser bar with the badge, chat folding into a file", "where": "Lines 7, 8, 10, 11", "status": "done"},
-  {"draft": 3, "note": "Black line on the mule's nose at 0:18; eyes static at 0:15", "decision": "The blink lid sat on the nose; both eyes re-measured", "where": "Picture F", "status": "done"},
-  {"draft": 3, "note": "Text boxes just appear", "decision": "Every plate, card and label rises in and lifts out", "where": "All lines", "status": "done"},
-  {"draft": 3, "note": "No scene sounds; page turn reused where no page turns", "decision": "A sound for every scene and moving object; page turn removed", "where": "All lines", "status": "done"},
-  {"draft": 3, "note": "Show passing the link on: someone throws it from a high place", "decision": "New picture H, camera tilts with the plane", "where": "Line 5", "status": "done"},
-  {"draft": 3, "note": "Put the brand on the blank signpost", "decision": "Stamp logo from the asset sheet on the sign", "where": "Pictures E, F", "status": "done"},
-  {"draft": 3, "note": "\"Send it to Obsidian\" is misleading", "decision": "\"Save it ... straight to Obsidian\", the button's own name", "where": "Line 12", "status": "done"},
-  {"draft": 3, "note": "Script: email with a zip, sledgehammer, install Chatmule", "decision": "Used, with \"That's a sledgehammer to crack a nut\"", "where": "Lines 8 to 10", "status": "done"},
-  {"draft": 3, "note": "CTA voice faster", "decision": "Call to action in FAST", "where": "Lines 13, 14", "status": "done"},
-  {"draft": 3, "note": "The address pop-in is too comical", "decision": "Mask rise, each part warms to gold; no bounce", "where": "Line 14", "status": "done"},
-  {"draft": 3, "note": "Stamp too low", "decision": "Between the wordmark and MID", "where": "End card", "status": "done"},
-  {"draft": 3, "note": "Caption covers the mule at the end", "decision": "The text line wins and the picture moves; rule written into the video skill", "where": "Line 14", "status": "done"},
-  {"draft": 3, "note": "\"lin\" without k, and \"link\" said too often", "decision": "Takes keep 160 ms after the last sound; \"link\" said twice", "where": "Lines 4, 5", "status": "done"},
-  {"draft": 4, "note": "First picture lacks the logo on the sign", "decision": "The logo is on the sign in every picture of the stop", "where": "Lines 1, 8, 10", "status": "done"},
-  {"draft": 4, "note": "Learn from Adam's two edited pictures", "decision": "Use ChatGPT's marked edit for placement fixes; check that what is thrown or swung points at its target", "where": "adam-video craft-illustration.md, memory", "status": "done"},
-  {"draft": 4, "note": "The sunset crop is low-res; add regression tests", "decision": "Picture J, a sharp 2:3 copy; the render stops if any picture shows above 1.5x for 0.3 s", "where": "Line 13, build/render.mjs", "status": "done"},
-  {"draft": 4, "note": "The step from fast hook to slower story feels off; vary speed like natural speech", "decision": "BRISK: each line's speed from its role, 0.92 to 1.0", "where": "All lines, adam-video craft-voice.md", "status": "done"},
-  {"draft": 4, "note": "Export sound effects are odd", "decision": "Film 1's click only", "where": "Line 7", "status": "done"},
-  {"draft": 4, "note": "Black mark under \"Requested\"", "decision": "It was the pointer, drawn as a wedge; now a real arrow that fades after the click", "where": "Line 7", "status": "done"},
-  {"draft": 4, "note": "The export background has nothing to do with exporting", "decision": "The export is ordered at the post office counter; the stop is where you wait", "where": "Lines 7, 8", "status": "done"},
-  {"draft": 4, "note": "Keep a log of scenes and changes that Adam can read", "decision": "This page", "where": "storyboard.html", "status": "done"},
-  {"draft": 4, "note": "File card: name over the text lines; corner not rounded", "decision": "Lines above and below the label, name clear; rounded fold", "where": "Lines 11, 12", "status": "done"},
-  {"draft": 4, "note": "Use the app's navy green; one place for all colours", "decision": "Green #46635b everywhere; chatmule/docs/colours.md", "where": "All lines", "status": "done"},
-  {"draft": 4, "note": "The Obsidian mock-up does not say Obsidian; pills too large", "decision": "A vault window drawn in Obsidian's style: dark panes, file tree, purple accent, properties in one row", "where": "Line 12", "status": "done"},
-  {"draft": 4, "note": "\"dev\" in the address still sounds odd", "decision": "Four new takes on a listening page; Adam picks", "where": "Line 14, voice/address.html", "status": "waiting for Adam"}
+  {
+   "draft": 3,
+   "note": "Faster speech is better as slow explainer tempo; remember tempo modes",
+   "decision": "FAST, MEDIUM, SLOW written into the video skill; later replaced by BRISK",
+   "where": "adam-video craft-voice.md",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Needs a stronger social hook",
+   "decision": "Open on the crate: \"You wanted one chat. You got a zip of everything.\" then Rewind",
+   "where": "Lines 1, 2",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Install and export need animations",
+   "decision": "Export card with a pointer, email card, browser bar with the badge, chat folding into a file",
+   "where": "Lines 7, 8, 10, 11",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Black line on the mule's nose at 0:18; eyes static at 0:15",
+   "decision": "The blink lid sat on the nose; both eyes re-measured",
+   "where": "Picture F",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Text boxes just appear",
+   "decision": "Every plate, card and label rises in and lifts out",
+   "where": "All lines",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "No scene sounds; page turn reused where no page turns",
+   "decision": "A sound for every scene and moving object; page turn removed",
+   "where": "All lines",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Show passing the link on: someone throws it from a high place",
+   "decision": "New picture H, camera tilts with the plane",
+   "where": "Line 5",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Put the brand on the blank signpost",
+   "decision": "Stamp logo from the asset sheet on the sign",
+   "where": "Pictures E, F",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "\"Send it to Obsidian\" is misleading",
+   "decision": "\"Save it ... straight to Obsidian\", the button's own name",
+   "where": "Line 12",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Script: email with a zip, sledgehammer, install Chatmule",
+   "decision": "Used, with \"That's a sledgehammer to crack a nut\"",
+   "where": "Lines 8 to 10",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "CTA voice faster",
+   "decision": "Call to action in FAST",
+   "where": "Lines 13, 14",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "The address pop-in is too comical",
+   "decision": "Mask rise, each part warms to gold; no bounce",
+   "where": "Line 14",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Stamp too low",
+   "decision": "Between the wordmark and MID",
+   "where": "End card",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "Caption covers the mule at the end",
+   "decision": "The text line wins and the picture moves; rule written into the video skill",
+   "where": "Line 14",
+   "status": "done"
+  },
+  {
+   "draft": 3,
+   "note": "\"lin\" without k, and \"link\" said too often",
+   "decision": "Takes keep 160 ms after the last sound; \"link\" said twice",
+   "where": "Lines 4, 5",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "First picture lacks the logo on the sign",
+   "decision": "The logo is on the sign in every picture of the stop",
+   "where": "Lines 1, 8, 10",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "Learn from Adam's two edited pictures",
+   "decision": "Use ChatGPT's marked edit for placement fixes; check that what is thrown or swung points at its target",
+   "where": "adam-video craft-illustration.md, memory",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "The sunset crop is low-res; add regression tests",
+   "decision": "Picture J, a sharp 2:3 copy; the render stops if any picture shows above 1.5x for 0.3 s",
+   "where": "Line 13, build/render.mjs",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "The step from fast hook to slower story feels off; vary speed like natural speech",
+   "decision": "BRISK: each line's speed from its role, 0.92 to 1.0",
+   "where": "All lines, adam-video craft-voice.md",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "Export sound effects are odd",
+   "decision": "Film 1's click only",
+   "where": "Line 7",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "Black mark under \"Requested\"",
+   "decision": "It was the pointer, drawn as a wedge; now a real arrow that fades after the click",
+   "where": "Line 7",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "The export background has nothing to do with exporting",
+   "decision": "The export is ordered at the post office counter; the stop is where you wait",
+   "where": "Lines 7, 8",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "Keep a log of scenes and changes that Adam can read",
+   "decision": "This page",
+   "where": "storyboard.html",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "File card: name over the text lines; corner not rounded",
+   "decision": "Lines above and below the label, name clear; rounded fold",
+   "where": "Lines 11, 12",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "Use the app's navy green; one place for all colours",
+   "decision": "Green #46635b everywhere; chatmule/docs/colours.md",
+   "where": "All lines",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "The Obsidian mock-up does not say Obsidian; pills too large",
+   "decision": "A vault window drawn in Obsidian's style: dark panes, file tree, purple accent, properties in one row",
+   "where": "Line 12",
+   "status": "done"
+  },
+  {
+   "draft": 4,
+   "note": "\"dev\" in the address still sounds odd",
+   "decision": "Adam picked B (\"devvy\" with the y cut, more energy) for fast speech and calls to action, and C (\"devv\") for BRISK speech. B is in the film.",
+   "where": "Line 14, voice/APPROVED.md",
+   "status": "done"
+  }
  ]
 }
