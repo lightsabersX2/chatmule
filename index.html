@@ -7,10 +7,10 @@
 <link rel="canonical" href="https://lightsabersx2.github.io/chatmule/">
 <link rel="icon" href="img/mule-badge.png">
 <meta property="og:title" content="Chatmule, an AI chat exporter">
-<meta property="og:description" content="Chatmule saves the AI chat you have open as Markdown, PDF, a web page, plain text or JSON.">
+<meta property="og:description" content="Export your AI conversations to files you can keep and reuse.">
 <meta property="og:image" content="https://lightsabersx2.github.io/chatmule/img/hero.jpg">
 <meta property="og:url" content="https://lightsabersx2.github.io/chatmule/">
-<meta name="description" content="Chatmule saves the AI chat you have open as Markdown, PDF, a web page, plain text or JSON. The extension makes no network requests of its own.">
+<meta name="description" content="Export your AI conversations to files you can keep and reuse. Chatmule is a free, open-source browser extension for ChatGPT, Claude, Gemini, Grok and Google AI Mode.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -30,35 +30,45 @@
   <div class="pitch">
     <img class="wordmark" src="img/wordmark.png" width="1100" height="414" alt="Chatmule, AI chat exporter">
     <h1>The internet’s hardest-working mule.</h1>
-    <p class="lead">Chatmule saves the AI chat you have open as a file you keep. It works on ChatGPT, Claude, Gemini, Grok and Google AI Mode.</p>
-    <p class="free">Chatmule is <strong>100% free</strong> and needs <strong>no account</strong>.</p>
+    <p class="lead">Export your AI conversations to files you can keep and reuse.</p>
+    <ul class="attrs" aria-label="Chatmule is">
+      <li>Free</li>
+      <li>Open source</li>
+      <li>Local processing</li>
+    </ul>
     <p class="cta">
-      <a class="btn go" href="#install">Download for Chrome and Brave</a>
+      <a class="btn go" href="https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn">Add to Chrome</a>
       <a class="btn ghost" href="#how">See how it works</a>
     </p>
+    <p class="small compat">Also works in Brave.</p>
   </div>
 </section>
 
+<section class="tofile" aria-labelledby="tf">
+  <h2 id="tf">From chat to file.</h2>
+  <p>Export conversations as Markdown, PDF, HTML, plain text or JSON. Save them as files or send them to Obsidian.</p>
+</section>
+
 <section class="pillars" aria-label="What Chatmule does">
-  <div>
-    <img src="img/i-doc.png" width="90" height="90" alt="">
-    <h2>Five chat sites</h2>
-    <p>Chatmule works with ChatGPT, Claude, Gemini, Grok and Google AI Mode.</p>
-  </div>
   <div>
     <img src="img/i-bolt.png" width="80" height="90" alt="">
     <h2>Open, click, pick</h2>
     <p>You open a chat, click the Chatmule button in the toolbar and pick a format.</p>
   </div>
   <div>
-    <img src="img/i-lock.png" width="80" height="90" alt="">
-    <h2>No requests of its own</h2>
-    <p>The extension makes no network requests of its own. The test suite fails if network code appears.</p>
-  </div>
-  <div>
     <img src="img/i-md.png" width="80" height="90" alt="">
     <h2>Five file formats</h2>
-    <p>You get Markdown, PDF, a web page, plain text or JSON, with tables, code and cards kept.</p>
+    <p>Markdown and plain text are for editing, PDF and the web page are for reading, and JSON is for scripts.</p>
+  </div>
+  <div>
+    <img src="img/i-doc.png" width="90" height="90" alt="">
+    <h2>Sample files</h2>
+    <p>A sample chat as <a href="samples/plan-a-weekend-in-lisbon.md" download>Markdown</a>, <a href="samples/plan-a-weekend-in-lisbon.pdf" download>PDF</a>, <a href="samples/plan-a-weekend-in-lisbon.html" download>web page</a>, <a href="samples/plan-a-weekend-in-lisbon.txt" download>text</a>, <a href="samples/plan-a-weekend-in-lisbon.json" download>JSON</a> and an <a href="samples/plan-a-weekend-in-lisbon-obsidian.md" download>Obsidian note</a>.</p>
+  </div>
+  <div>
+    <img src="img/i-lock.png" width="80" height="90" alt="">
+    <h2>No account</h2>
+    <p>Chatmule has no server, no account and no analytics.</p>
   </div>
 </section>
 
@@ -135,21 +145,47 @@
     <li>
       <img src="img/mule-laptop.png" width="200" height="220" alt="The mule works at a laptop.">
       <h3>2. Click the mule</h3>
-      <p>Chatmule reads the chat in that tab. For a long chat you click Load the whole chat, and the page fetches the older messages from the chat site.</p>
+      <p>Chatmule reads the messages the page has loaded. On a long chat you click Load the whole chat, and the chat site sends the older messages to the page.</p>
     </li>
     <li>
       <img src="img/mule-stand.png" width="300" height="290" alt="The mule stands loaded with papers.">
       <h3>3. Keep the file</h3>
-      <p>Your browser saves the file, normally in your Downloads folder.</p>
+      <p>Your browser saves the file, normally in your Downloads folder. For a PDF you choose Save as PDF in the print window.</p>
     </li>
   </ol>
+</section>
+
+<section class="story" aria-labelledby="st">
+  <img src="img/mule-badge.png" width="180" height="180" alt="">
+  <div>
+    <h2 id="st">Built for my own chats first.</h2>
+    <p>I wanted to keep my long ChatGPT chats as files, with the tables and charts still in them. I built Chatmule with Claude for that, and I use Chatmule in my own workflow. Circuit Garden gives it away free, and the source code is on GitHub.</p>
+    <p class="small">Adam Lithner, Circuit Garden</p>
+  </div>
+</section>
+
+<section class="platforms" id="platforms" aria-labelledby="pf">
+  <h2 id="pf">Supported platforms</h2>
+  <p>Chatmule reads ChatGPT, Claude, Gemini, Grok and Google AI Mode in a desktop browser. A chat site can change its pages at any time, so the table says what has been tested.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Where</th><th scope="col">What has been tested</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ChatGPT</th><td>Test pages built like ChatGPT, including a long chat, cards, charts and pictures.</td></tr>
+        <tr><th scope="row">Claude, Gemini, Grok and Google AI Mode</th><td>Test pages built like each site. Live, signed-in chats have not been tested.</td></tr>
+        <tr><th scope="row">Chrome on a Mac</th><td>Reading and exporting the test pages. A click on the toolbar button in Chrome has not been tested.</td></tr>
+        <tr><th scope="row">Brave on a Mac</th><td>Adam Lithner uses Chatmule in Brave. The automated tests run in Chrome.</td></tr>
+        <tr><th scope="row">Edge, Firefox, phones</th><td>Not tested.</td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section class="cards" id="cards" aria-labelledby="cd">
   <div class="cards-text">
     <p class="kicker">Cards and charts</p>
-    <h2 id="cd">The drawings come along too.</h2>
-    <p>ChatGPT answers with cards, tables and charts. Chatmule exports them in HTML and in PDF formats. In Markdown and plain text they become tables and lists you can edit.</p>
+    <h2 id="cd">Keep tables, charts and code.</h2>
+    <p>ChatGPT answers with cards, tables and charts. Chatmule exports them in HTML and in PDF formats. In Markdown and plain text they become tables and lists you can edit, and code stays in code blocks.</p>
   </div>
   <figure class="matrix" aria-label="A sample card: which format fits which job">
     <figcaption>Which format for which job?</figcaption>
@@ -168,12 +204,13 @@
 <section class="obsidian" id="obsidian" aria-labelledby="ob">
   <div class="ob-text">
     <p class="kicker">Save to Obsidian</p>
-    <h2 id="ob">One button puts the chat in Obsidian.</h2>
-    <p class="ob-lead">You click Save to Obsidian, and Obsidian creates the note in your vault straight away.</p>
+    <h2 id="ob">Export directly to your Obsidian vault.</h2>
+    <p class="ob-lead">You click Save to Obsidian, and Chatmule asks Obsidian to create the note in the vault and folder you chose.</p>
     <ul>
       <li>Obsidian must be installed, and it needs no plugin.</li>
       <li>You pick the vault and the folder once, in Settings.</li>
       <li>The note travels through your clipboard, so what you had copied is replaced.</li>
+      <li>Chatmule cannot see whether Obsidian made the note, so check your vault the first time.</li>
     </ul>
   </div>
   <div class="ob-side">
@@ -181,29 +218,41 @@
   </div>
 </section>
 
-<section class="limits" id="limits">
+<section class="limits privacy" id="privacy" aria-labelledby="pv">
   <img src="img/mule-coffee.png" width="194" height="262" alt="The mule rests beside a mug of coffee.">
   <div>
-    <p class="kicker">Good to know</p>
-    <h2>What the mule will not do</h2>
+    <h2 id="pv">Privacy and limitations</h2>
+    <h3>Local processing</h3>
+    <p>Your conversations are processed locally.</p>
     <ul>
-      <li>Chatmule never reads a page on its own. It reads one chat, in one tab, when you click.</li>
-      <li>Chatmule has no server, no account and no analytics. The extension makes no network requests of its own.</li>
-      <li>Chatmule cannot promise a complete file. A chat site can change its pages at any time, so check the export and keep your own copy of anything important.</li>
-      <li>Chatmule does not decide what you may save. Each chat service has its own terms about saving chats, so read them if you are unsure.</li>
+      <li>Chatmule reads one chat, in the tab where you click its button, and turns it into a file in your browser.</li>
+      <li>The extension makes no network requests of its own. When you click Load the whole chat, the chat site sends the older messages to the page, as it does when you scroll up.</li>
+      <li>After you load a whole chat, Chatmule keeps it in the browser's session memory on your computer, so the popup can show the chat again. The chat stays there until the browser closes.</li>
+      <li>To put a picture from the chat into a web page or PDF, Chatmule can take a screenshot of the visible tab and cut the picture out. The screenshot stays in your browser.</li>
+      <li>Markdown files and Obsidian notes show pictures by their address on the chat site, so an app that opens the note loads the picture from there.</li>
     </ul>
+    <h3>Limitations</h3>
+    <ul>
+      <li>Chatmule cannot promise a complete file. Chatmule exports the messages the page has loaded, and the popup says when a read stopped early.</li>
+      <li>File attachments in a chat, such as a download button for a .zip file, are not exported.</li>
+      <li>Each chat service has its own terms about saving chats, so read them if you are unsure.</li>
+    </ul>
+    <h3>Privacy policy</h3>
+    <p><a href="privacy.html">The privacy policy</a> says what each version of Chatmule reads, keeps and sends.</p>
+    <h3>Source code</h3>
+    <p>The code is open source under the MIT licence and <a href="https://github.com/lightsabersX2/chatmule">is on GitHub</a>, with a <a href="https://github.com/lightsabersX2/chatmule/blob/main/CHANGELOG.md">changelog</a>. The mule drawings belong to Circuit Garden and are not under the MIT licence.</p>
   </div>
 </section>
 
 <section class="install" id="install" aria-labelledby="in">
   <img src="img/mule-stand.png" width="300" height="290" alt="">
   <h2 id="in">Install Chatmule</h2>
-  <p>Chatmule is not in the Chrome Web Store yet. You download the folder from GitHub and load it in Chrome or Brave.</p>
-  <p><a class="btn go" href="https://github.com/lightsabersX2/chatmule/archive/refs/heads/main.zip">Download for Chrome and Brave</a></p>
+  <p><a class="btn go" href="https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn">Add to Chrome</a></p>
+  <p class="small">Also works in Brave.</p>
   <ol>
-    <li>You download the zip and unpack it.</li>
-    <li>You open chrome://extensions and turn on Developer mode.</li>
-    <li>You click Load unpacked and choose the unpacked folder, the one that holds manifest.json.</li>
+    <li>You click Add to Chrome on the store page and confirm.</li>
+    <li>You pin Chatmule from the Extensions icon, the puzzle piece in the toolbar.</li>
+    <li>You open a chat and click the mule.</li>
   </ol>
 </section>
 
@@ -212,7 +261,7 @@
   <div class="sender">
     <p class="from">Chatmule is a free tool from <a href="https://circuitgarden.dev">// circuitgarden.dev</a></p>
     <p>Circuit Garden builds custom software, websites and AI workflows in Stockholm. <a href="https://circuitgarden.dev">Get in touch.</a></p>
-    <p>The code of Chatmule is open source under the MIT licence. <a href="https://github.com/lightsabersX2/chatmule">The source code is on GitHub.</a> <a href="privacy.html">The privacy policy is here.</a></p>
+    <p>The code of Chatmule is open source under the MIT licence. <a href="https://github.com/lightsabersX2/chatmule">The source code is on GitHub.</a> <a href="privacy.html">The privacy policy is here.</a> Questions and problems go to <a href="https://github.com/lightsabersX2/chatmule/issues">GitHub issues</a>; please use a made-up chat, never a real one, in an issue.</p>
     <p class="fine">Chatmule is an independent tool. It has no connection to, and is not approved or sponsored by, OpenAI, Anthropic, Google, xAI or Obsidian. Their product names belong to their owners and appear here only to say which pages and apps the tool works with.</p>
   </div>
 </footer>

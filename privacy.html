@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chatmule privacy policy</title>
-<meta name="description" content="Chatmule collects no data. The extension makes no network requests of its own.">
+<meta name="description" content="Circuit Garden collects no data through Chatmule. The extension processes your chats in your browser and makes no network requests of its own.">
 <link rel="canonical" href="https://lightsabersx2.github.io/chatmule/privacy.html">
 <link rel="icon" href="img/mule-badge.png">
 <link rel="stylesheet" href="site.css">
@@ -17,31 +17,38 @@
 </header>
 <main class="policy">
   <h1>Chatmule privacy policy</h1>
-  <p class="small">This policy applies from 30 November 2026.</p>
+  <p class="small">This policy was updated on 1 December 2026. It covers version 0.8.0, which is in the Chrome Web Store, and says where version 0.9.0 differs. You can see your version on chrome://extensions.</p>
 
-  <h2>Chatmule collects no data</h2>
-  <p>Chatmule is a browser extension from Circuit Garden. The extension makes no network requests of its own. It has no server, no account and no analytics, so Circuit Garden receives nothing about you or your chats. Circuit Garden holds no data about you, so it has none to sell or share.</p>
+  <h2>Circuit Garden collects no data</h2>
+  <p>Chatmule is a browser extension from Circuit Garden. The extension makes no network requests of its own. It has no server, no account and no analytics, so Circuit Garden receives nothing about you or your chats, and has nothing to sell or share.</p>
 
   <h2>What the extension reads</h2>
-  <p>The extension reads the chat that is open in the current tab, and only when you click its button. The extension turns that chat into a file in your browser.</p>
+  <p>The extension reads the chat that is open in the current tab, and only after you click its button. It turns that chat into a file in your browser.</p>
+  <p>To copy a picture from the chat into a web page or PDF export, version 0.8.0 can take a screenshot of the visible tab and cut the picture out of it. The screenshot stays in your browser. Version 0.9.0 takes no screenshots.</p>
 
   <h2>Where your chats go</h2>
   <ul>
     <li>Your browser saves an exported file on your computer, normally in your Downloads folder.</li>
-    <li>Save to Obsidian copies the note to your clipboard and opens a link that the Obsidian app on your computer handles.</li>
+    <li>Save to Obsidian copies the note to your clipboard and asks the Obsidian app on your computer to create the note. Your clipboard keeps the note until you copy something else, and a clipboard that syncs between devices can carry it there.</li>
     <li>For PDF, the extension opens a print page in your browser, and you save the PDF yourself.</li>
-    <li>When you load a whole chat on ChatGPT, ChatGPT fetches the older messages from its own server, as ChatGPT does when you scroll up. That traffic goes between your browser and ChatGPT.</li>
+    <li>When the extension loads older messages, the chat site sends them to the page from its own server, as it does when you scroll up. That traffic goes between your browser and the chat site.</li>
+    <li>In a Markdown file or an Obsidian note, pictures from the chat stay as web addresses on the chat site. In version 0.8.0 the picture is embedded by address, so an app that shows the note loads the picture from the chat site. In version 0.9.0 the picture is a plain link instead.</li>
+    <li>An export includes the chat's web address, without anything after a ? or #. The rest of the address can hold the chat's ID. You can turn the address off in Settings. Addresses quoted inside the chat stay as they are.</li>
     <li>An exported file can hold private details, your own and other people's. Anyone who can open the file can read them.</li>
   </ul>
 
   <h2>What the extension stores</h2>
-  <p>The extension stores your settings in the browser on your computer. To show a whole chat again when you reopen the popup, the extension keeps that chat in the browser's session storage for up to an hour. The browser also clears that storage when it closes. Everything the extension stores stays on your computer, and removing the extension removes it.</p>
+  <p>The extension stores your settings in the browser on your computer. Everything it stores stays on your computer, and removing the extension removes it.</p>
+  <ul>
+    <li>Version 0.8.0 keeps the last whole chat it read in the browser's session storage, so the popup can show it again. It reuses that copy for one hour, and the copy stays until the browser closes or the extension restarts. For a PDF, it also keeps the chat there until the print page opens.</li>
+    <li>Version 0.9.0 keeps no chat text after the popup closes, except in a PDF print page you have open. It keeps which messages you chose, as fingerprints without the text, until the browser restarts or until you open the popup a day later. Reset choices clears them.</li>
+  </ul>
 
   <h2>Permissions</h2>
   <ul>
-    <li>activeTab lets the extension read the tab you are on when you click its button.</li>
+    <li>activeTab lets the extension read the tab you are on, after you click its button.</li>
     <li>scripting lets the extension run its reading code in that tab.</li>
-    <li>storage lets the extension keep your settings.</li>
+    <li>storage lets the extension keep your settings and the short-term data described above.</li>
   </ul>
 
   <h2>The link to Circuit Garden</h2>
@@ -54,7 +61,7 @@
   <p>If this policy changes, the new version is published on this page with a new date.</p>
 
   <h2>Contact</h2>
-  <p>You can ask a question or report a problem at <a href="https://github.com/lightsabersX2/chatmule/issues">github.com/lightsabersX2/chatmule/issues</a>.</p>
+  <p>You can ask a question or report a problem at <a href="https://github.com/lightsabersX2/chatmule/issues">github.com/lightsabersX2/chatmule/issues</a>. Please use a made-up chat there, never a real one.</p>
 </main>
 </div>
 </body>

@@ -247,3 +247,33 @@ footer{border-top:2px solid var(--line)}
 .policy h2{font:800 17px/1.2 var(--caps);letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin:30px 0 6px}
 .policy p,.policy ul{margin:0 0 10px}
 .policy a{text-underline-offset:4px}
+
+/* hero attributes, the to-file line, the story, the platform table, the privacy subheads */
+.attrs{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 22px;padding:0;list-style:none}
+.attrs li{position:relative;padding-left:18px;font:800 14px/1.3 var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}
+.attrs li::before{content:"";position:absolute;left:0;top:.38em;width:10px;height:10px;border-radius:50%;background:var(--rust)}
+.compat{margin-top:-4px}
+.tofile{text-align:center;padding:40px 24px 0;border-top:2px solid var(--line)}
+.tofile h2{font:italic 700 clamp(30px,3.6vw,46px)/1.1 var(--serif);margin:0 0 10px}
+.tofile p{margin:0 auto;max-width:34em;font-size:18.5px}
+.pillars a{color:var(--navy);text-underline-offset:3px}
+.story{display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:center;padding:44px 44px;border-top:2px solid var(--line)}
+.story img{justify-self:center;height:170px;width:auto;border-radius:50%}
+.story h2,.platforms h2{font:italic 700 clamp(28px,3.2vw,40px)/1.1 var(--serif);margin:0 0 12px}
+.story p{max-width:38em;font-size:18px;margin:0 0 8px}
+.platforms{padding:44px 44px 40px;border-top:2px solid var(--line)}
+.platforms>p{max-width:44em;margin:0 0 18px}
+.table-wrap{overflow-x:auto}
+.platforms table{width:100%;border-collapse:collapse;background:#fbf2dc;border:1.5px solid var(--line);border-radius:14px;font-size:16px}
+.platforms th,.platforms td{text-align:left;vertical-align:top;padding:11px 14px;border-top:1.5px solid var(--line)}
+.platforms thead th{border-top:0;font:800 12px/1.2 var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.platforms tbody th{font-weight:700;width:34%}
+.privacy h3{margin:22px 0 4px}
+.privacy p{margin:0 0 6px;max-width:44em}
+.privacy ul{margin:6px 0 0}
+@media (max-width:860px){
+  .story{grid-template-columns:1fr;gap:16px;padding:34px 22px}
+  .story img{justify-self:start;height:140px}
+  .platforms{padding:34px 16px 30px}
+  .platforms tbody th{width:40%}
+}
