@@ -1,15 +1,15 @@
 """Chatmule film 2 (sharing a chat): mixes the voice-over, the song and the sound effects into sharing/audio/mix.wav. Never plays audio.
   <voicelab>/.venv/bin/python -I sharing/build/mix.py     (run from the video folder)
-The song is cut as in film 1 (song 0-9.15 s, then from 55.125 s), and the two bars from 55.125 to 59.45 s play twice: the
-song repeats them almost exactly (onsets correlate 0.82 at a 4.325 s lag). The full section therefore lands at LIFT = 30.786 s,
-just after the voice ends at 30.6 s.
+The song is cut as in film 1 (song 0-9.15 s, then from 55.125 s), and the two bars from 55.125 to 59.45 s play three times:
+the song repeats them almost exactly (onsets correlate 0.82 at a 4.325 s lag; a single bar does not loop). The full section
+therefore lands at LIFT = 35.111 s, just after the voice ends.
 """
 import json, subprocess
 from pathlib import Path
 import numpy as np
 
-R, CUT_A, CUT_B, BARS2 = 48000, 9.150, 55.125, 4.325
-LIFT = CUT_A + BARS2 + (72.436 - CUT_B); END = round(LIFT + 8.04, 2)  # the same 8 s after the lift as film 1
+R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150, 55.125, 4.325, 2
+LIFT = CUT_A + REPEATS * BARS2 + (72.436 - CUT_B); END = round(LIFT + 7.5, 2)  # 7.5 s after the lift: the stamp, the mule and the small print
 V = Path("sharing/voice/takes/adam"); OUT = Path("sharing/audio"); OUT.mkdir(exist_ok=True); words = json.loads((V / "words.json").read_text())
 
 
@@ -59,7 +59,7 @@ voice_end = max(w["end"] for w in words)
 # Song: one cut on the bar, 30 ms crossfade, then a level that rises when the voice has finished.
 song = load("audio/music/positive_sound-spaghetti-western-491538.mp3")
 x = int(0.03 * R); music = np.zeros_like(mix); pos = 0
-for s0, s1 in ((0, CUT_A), (CUT_B, CUT_B + BARS2), (CUT_B, CUT_B + END)):  # 30 ms crossfade at each cut
+for s0, s1 in [(0, CUT_A)] + [(CUT_B, CUT_B + BARS2)] * REPEATS + [(CUT_B, CUT_B + END)]:  # 30 ms crossfade at each cut
     p = song[int(s0 * R):int(s1 * R) + x].copy()
     if s0: p[:x] *= np.linspace(0, 1, x)[:, None]
     p[-x:] *= np.linspace(1, 0, x)[:, None]; p = p[:len(music) - pos]; music[pos:pos + len(p)] += p; pos += len(p) - x

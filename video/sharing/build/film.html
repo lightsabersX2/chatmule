@@ -12,48 +12,52 @@
   /* The ChatGPT pictures are 2:3; at full frame height they are 1280 px wide, so each one can drift sideways. */
   .pic{position:absolute;top:0;left:-100px;width:1280px;height:1920px;max-width:none}
   .shot{position:absolute;border-radius:26px}
+  /* Blinks: a fur-coloured lid drops over each eye of the painted mule. */
+  .eye{position:absolute;overflow:hidden;border-radius:50%}
+  .lid{position:absolute;left:0;right:0;top:0;height:0;border-bottom:3px solid var(--ink)}
   #ziptag{position:absolute;left:787px;top:1010px;transform:translate(-50%,-50%) rotate(-6deg);background:var(--paper);color:var(--rust);border:7px solid var(--rust);border-radius:12px;
     font:800 92px/1 var(--caps);letter-spacing:.06em;padding:12px 26px 16px;box-shadow:6px 7px 0 rgba(42,38,34,.55)}
   #ring{position:absolute;border:8px solid var(--mustard);border-radius:22px;opacity:0;box-shadow:0 0 0 6px rgba(226,168,62,.35);z-index:3}
-  .plate{display:inline-block;position:relative;background:var(--paper);border:5px solid var(--ink);border-radius:24px;box-shadow:7px 8px 0 var(--ink);padding:10px 22px 14px}
-  .w{display:inline-block;position:relative;z-index:1;padding:2px 18px 6px;margin:0 -5px;border-radius:14px}
-  .w.on{color:var(--paper)}
-  .hl{position:absolute;left:0;top:0;background:var(--rust);border-radius:14px;opacity:0}
-  #cap{position:absolute;left:30px;right:30px;top:300px;text-align:center;font:800 90px/1.2 var(--sans);color:var(--navy);z-index:40;letter-spacing:-.012em}
-  #url{position:absolute;left:40px;right:40px;top:622px;text-align:center;z-index:41;opacity:0}
+  .plate{display:inline-block;position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:5px 6px 0 var(--ink);padding:7px 15px 9px}
+  .w{display:inline-block;position:relative;z-index:1;padding:1px 12px 4px;margin:0 -4px;border-radius:10px}
+  /* Peach, not rust, and the text stays navy (5.95:1): a strong block drew the eye from the picture (Adam, 2026-12-01). */
+  .hl{position:absolute;left:0;top:0;background:#efb48c;border-radius:10px;opacity:0}
+  /* Three text lines for every vertical film (adam-video format-social-reel.md): HIGH centre y 420, MID 960, LOW 1290. Captions sit on LOW. */
+  #cap{position:absolute;left:30px;right:30px;top:1240px;text-align:center;font:800 62px/1.2 var(--sans);color:var(--navy);z-index:40;letter-spacing:-.01em}
+  #url{position:absolute;left:40px;right:40px;top:1217px;text-align:center;z-index:41;opacity:0}
   #url .pill{display:inline-block;background:#3f8f93 url(../../art/sky.jpg) -2260px -150px/5200px auto;border:6px solid var(--ink);border-radius:22px;box-shadow:8px 9px 0 var(--ink);
     font:800 67px/1 var(--sans);white-space:nowrap;padding:32px 30px 36px;letter-spacing:-.005em;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
   #url .pill b{display:inline-block;font-weight:800;transform-origin:50% 70%}
-  #stamp{position:absolute;left:0;right:0;top:610px;text-align:center;z-index:41;opacity:0}
+  #stamp{position:absolute;left:0;right:0;top:887px;text-align:center;z-index:41;opacity:0}
   #stamp span{display:inline-block;background:var(--paper);color:var(--rust);border:8px solid var(--rust);outline:3px solid var(--rust);outline-offset:-20px;border-radius:14px;
     font:800 62px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;padding:34px 40px 34px 48px}
   #fine{position:absolute;left:70px;right:70px;top:1822px;text-align:center;z-index:41;opacity:0}
   #fine span{display:inline-block;color:var(--paper);font:600 22px/1.3 var(--sans);text-wrap:balance;text-shadow:0 1px 2px rgba(42,38,34,.95),0 0 9px rgba(42,38,34,.75)}
 </style>
 <div id="stage">
-  <div class="scene" id="s1"><img class="pic" id="pA" src="../art/chatmule-film2-A-post-office.png" alt=""></div>
-  <div class="scene" id="s2"><img class="pic" id="pB" src="../art/chatmule-film2-B-notice-board.png" alt=""></div>
-  <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd.png" alt=""></div>
+  <div class="scene" id="s1"><img class="pic" id="pA" src="../art/chatmule-film2-A-post-office-chat.png" alt=""></div>
+  <div class="scene" id="s2"><img class="pic" id="pB" src="../art/chatmule-film2-B-notice-board-link.png" alt=""></div>
+  <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd-link.png" alt=""></div>
   <div class="scene" id="s4"><img class="pic" id="pD" src="../art/chatmule-film2-D-empty-drawer.png" alt=""></div>
   <div class="scene" id="s5"><img class="pic" id="pE" src="../art/chatmule-film2-E-stagecoach-stop.png" alt=""></div>
-  <div class="scene" id="s6"><div class="pic" id="pF"><img src="../art/chatmule-film2-F-crate.png" style="width:100%;height:100%" alt="">
+  <div class="scene" id="s6"><div class="pic" id="pF"><img src="../art/chatmule-film2-F-crate-chats.png" style="width:100%;height:100%" alt="">
     <!-- A painted-on label, so the crate reads as the zip from the email. It sits on the crate front (x 630, y 830 in the 1024 px picture). -->
     <span id="ziptag">.zip</span></div></div>
   <div class="scene" id="s7">
     <img class="pic" id="pE2" src="../art/chatmule-film2-E-stagecoach-stop.png" alt="" style="filter:blur(10px) brightness(.85)">
-    <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:560px;width:770px" alt="">
-    <img class="shot" id="pop" src="../../capture/pop-start.png" style="left:524px;top:1010px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35)" alt="">
+    <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:200px;width:770px" alt="">
+    <img class="shot" id="pop" src="../../capture/pop-start.png" style="left:524px;top:600px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35)" alt="">
     <div id="ring"></div>
   </div>
   <div class="scene" id="s8">
     <img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="">
-    <img class="shot" id="win2" src="../../capture/window-obsidian-cut.png" style="left:155px;top:560px;width:770px;opacity:0" alt="">
+    <img class="shot" id="win2" src="../../capture/window-obsidian-cut.png" style="left:155px;top:170px;width:770px;opacity:0" alt="">
   </div>
   <div class="scene" id="s9">
     <img src="../../art/sky-sunset.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1750px" alt="">
     <img class="pic" id="sunset" src="../../art/scene-sunset.jpg" style="top:400px;height:1520px;width:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 210px)" alt="">
     <img class="pic" id="far" src="../../art/scene-sunset-far.jpg" style="top:400px;height:1520px;width:auto;opacity:0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 210px)" alt="">
-    <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:262px;width:900px" alt="">
+    <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt="">
   </div>
   <div id="stamp"><span>Free Chrome plugin</span></div>
   <div id="fine"><span>Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence.</span></div>
@@ -69,7 +73,7 @@ const ramp = (t, a, b) => clamp((t - a) / (b - a));
 let W = [], L = {}, G = [], T = {}, END = 40, LIFT = 33;
 
 function setup(words, lines, end, lift) {
-  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l);
+  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l); eyes();
   const first = n => W.find(w => w.line === n).start;
   // Each picture arrives just before its line. Line 8 stays on the popup, lines 10 and 11 share the closing picture.
   T = { s2: first(2) - 0.3, s3: first(3) - 0.25, s4: first(4) - 0.3, s5: first(5) - 0.3, s6: first(6) - 0.3, s7: first(7) - 0.3, s8: first(9) - 0.3, s9: first(10) - 0.36 };
@@ -102,13 +106,37 @@ function setup(words, lines, end, lift) {
   G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + (g.line === last ? 0.06 : 0.3); });
 }
 
+// Eyes in the 1024 x 1536 ChatGPT pictures: centre x, centre y, width, height, and the fur colour just above. Measured 2026-12-01.
+const EYES = { pA: [[395, 600, 60, 40, '#fca742'], [462, 582, 26, 30, '#f2a447']], pE: [[435, 895, 38, 30, '#e19646']],
+  pF: [[327, 967, 26, 22, '#f4a44b']], pG: [[432, 767, 48, 36, '#f8a443'], [497, 747, 26, 24, '#f0a24a']] };
+const BLINK = { pA: 0.9, pE: 0.6, pF: 1.3, pG: 0.7 };  // seconds into each scene for the first blink
+function eyes() {
+  for (const [id, list] of Object.entries(EYES)) {
+    let el = $(id);
+    if (el.tagName === 'IMG') { const d = document.createElement('div'); d.className = el.className; d.id = id; d.style.cssText = el.style.cssText;
+      el.removeAttribute('id'); el.className = ''; el.style.cssText = 'width:100%;height:100%'; el.replaceWith(d); d.append(el); el = d; }
+    el.lids = list.map(([x, y, w, h, c]) => { const e = document.createElement('div'); e.className = 'eye';
+      Object.assign(e.style, { left: (x - w / 2) * 1.25 + 'px', top: (y - h / 2) * 1.25 + 'px', width: w * 1.25 + 'px', height: h * 1.25 + 'px' });
+      const l = document.createElement('div'); l.className = 'lid'; l.style.background = c; e.append(l); el.append(e); return l; });
+  }
+}
+// A blink every 2.6 to 3.4 s: 70 ms down, 110 ms up.
+function blink(id, t, from) {
+  let c = 0;
+  for (let k = 0, b = from + BLINK[id]; k < 8; k++, b += 2.6 + 0.8 * ((k * 7) % 3) / 2) {
+    const d = t - b; if (d > -0.07 && d < 0) c = Math.max(c, 1 + d / 0.07); else if (d >= 0 && d < 0.11) c = Math.max(c, 1 - d / 0.11);
+  }
+  $(id).lids.forEach(l => { l.style.height = c * 100 + '%'; l.style.borderBottomWidth = c > 0.02 ? '3px' : '0'; });
+}
+
 function scene(el, t, a, b, fade = 0.45) {
   const i = ease(ramp(t, a, a + fade)), o = b == null ? 0 : ease(ramp(t, b, b + fade)), v = Math.min(i, 1 - o);
   el.style.opacity = v; el.style.visibility = v > 0.001 ? 'visible' : 'hidden';
 }
-function pan(id, t, a, b, x0, x1, zoom = 0.04) {
+// y moves a picture up or down so nothing that matters sits under the caption line (LOW, y 1230 to 1350).
+function pan(id, t, a, b, x0, x1, zoom = 0.04, y = 0, s0 = 1) {
   const im = $(id), k = ease(ramp(t, a, b));
-  im.style.transformOrigin = '50% 55%'; im.style.transform = `translateX(${x0 + (x1 - x0) * k}px) scale(${1 + zoom * k})`;
+  im.style.transformOrigin = '50% 55%'; im.style.transform = `translate(${x0 + (x1 - x0) * k}px, ${y}px) scale(${s0 + zoom * k})`;
 }
 const MIN_STEP = 0.16, GLIDE = 0.12;
 function lit(plate, spans, ws, end, t) {
@@ -120,7 +148,7 @@ function lit(plate, spans, ws, end, t) {
   }
   const box = st => { const f = spans[st.a], l = spans[st.b]; return { x: f.offsetLeft, y: f.offsetTop, w: l.offsetLeft + l.offsetWidth - f.offsetLeft, h: f.offsetHeight }; };
   let k = -1; plate.steps.forEach((st, i) => { if (t >= st.start) k = i; });
-  spans.forEach((sp, i) => sp.style.opacity = t >= ws[i].start - 0.03 ? 1 : 0.5);
+  spans.forEach((sp, i) => sp.style.opacity = t >= ws[i].start - 0.03 ? 1 : 0.62);
   if (k < 0 || t >= end) { hl.style.opacity = 0; spans.forEach(sp => sp.className = 'w'); return; }
   const st = plate.steps[k], to = box(st), from = k > 0 && box(plate.steps[k - 1]).y === to.y ? box(plate.steps[k - 1]) : null, g = out(ramp(t, st.start, st.start + GLIDE));
   const r = from ? { x: from.x + (to.x - from.x) * g, w: from.w + (to.w - from.w) * g } : to;
@@ -133,13 +161,14 @@ const word = (n, rx) => W.find(w => w.line === n && rx.test(w.word));
 function draw(t) {
   // 1. The mule at the post office counter with one sheet.
   scene($('s1'), t, -1, T.s2); pan('pA', t, 0, T.s2 + 0.5, 0, -40);
+  blink('pA', t, 0); blink('pE', t, T.s5); blink('pF', t, T.s6); blink('pG', t, T.s8);
   // 2. The sheet alone on the notice board, then 3. the crowd, from the same camera, so the crowd seems to gather.
   scene($('s2'), t, T.s2, T.s3 + 0.1, 0.45); pan('pB', t, T.s2, T.s4, 30, -30, 0.05);
   scene($('s3'), t, T.s3, T.s4, 0.6); pan('pC', t, T.s2, T.s4, 30, -30, 0.05);
   // 4. The empty drawer. 5. Waiting at the stagecoach stop. 6. The crate.
   scene($('s4'), t, T.s4, T.s5); pan('pD', t, T.s4, T.s5 + 0.5, -20, 20);
   scene($('s5'), t, T.s5, T.s6); pan('pE', t, T.s5, T.s6 + 0.5, 40, 0);
-  scene($('s6'), t, T.s6, T.s7); pan('pF', t, T.s6, T.s7 + 0.5, 60, 30, 0.04);  // starts 60 px right, so the mule at the left edge stays whole
+  scene($('s6'), t, T.s6, T.s7); pan('pF', t, T.s6, T.s7 + 0.5, 165, 140, 0.03, -120, 1.15);  // up 120 px and 15 % larger, so the mule's head sits above the caption line and stays whole at the left
   const zp = word(6, /zip/).start; $('ziptag').style.opacity = ease(ramp(t, zp - 0.06, zp + 0.1)); $('ziptag').style.scale = 1.4 - 0.4 * out(ramp(t, zp - 0.06, zp + 0.2));
 
   // 7. Chatmule in the browser: the sample chat, and the popup when the name is spoken. Line 8: the ring visits the five file formats.
@@ -151,7 +180,7 @@ function draw(t) {
   const BOX = [[36, 376], [244, 376], [452, 376], [36, 516], [244, 516]], step = (b8 - a8) / BOX.length, f = Math.floor((t - a8) / step);
   if (t >= a8 && t < b8 && f >= 0 && f < BOX.length) {
     const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
-    Object.assign($('ring').style, { left: 524 + x * k - 8 + 'px', top: 1010 + y * k - 8 + 'px', width: 192 * k + 16 + 'px', height: (y > 400 ? 136 : 122) * k + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
+    Object.assign($('ring').style, { left: 524 + x * k - 8 + 'px', top: 600 + y * k - 8 + 'px', width: 192 * k + 16 + 'px', height: (y > 400 ? 136 : 122) * k + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
   } else $('ring').style.opacity = 0;
 
   // 8. The envelope handed over the fence, then the note in Obsidian.
@@ -173,7 +202,6 @@ function draw(t) {
 
   const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);
   if (!gr || gr.url) { cap.innerHTML = ''; cap.g = null; return; }
-  cap.style.top = (gr.line >= 10 ? 625 : 300) + 'px';
   if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
   lit(cap.firstChild, [...cap.firstChild.querySelectorAll('.w')], gr.words, gr.end, t);
   const e = ramp(t, gr.start, gr.start + 0.14); cap.style.opacity = ease(e); cap.style.transform = `translateY(${10 * (1 - out(e))}px)`;

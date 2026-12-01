@@ -33,6 +33,10 @@ All seven were made in one ChatGPT chat ("Mule Post Office Scene", Adam's accoun
 
 Small departures from the prompts: in E the mule looks at the viewer, not down the road, and in F the crate is about two and a half times his height.
 
+## Edits, 2026-12-01
+
+In the same chat, four edits gave the papers a meaning without words: B and C got a rust chain-link symbol on the sheet and on the blowing copies, A got two speech bubbles on the counter sheet, and F got a small speech bubble on every loose paper. Files: `art/chatmule-film2-B-notice-board-link.png`, `-C-crowd-link.png`, `-A-post-office-chat.png`, `-F-crate-chats.png`. B, C and F kept their composition; A came back as a new, closer picture. The first request for A got no answer and was sent again.
+
 ## Checks for each picture before it goes in the film
 
 - The mule matches the sprite sheet: cap, badge, saddlebags, bedroll, eyes.

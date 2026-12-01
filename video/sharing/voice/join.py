@@ -10,9 +10,11 @@ V = Path(sys.argv[1]); rows = json.loads((V / "takes.json").read_text()); R = 24
 F1 = "../../../../voice/takes/adam/"
 rows += [dict(r, line=r["line"], file=F1 + r["file"], film="sharing") for r in json.loads((V / F1 / "takes.json").read_text())
          if (r["line"], r["seed"]) in ((10, 7), (11, 47)) and r["text"].startswith(("Chatmule is", "Visit circuit garden dot devv"))]
-LEAD = 0.3  # seconds of music before the first word
+LEAD = 0.6  # seconds of music before the first word
+TEMPO = 0.9  # every line is played 10 % slower than rendered: the first draft felt rushed (Adam, 2026-12-01). atempo keeps the pitch.
+K = 1 / TEMPO
 # Pause after each line, in seconds: short inside a thought, longer where the story turns (after line 4, after the zip, before the call to action).
-PAUSE = {1: 0.4, 2: 0.45, 3: 0.5, 4: 0.9, 5: 0.45, 6: 1.0, 7: 0.4, 8: 0.45, 9: 0.85, 10: 0.3, 11: 0.3}  # the voice ends just before the song lifts at 30.79 s (sharing/build/mix.py)
+PAUSE = {1: 0.45, 2: 0.55, 3: 0.65, 4: 1.2, 5: 0.55, 6: 1.3, 7: 0.4, 8: 0.55, 9: 1.15, 10: 0.3, 11: 0.3}  # the voice ends just before the song lifts at 35.11 s (sharing/build/mix.py); the longest pauses sit where the story turns
 FORCE = {7: "sharing-07-seed3.wav"}  # line 7: the only take that says "Chatmule" clearly
 SPLICE = {}
 SMALL = ("highpass=f=90,highpass=f=90,equalizer=f=300:t=o:w=1.2:g=-2,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
@@ -39,9 +41,9 @@ def faults(r):
 
 
 def level(name, trim):
-    a = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(V / name), "-af", SMALL, "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
+    a = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(V / name), "-af", f"atempo={TEMPO},{SMALL}", "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
                                      capture_output=True, check=True).stdout, dtype=np.float32)
-    b = a[max(0, int((trim[0] - 0.05) * R)):int((trim[1] + 0.08) * R)]
+    b = a[max(0, int((trim[0] * K - 0.05) * R)):int((trim[1] * K + 0.08) * R)]
     return a * (0.08 / (np.sqrt((b ** 2).mean()) + 1e-9))
 
 
@@ -50,11 +52,11 @@ def faded(a, k=int(0.005 * R)):
 
 
 def load(name, trim, cut=None):
-    a, end = level(name, trim), trim[1]
+    a, end = level(name, trim), trim[1] * K
     if cut:
         d, donor_trim, d0, d1, c0, c1 = cut
         a = np.concatenate([faded(a[:int(c0 * R)]), faded(level(d, donor_trim)[int(d0 * R):int(d1 * R)]), faded(a[int(c1 * R):])]); end += (d1 - d0) - (c1 - c0)
-    return faded(a[max(0, int((trim[0] - 0.05) * R)):int((end + 0.08) * R)], int(0.01 * R))
+    return faded(a[max(0, int((trim[0] * K - 0.05) * R)):int((end + 0.08) * R)], int(0.01 * R))
 
 
 lines = {}

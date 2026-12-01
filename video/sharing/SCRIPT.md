@@ -37,6 +37,14 @@ Seven new pictures, A to G. The prompts are in `IMAGE-PROMPTS.md`. All seven are
 3. `build/mix.py` plays two bars of the song's intro twice (55.125 to 59.45 s in the song), so the song lifts at 30.79 s, just after the voice ends at 30.6 s. The film is 38.83 s.
 4. `build/film.html` and `build/render.mjs` draw and render it. Captions hold at most three words and 17 letters, so none wraps. When "Obsidian" is spoken the picture blurs behind the note, so the note never covers the mule.
 
+## Draft 2, 2026-12-01 (Adam's notes on draft 1)
+
+- The voice plays 10 % slower (`TEMPO` in `voice/join.py`, ffmpeg atempo), with longer pauses where the story turns. The song plays two intro bars three times and lifts at 35.11 s; the film is 42.61 s.
+- Captions are smaller and sit on the LOW text line (centre y 1290), with a peach highlight and navy text. The three text lines HIGH, MID and LOW are a standard for every vertical film, written in `adam-video/references/format-social-reel.md`. The wordmark sits on HIGH, the stamp on MID, captions and the address on LOW, and the popup and Obsidian windows moved up out of the caption line.
+- The papers say what they are, without words: speech bubbles on the counter sheet (A) and on the papers from the crate (F), a chain-link symbol on the notice board and the blowing copies (B, C). These are ChatGPT edits in the same chat; A came back as a new, closer picture, which works better with low captions.
+- The mule blinks every 2.6 to 3.4 s in A, E, F and G: a fur-coloured lid drops over each painted eye for 0.18 s (`EYES` in `build/film.html`, eye positions measured per picture).
+- Picture F is 15 % larger and 120 px higher, so the mule's head clears the caption line.
+
 ## Blind review, 2026-11-30
 
 A fresh reviewer read the lines against `adam-english-writing`. Four lines changed:
