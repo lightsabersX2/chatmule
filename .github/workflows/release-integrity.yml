@@ -12,4 +12,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: npm test
       - run: npm run test:release
+      - run: node --test tests/audit/store-media.test.cjs
+      - run: npm run check:store-media
       # Full E2E and native acceptance run via npm run test:acceptance on a Mac.

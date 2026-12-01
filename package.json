@@ -10,6 +10,7 @@
     "build:bookmarklet": "node scripts/build-bookmarklet.js",
     "package:store": "node scripts/package-store.js",
     "test:release": "node tests/audit/release.cjs",
-    "test:acceptance": "node tests/audit/acceptance.cjs"
+    "test:acceptance": "node tests/audit/acceptance.cjs",
+    "check:store-media": "node scripts/check-store-media.js"
   }
 }
