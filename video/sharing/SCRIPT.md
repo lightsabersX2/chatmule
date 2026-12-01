@@ -84,3 +84,13 @@ The script now opens on a hook and says "link" less. Draft 2's lines 1, 2, 5 and
 - The stamp sits between the wordmark and MID (top 700) at Adam's request. The sunset is larger and starts past the near mule, so the far mule walks above the address pill.
 - Picture F's blink lid was on the bridge of the nose (a black line at 0:18) and the eyes never blinked; both eyes are re-measured.
 - Every sound belongs to something on screen: see `../CREDITS.md`.
+
+## Draft 4, 2026-12-01
+
+From draft 4 on, the scene-by-scene description and the log of Adam's notes live in one place: `storyboard.json`, shown as `storyboard.html` with a still from the film for every line (`python3 -I sharing/build/storyboard.py` from the video folder). This file keeps the claims, their sources and the build notes.
+
+- Speech: BRISK, a speed per line from its role (`voice/join.py`, adam-video `craft-voice.md`).
+- Picture J (`art/chatmule-film2-J-sunset.png`) replaces the 2.46x sunset crop; `build/render.mjs` now stops a render when any picture shows above 1.5x for 0.3 s or more (`--lowres` runs only the check). The check fails on draft 3, as it should, and passes on draft 4.
+- Pictures H and I are Adam's own marked edits in ChatGPT.
+- Colours come from `../../docs/colours.md`.
+- The address take is still film 1's; four new takes wait for Adam on `voice/address.html` (`voice/cut_y.py` cuts the "y" from "devvy").

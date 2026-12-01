@@ -55,4 +55,4 @@ Chatmule holds to WCAG 2.2 AA. Text needs a contrast of at least 4.5:1, or 3:1 f
 2. **Character in the art, clarity in the controls.** The mule and the postcard look carry the charm, while buttons, labels and messages stay plain and literal.
 3. **Show, don't promise.** Show that the export worked (a count of messages found, the file name, a progress bar for a long chat) instead of reassuring words.
 4. **Privacy you can see.** Never add anything that looks like an account, a sign-in, a cloud or tracking, and keep the "no network requests" promise visible where it matters.
-5. **Warm paper, not white screens.** Use the paper, rust, teal-green and mustard palette on every surface, in both light and dark mode, and add a new colour only with a contrast check and a reason.
+5. **Warm paper, not white screens.** Use the paper, rust, green and mustard palette on every surface, in both light and dark mode, and add a new colour only with a contrast check and a reason. The one list of colours is `docs/colours.md`; films and ads take their colours from it too.

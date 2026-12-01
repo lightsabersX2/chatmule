@@ -38,6 +38,12 @@ FILMS = {
         ("Instead, you install Chat Mule in Chrome or Brave.", "E2", 0.4),
         ("Save it as a PDF, or straight to Obsidian.", "E2", 1.15),
     ],
+    # Adam, 2026-12-01: "dev" still sounds odd in the address. Three spellings for the voice; "devvy" gets its final "y" cut in join.
+    "cta2": [
+        ("Visit circuit garden dot devv slash tools to learn more.", "E1", 0.3),
+        ("Visit circuit garden dot devvy slash tools to learn more.", "E1", 0.3),
+        ("Visit circuit garden dot dehv slash tools to learn more.", "E1", 0.3),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)

@@ -109,9 +109,8 @@ cue("throw", first_w(5, "pass") + 0.05, -14, fade(sfx("throw", dur=0.9), 0, 0.3)
 cue("paper-slide", start_of(6) - 0.15, -18, fade(sfx("paper-slide", dur=0.3), 0, 0.12))
 # 6. The empty drawer: only dusty wind.
 cue("wind-cactus", start_of(6) + 0.1, -23, fade(sfx("wind-cactus", dur=2.2, trim=False), 0.3, 0.9))
-# 7. The export button is clicked and confirms with a pop. 8. The email arrives with a ding, then the crate lands again.
-cue("mouse", first_w(7, "export"), -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
-cue("pop", first_w(7, "export") + 0.12, -17, fade(sfx("pop", dur=0.3), 0, 0.08))
+# 7. The export button is clicked. 8. The email arrives with a ding, then the crate lands again.
+cue("click", first_w(7, "export"), -13, fade(sfx("click", dur=0.25), 0, 0.05))  # film 1's click; the new click and pop sounded odd (Adam, 2026-12-01)
 cue("ding", first_w(8, "Later") + 0.2, -14, fade(sfx("ding", dur=0.9), 0, 0.3))
 cue("crate", first_w(8, "zip") - 0.02, -12, fade(sfx("crate", dur=0.45), 0, 0.25))
 cue("stamp", first_w(8, "zip") + 0.02, -14, fade(sfx("stamp", dur=0.5), 0, 0.2))
