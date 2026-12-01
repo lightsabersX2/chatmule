@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..');  // ROOT is the sharing folder
 const pw = process.env.PLAYWRIGHT || 'playwright'  // set PLAYWRIGHT to a Playwright install if it is not in node_modules;
 const { chromium } = createRequire(import.meta.url)(pw);
-const cues = JSON.parse(readFileSync(join(ROOT, 'audio/cues.json'), 'utf8')), FPS = 30, END = cues.end, LIFT = cues.lift;  // from sharing/build/mix.py
+const cues = JSON.parse(readFileSync(join(ROOT, process.env.CUES || 'audio/cues.json'), 'utf8')), FPS = 30, END = cues.end, LIFT = cues.lift;  // from sharing/build/mix.py
 const V = join(ROOT, 'voice/takes/adam');
 const words = JSON.parse(readFileSync(join(V, 'words.json'), 'utf8')), lines = JSON.parse(readFileSync(join(V, 'lines.json'), 'utf8'));
 const i = process.argv.indexOf('--stills'), stills = i > 0 ? process.argv[i + 1].split(',').map(Number) : null;
@@ -66,7 +66,28 @@ async function safezone() {
   }
   return bad;
 }
-const unsafe = await safezone();
+// Edge gate (Adam, 2026-12-01: a picture moved up without scaling showed the page background as a blue band). Every picture fully on
+// screen must cover the whole 1080 x 1920 frame.
+async function edges() {
+  const runs = {}, bad = [];
+  for (let t = 0; t < END; t += 0.1) {
+    const hits = await page.evaluate(x => { draw(x); const out = [];
+      for (const p of document.querySelectorAll('.scene > .pic')) {
+        let o = 1; for (let e = p; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); o *= +cs.opacity; if (cs.visibility === 'hidden') o = 0; }
+        if (o < 0.9) continue;
+        if (getComputedStyle(p).display === 'none') continue;
+        const r = p.getBoundingClientRect(), gap = Math.max(r.left, r.top, 1080 - r.right, 1920 - r.bottom);
+        if (gap > 1) out.push([p.id, `${Math.round(gap)} px of frame uncovered`]);
+      } return out; }, t);
+    const now = new Set(hits.map(h => h[0]));
+    for (const [k, why] of hits) { runs[k] = (runs[k] || 0) + 1; if (runs[k] === 2) bad.push(`${k} at ${(t - 0.1).toFixed(1)} s: ${why}`); }
+    for (const k of Object.keys(runs)) if (!now.has(k)) runs[k] = 0;
+  }
+  return bad;
+}
+const open = await edges();
+console.log(open.length ? 'EDGE faults:\n  ' + open.join('\n  ') : 'edge check passed');
+const unsafe = (await safezone()).concat(open);
 console.log(unsafe.length ? 'SAFE-ZONE faults (0.3 s or more):\n  ' + unsafe.join('\n  ') : 'safe-zone check passed');
 const lowList = await lowres(), bad = lowList.concat(unsafe);
 console.log(lowList.length ? 'LOW-RES pictures (over ' + LIMIT + 'x for 0.3 s or more):\n  ' + lowList.join('\n  ') : 'low-res check passed: no picture over ' + LIMIT + 'x');
@@ -74,13 +95,13 @@ if (process.argv.includes('--lowres') || process.argv.includes('--check')) { awa
 if (bad.length && !process.argv.includes('--force')) { await browser.close(); process.exit(1); }
 if (stills) {
   mkdirSync(join(ROOT, 'out/stills'), { recursive: true });
-  for (const t of stills) await shot(t, join(ROOT, `out/stills/t${t.toFixed(2).padStart(5, '0')}.jpg`));
+  for (const t of stills) await shot(t, join(ROOT, `out/stills/${process.env.STILLS || ''}t${t.toFixed(2).padStart(5, '0')}.jpg`));
 } else {
-  mkdirSync(join(ROOT, 'frames'), { recursive: true }); mkdirSync(join(ROOT, 'out'), { recursive: true });
+  const FR = join(ROOT, process.env.FRAMES || 'frames'); mkdirSync(FR, { recursive: true }); mkdirSync(join(ROOT, 'out'), { recursive: true });
   const n = Math.round(END * FPS);
   const j = process.argv.indexOf('--from'), f0 = j > 0 ? Math.floor(Number(process.argv[j + 1]) * FPS) : 0;
-  for (let f = f0; f < n; f++) await shot(f / FPS, join(ROOT, `frames/f${String(f).padStart(5, '0')}.jpg`));
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', join(ROOT, 'frames/f%05d.jpg'), '-vf', 'scale=in_range=pc:out_range=tv,noise=c0s=5:c0f=t+u,format=yuv420p',
-    '-c:v', 'libx264', '-crf', '17', '-tune', 'grain', '-pix_fmt', 'yuv420p', join(ROOT, 'out/chatmule-sharing-silent.mp4')]);
+  for (let f = f0; f < n; f++) await shot(f / FPS, join(FR, `f${String(f).padStart(5, '0')}.jpg`));
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', String(FPS), '-i', join(FR, 'f%05d.jpg'), '-vf', 'scale=in_range=pc:out_range=tv,noise=c0s=5:c0f=t+u,format=yuv420p',
+    '-c:v', 'libx264', '-crf', '17', '-tune', 'grain', '-pix_fmt', 'yuv420p', join(ROOT, 'out', process.env.OUT || 'chatmule-sharing-silent.mp4')]);
 }
 await browser.close();

@@ -62,3 +62,8 @@ The sign logo is not a ChatGPT edit: `art/logo-stamp.png` is the stamp-style log
 - The top third is calm enough for a caption plate.
 - Every face and story object inside the safe zone of a 9:16 crop: nothing beyond about 12 % from the left or right edge, nothing important above 11 % or below 78 % of the height, nothing that matters between 62 and 72 %. `build/render.mjs --check` proves it once the picture is in the film.
 - One light per scene, and the same time of day as the scene next to it (A to F daylight, G golden hour, the closing scenes sunset).
+
+## Draft 6 pictures, 2026-12-02
+
+- **F3** (`art/chatmule-film2-F3-crate-no-mule.png`): F with the mule removed, asked for in text in ChatGPT. ChatGPT also blanked the hanging sign and recomposed the crate slightly larger; kept, because the problem should carry no brand.
+- **I3** (`art/chatmule-film2-I3-sledgehammer-hand.png`): I2 with the mule removed and the sledgehammer held by a hand and forearm in a denim sleeve from the top-left corner, so the viewer swings it.

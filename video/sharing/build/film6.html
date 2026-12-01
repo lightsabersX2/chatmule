@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chatmule film 2, draft 6: one problem, one promise</title>
+<!-- Two versions from one file: A (default) tells the problem in the western pictures; B (?v=b) tells it on screen. Lines 3 to 7 are shared. -->
+<style>
+  :root{--tint:#ecd9b2;--paper:#f4e6c8;--ink:#2a2622;--green:#46635b;--rust:#a13a25;--mustard:#e2a83e;--teal:#3f8f93;--sans:"Avenir Next",system-ui,sans-serif;--caps:"Avenir Next Condensed","Avenir Next",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#3f8f93}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  #stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 240px rgba(60,30,10,.35);pointer-events:none;z-index:700}
+  .scene{position:absolute;inset:0;opacity:0}
+  /* The ChatGPT pictures are 2:3; at full frame height they are 1280 px wide, so each one can drift sideways. */
+  .pic{position:absolute;top:0;left:-100px;width:1280px;height:1920px;max-width:none}
+  .shot{position:absolute;border-radius:26px}
+  .eye{position:absolute;overflow:hidden;border-radius:50%}
+  .lid{position:absolute;left:0;right:0;top:0;height:0;border-bottom:3px solid var(--ink)}
+  .tag{position:absolute;transform:translate(-50%,-50%) rotate(-6deg);background:var(--paper);color:var(--rust);border:7px solid var(--rust);border-radius:12px;
+    font:800 92px/1 var(--caps);letter-spacing:.06em;padding:12px 26px 16px;box-shadow:6px 7px 0 rgba(42,38,34,.55);opacity:0}
+  /* The clean stamp logo from the asset sheet, branded onto the hanging sign at the stop in pictures E and F (Adam, 2026-12-01). */
+  .sign{position:absolute;filter:brightness(.55) saturate(1.4);mix-blend-mode:multiply}
+  #rew{position:absolute;inset:0;z-index:610;opacity:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(244,230,200,.16) 0 3px,transparent 3px 9px),linear-gradient(rgba(29,67,71,.25),rgba(29,67,71,.25))}
+  #rew span{position:absolute;left:50%;top:420px;transform:translate(-50%,-50%);background:var(--paper);border:5px solid var(--ink);border-radius:20px;box-shadow:6px 7px 0 var(--ink);
+    font:800 96px/1 var(--sans);color:var(--green);padding:18px 38px 24px;letter-spacing:-.12em}
+  /* Interface cards drawn in the film's own paper-and-ink style: generic, no product names or logos. */
+  .card{position:absolute;left:110px;width:860px;background:var(--paper);border:5px solid var(--ink);border-radius:28px;box-shadow:9px 10px 0 var(--ink);color:var(--green);
+    font:600 46px/1.2 var(--sans);opacity:0;z-index:620}
+  /* UI on MID, the hero of its scene; the picture behind it blurs (Adam, 2026-12-01: UI on top fought the scene for attention). */
+  #exp{top:840px;padding:34px 40px}
+  #exp h3{font:800 34px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#7b6a55;margin-bottom:26px}
+  #exp .row{display:flex;align-items:center;justify-content:space-between;border-top:3px solid rgba(42,38,34,.18);padding-top:26px}
+  #exp button{font:800 42px/1 var(--sans);color:var(--paper);background:var(--green);border:4px solid var(--ink);border-radius:18px;padding:18px 30px 22px;width:310px}
+  /* A plain arrow pointer: ink with a paper edge. The old wedge read as a stray black mark under the button (Adam, 2026-12-01). */
+  #cursor{position:absolute;width:44px;height:62px;z-index:621;opacity:0;background:var(--paper);transform-origin:0 0;
+    clip-path:polygon(0 0,0 100%,30% 77%,48% 100%,66% 92%,50% 70%,100% 70%)}
+  #cursor::after{content:"";position:absolute;inset:0;background:var(--ink);clip-path:polygon(9% 12%,9% 82%,31% 64%,51% 89%,58% 86%,40% 62%,78% 62%)}
+  #mail{top:860px;padding:30px 36px;display:flex;gap:30px;align-items:center}
+  /* In this western, messages travel as paper planes: the link was one, so the email is one too (Adam, 2026-12-01: a letter broke the story). */
+  #eplane{position:absolute;left:0;top:0;width:300px;z-index:619;opacity:0;transform-origin:50% 50%}
+  #mail .pl{flex:none;width:130px}
+  .card .env{flex:none;width:120px;height:86px;background:var(--paper);border:5px solid var(--rust);border-radius:10px;position:relative;overflow:hidden}
+  .card .env::after{content:"";position:absolute;left:-5px;top:-5px;border-left:60px solid transparent;border-right:60px solid transparent;border-top:50px solid var(--rust)}
+  .card b{display:block;font:800 44px/1.15 var(--sans)}
+  .card .chip{display:inline-block;margin-top:14px;font:800 36px/1 var(--sans);color:var(--rust);border:4px solid var(--rust);border-radius:12px;padding:8px 16px 11px}
+  #bar{position:absolute;left:60px;width:960px;height:112px;top:904px;background:var(--paper);border:5px solid var(--ink);border-radius:26px;box-shadow:8px 9px 0 var(--ink);opacity:0;z-index:622;
+    display:flex;align-items:center;gap:22px;padding:0 26px}
+  #bar .dots{display:flex;gap:12px}#bar .dots i{width:20px;height:20px;border-radius:50%;border:4px solid var(--ink)}
+  #bar .url{flex:1;height:58px;border-radius:29px;background:#ead7b0;border:3px solid rgba(42,38,34,.3)}
+  #bar .ext{width:54px;height:54px;border-radius:50%;background:#ead7b0;border:3px solid rgba(42,38,34,.3)}
+  #bar .slot{width:78px;height:78px;border-radius:50%;position:relative}
+  #badge{position:absolute;inset:0;width:78px;height:78px;border-radius:50%;opacity:0}
+  #pulse{position:absolute;inset:-8px;border:6px solid var(--mustard);border-radius:50%;opacity:0}
+  #win2{position:absolute;left:70px;top:190px;width:940px;height:900px;display:flex;border-radius:22px;overflow:hidden;background:#1e1e1e;border:2px solid #3a3a3a;box-shadow:0 26px 60px rgba(0,0,0,.45);opacity:0;
+    font:500 30px/1.4 -apple-system,"Inter","Segoe UI",system-ui,sans-serif;color:#dadada}
+  #win2 .side{width:310px;display:flex;background:#262626;border-right:2px solid #333}
+  #win2 .rib{width:62px;background:#202020;border-right:2px solid #333;display:flex;flex-direction:column;align-items:center;gap:26px;padding-top:30px}
+  #win2 .rib i{width:26px;height:26px;border-radius:7px;border:3px solid #8a8a8a}
+  #win2 .tree{flex:1;padding:26px 16px;display:flex;flex-direction:column;gap:12px;font-size:25px}
+  #win2 .tree .v{font-weight:700;color:#bdbdbd;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+  #win2 .tree .f{color:#cfcfcf}#win2 .tree .n{padding:6px 12px 8px 30px;border-radius:8px;color:#a9a9a9}
+  #win2 .tree .n.on{background:rgba(138,108,240,.28);color:#f2f0ff}
+  #win2 .note{flex:1;padding:0 40px}
+  #win2 .tab{margin:0 -40px 34px;padding:20px 40px;border-bottom:2px solid #333;background:#232323;font-size:24px;color:#bdbdbd}
+  #win2 h4{font:700 50px/1.15 -apple-system,"Inter",system-ui,sans-serif;color:#f2f2f2;margin:0 0 22px}
+  #win2 .props{display:flex;gap:12px;margin:0 0 30px;white-space:nowrap}
+  #win2 .props span{font-size:21px;padding:5px 14px 7px;border-radius:999px;background:#2c2a38;color:#c9bff7;border:2px solid #4b3f86}
+  #win2 p{margin:0 0 20px;color:#d4d4d4}#win2 p b{display:block;color:#a993ff;font-size:24px;margin-bottom:2px}
+  #ring{position:absolute;border:8px solid var(--mustard);border-radius:22px;opacity:0;box-shadow:0 0 0 6px rgba(226,168,62,.35);z-index:3}
+  /* The chat as one file. */
+  #file{position:absolute;left:540px;top:900px;width:360px;height:450px;margin:-225px 0 0 -180px;opacity:0;z-index:625}
+  #file .sheet{position:absolute;inset:0;background:var(--paper);border:6px solid var(--ink);border-radius:20px 92px 20px 20px;box-shadow:10px 11px 0 var(--ink)}
+  #file .sheet::before{content:"";position:absolute;right:-6px;top:-6px;width:92px;height:92px;border-left:6px solid var(--ink);border-bottom:6px solid var(--ink);border-radius:0 20px 0 26px;background:var(--tint)}
+  #file .ln{position:absolute;left:44px;right:44px;height:14px;border-radius:7px;background:rgba(42,38,34,.18)}
+  #file .fmt{position:absolute;left:0;right:0;top:150px;text-align:center;font:800 112px/1 var(--sans);color:var(--green);letter-spacing:-.02em}
+  #file .name{position:absolute;left:0;right:0;bottom:40px;text-align:center;font:700 34px/1 var(--sans);color:#6f604c}
+  .plate{display:inline-block;position:relative;background:var(--paper);border:4px solid var(--ink);border-radius:18px;box-shadow:5px 6px 0 var(--ink);padding:7px 15px 9px}
+  .w{display:inline-block;position:relative;z-index:1;padding:1px 12px 4px;margin:0 -4px;border-radius:10px}
+  /* Colours from chatmule/docs/colours.md. Peach highlight, the text stays Green (3.62:1, AA for 62 px heavy text). */
+  .hl{position:absolute;left:0;top:0;background:#efb48c;border-radius:10px;opacity:0}
+  /* Three text lines for every vertical film (adam-video format-social-reel.md): HIGH centre y 420, MID 960, LOW 1290. Captions sit on LOW. */
+  #cap{position:absolute;left:30px;right:30px;top:1240px;text-align:center;font:800 62px/1.2 var(--sans);color:var(--green);z-index:640;letter-spacing:-.01em}
+  #url{position:absolute;left:40px;right:40px;top:1217px;text-align:center;z-index:641;opacity:0}
+  #url .pill{display:inline-block;background:#3f8f93 url(../../art/sky.jpg) -2260px -150px/5200px auto;border:6px solid var(--ink);border-radius:22px;box-shadow:8px 9px 0 var(--ink);
+    font:800 67px/1 var(--sans);white-space:nowrap;padding:32px 30px 36px;letter-spacing:-.005em;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+  #url .pill b{display:inline-block;font-weight:800}
+  /* Between the wordmark and MID, where Adam asked for it (2026-12-01). */
+  #stamp{position:absolute;left:0;right:0;top:700px;text-align:center;z-index:641;opacity:0}
+  #stamp span{display:inline-block;background:var(--paper);color:var(--rust);border:8px solid var(--rust);outline:3px solid var(--rust);outline-offset:-20px;border-radius:14px;
+    font:800 62px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;padding:34px 40px 34px 48px}
+  #fine{position:absolute;left:70px;right:70px;top:1822px;text-align:center;z-index:641;opacity:0}
+  #fine span{display:inline-block;color:var(--paper);font:600 22px/1.3 var(--sans);text-wrap:balance;text-shadow:0 1px 2px rgba(42,38,34,.95),0 0 9px rgba(42,38,34,.75)}
+
+  /* Draft 6, version B: the screen is the story. A calm paper surface, no picture behind the interface. */
+  #calm{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#f4e6c8 0%,#ead6ad 62%,#d9bf8f 100%);opacity:0}
+  #calm::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(42,38,34,.025) 0 2px,transparent 2px 6px)}
+  #chat{top:520px;padding:0;overflow:hidden}
+  #chat .hd{display:flex;align-items:center;gap:14px;padding:22px 30px;border-bottom:4px solid var(--ink);background:#ead7b0;font:800 32px/1 var(--sans);color:#6f604c;letter-spacing:.04em;text-transform:uppercase}
+  #chat .hd i{width:18px;height:18px;border-radius:50%;border:4px solid var(--ink)}
+  #chat .bd{padding:30px 34px 34px;display:flex;flex-direction:column;gap:22px}
+  #chat .q,#chat .a{max-width:86%;padding:20px 26px 24px;border-radius:24px;border:4px solid var(--ink);font:600 40px/1.25 var(--sans)}
+  #chat .q{align-self:flex-end;background:#d9e3dc;color:var(--ink)}
+  #chat .a{align-self:flex-start;background:#fffaf0;color:var(--green);position:relative}
+  #chat .a b{position:relative;z-index:1}
+  #glow{position:absolute;inset:-12px;border-radius:30px;border:8px solid var(--mustard);box-shadow:0 0 0 8px rgba(226,168,62,.3);opacity:0}
+  #mailB{top:1000px;padding:30px 36px;display:flex;gap:30px;align-items:center}
+  #flood{position:absolute;left:110px;width:860px;top:220px;height:980px;overflow:hidden;z-index:618;opacity:0;border:5px solid var(--ink);border-radius:28px;background:var(--paper);box-shadow:9px 10px 0 var(--ink)}
+  #flood .hd{position:relative;z-index:2;padding:22px 30px;border-bottom:4px solid var(--ink);background:#ead7b0;font:800 32px/1 var(--sans);color:var(--rust);letter-spacing:.04em}
+  #rows{position:absolute;left:0;right:0;top:82px}
+  #rows div{display:flex;gap:18px;align-items:center;padding:0 30px;height:58px;border-bottom:2px solid rgba(42,38,34,.12);font:600 30px/1 var(--sans);color:#5d5141;white-space:nowrap}
+  #rows div i{flex:none;width:26px;height:32px;border:3px solid #8a7a62;border-radius:4px 10px 4px 4px}
+  .vb #pE2,.vb #pG{display:none}
+</style>
+<div id="stage">
+  <div id="calm"></div>
+  <div class="scene" id="s6"><img class="pic" id="pF" src="../art/chatmule-film2-F3-crate-no-mule.png" alt="">
+    <span class="tag" id="ziptag" style="left:640px;top:1020px">.zip</span></div>
+  <div class="scene" id="sI"><img class="pic" id="pI" src="../art/chatmule-film2-I3-sledgehammer-hand.png" alt=""></div>
+  <div class="scene" id="s5"><div class="pic" id="pE"><img src="../art/chatmule-film2-E-stagecoach-stop.png" style="width:100%;height:100%" alt="">
+    <img class="sign" src="../art/logo-stamp.png" style="left:760px;top:800px;width:336px" alt=""></div></div>
+  <div class="scene" id="s7">
+    <img class="pic" id="pE2" src="../art/chatmule-film2-E-stagecoach-stop.png" alt="" style="filter:blur(10px) brightness(.85)">
+    <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:400px;width:700px" alt="">
+    <img class="shot" id="pop" src="../../capture/pop-start.png" style="left:500px;top:380px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
+    <div id="ring"></div>
+  </div>
+  <div class="scene" id="s8">
+    <img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="" style="filter:blur(9px) brightness(.85)">
+    <div id="win2"><div class="side"><div class="rib"><i></i><i></i><i></i></div><div class="tree"><span class="v">My vault</span><span class="f">Chat exports</span><span class="n on">A sample chat</span><span class="n">Reading list</span><span class="n">Trip ideas</span></div></div>
+      <div class="note"><div class="tab">A sample chat</div><h4>A sample chat</h4>
+        <div class="props"><span>source: chat</span><span>messages: 2</span><span>2026-11-30</span></div>
+        <p><b>You</b> Can you help me plan a weekend in Lisbon?</p><p><b>Assistant</b> Here is a relaxed plan for two days. On Saturday you explore Alfama and visit a viewpoint.</p></div></div>
+  </div>
+  <!-- The end: picture J as one painting, the mule painted in (Adam, 2026-12-01: a separately moving mule looked "too 2D fake"). -->
+  <div class="scene" id="s9"><img class="pic" id="pJ" src="../art/chatmule-film2-J-sunset.png" alt="">
+    <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt=""></div>
+  <div class="card" id="chat"><div class="hd"><i></i>AI chat</div><div class="bd">
+    <div class="q">Name ideas for my bakery?</div>
+    <div class="a"><span id="glow"></span><b>Name it <em>Second Rise</em>. Press the baking date into each crust.</b></div></div></div>
+  <div class="card" id="mailB"><span class="env"></span><div><b>Your data export is ready</b><span class="chip">export.zip</span></div></div>
+  <div id="flood"><div class="hd">export.zip</div><div id="rows"></div></div>
+  <!-- The Chatmule badge shown large on MID as it is named, then flown into its slot in the bar (review 2026-12-02: the install frame was too empty). -->
+  <img id="bigb" src="../../art/badge.png" style="position:absolute;left:390px;top:560px;width:300px;opacity:0;z-index:623" alt="">
+  <div id="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"></div><div class="ext"></div><div class="slot"><img id="badge" src="../../art/badge.png" alt=""><div id="pulse"></div></div></div>
+  <div id="file"><div class="sheet"></div><div class="ln" style="top:64px;right:140px"></div><div class="ln" style="top:98px;right:120px"></div><div class="ln" style="top:282px"></div><div class="ln" style="top:314px;right:90px"></div>
+    <div class="fmt">MD</div><div class="name">A sample chat.md</div></div>
+  <div id="stamp"><span>Free Chrome plugin</span></div>
+  <div id="fine"><span>Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence.</span></div>
+  <div id="url"><span class="pill"><b>circuitgarden</b><b>.dev</b><b>/tools</b></span></div>
+  <div id="cap"></div>
+</div>
+<script>
+const VB = new URLSearchParams(location.search).get('v') === 'b';  // ?v=b: version B, the screen is the story
+if (VB) document.documentElement.classList.add('vb');
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const out = x => 1 - Math.pow(1 - clamp(x), 3);
+const inq = x => Math.pow(clamp(x), 2);
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+let W = [], L = {}, G = [], T = {}, END = 40, LIFT = 33;
+const word = (n, rx) => W.find(w => w.line === n && rx.test(w.word));
+const first = n => W.find(w => w.line === n).start;
+
+function setup(words, lines, end, lift) {
+  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l); eyes(); subjects();
+  // When each picture arrives. The stop (E) and the crate (F) are seen twice.
+  T = { sI: first(2) - 0.3, s5: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(6) - 0.36 };
+  for (const n of Object.keys(L).map(Number)) {
+    let seg = [];
+    const flush = () => {
+      if (!seg.length) return;
+      // At most three words and 17 letters a plate, so no caption wraps.
+      let cur = [];
+      for (const w of seg) { const len = cur.concat(w).map(x => x.word).join(' ').length;
+        if (cur.length && (cur.length === 3 || len > 17)) { G.push({ line: n, words: cur }); cur = []; } cur.push(w); }
+      if (cur.length) G.push({ line: n, words: cur });
+      seg = [];
+    };
+    for (const w of W.filter(w => w.line === n)) {
+      if (w.word.includes('circuitgarden')) { flush(); G.push({ line: n, words: [w], url: true }); continue; }
+      seg.push(w); if (/[,.:]$/.test(w.word)) flush();
+    }
+    flush();
+  }
+  const MIN_GROUP = 0.4, at = i => G[i + 1] && G[i + 1].line === G[i].line ? G[i + 1].words[0].start : L[G[i].line].end + 0.3;
+  for (let i = 0; i < G.length; i++) {
+    const g = G[i]; if (g.url || at(i) - g.words[0].start >= MIN_GROUP) continue;
+    const prev = G[i - 1], next = G[i + 1], back = /[,.:]$/.test(g.words[g.words.length - 1].word);
+    const into = back && prev && prev.line === g.line && !prev.url ? prev : next && next.line === g.line && !next.url ? next : null;
+    if (!into || into.words.length + g.words.length > 4 || into.words.concat(g.words).map(x => x.word).join(' ').length > 20) continue;
+    into.words = into === prev ? prev.words.concat(g.words) : g.words.concat(next.words); G.splice(i, 1); i--;
+  }
+  const last = Math.max(...Object.keys(L).map(Number));
+  G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + (g.line === last ? 0.06 : 0.3); });
+}
+
+// Eyes in the 1024 x 1536 ChatGPT pictures: centre x, centre y, width, height, and the fur colour just above. F re-measured 2026-12-01:
+// the old F lid sat on the bridge of the nose and drew a black line there (Adam's note at 0:18).
+const EYES = { pE: [[435, 895, 38, 30, '#e19646']] };
+function eyes() {
+  for (const [id, list] of Object.entries(EYES)) {
+    const el = wrap(id);
+    el.lids = list.map(([x, y, w, h, c]) => { const e = document.createElement('div'); e.className = 'eye';
+      Object.assign(e.style, { left: (x - w / 2) * 1.25 + 'px', top: (y - h / 2) * 1.25 + 'px', width: w * 1.25 + 'px', height: h * 1.25 + 'px' });
+      const l = document.createElement('div'); l.className = 'lid'; l.style.background = c; e.append(l); el.append(e); return l; });
+  }
+}
+// What must stay in the safe zone, as fractions of each picture (x0, y0, x1, y1, name). Measured on 2026-12-01 from gridded copies.
+// build/render.mjs checks every one against the Reels and TikTok safe zone and the caption line (Adam, 2026-12-01: the woman at 0:11 was off screen).
+const SUBJECTS = {
+  pF: [[0.39, 0.28, 0.84, 0.62, 'crate of chats']],
+  pI: [[0.04, 0.19, 0.19, 0.30, 'hammer head'], [0.62, 0.51, 0.71, 0.56, 'walnut on stump']],
+  pE: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.56, 0.40, 0.88, 0.50, 'Chatmule sign']],
+  pJ: [[0.29, 0.51, 0.38, 0.58, 'mule on the road']],
+  };
+// A subject with a sixth field is only due inside that window, for shots where the camera moves from one subject to the next.
+window.subjectDue = () => true;
+function wrap(id) {
+  let el = $(id);
+  if (el.tagName === 'IMG') { const d = document.createElement('div'); d.className = el.className; d.id = id; d.style.cssText = el.style.cssText;
+    el.removeAttribute('id'); el.className = ''; el.style.cssText = 'width:100%;height:100%'; el.replaceWith(d); d.append(el); el = d; }
+  return el;
+}
+function subjects() {
+  for (const [id, list] of Object.entries(SUBJECTS)) { const el = wrap(id);
+    for (const [x0, y0, x1, y1, name, when] of list) { const m = document.createElement('i'); m.className = 'subj'; m.dataset.name = name; m.dataset.pic = id; if (when) m.dataset.when = when;
+      Object.assign(m.style, { position: 'absolute', left: x0 * 100 + '%', top: y0 * 100 + '%', width: (x1 - x0) * 100 + '%', height: (y1 - y0) * 100 + '%', pointerEvents: 'none' }); el.append(m); } }
+}
+// A blink every 2.6 to 3.4 s from `from`: 70 ms down, 110 ms up.
+function blink(id, t, from) {
+  let c = 0;
+  for (let k = 0, b = from; k < 8; k++, b += 2.6 + 0.8 * ((k * 7) % 3) / 2) {
+    const d = t - b; if (d > -0.07 && d < 0) c = Math.max(c, 1 + d / 0.07); else if (d >= 0 && d < 0.11) c = Math.max(c, 1 - d / 0.11);
+  }
+  $(id).lids.forEach(l => { l.style.height = c * 100 + '%'; l.style.borderBottomWidth = c > 0.02 ? '3px' : '0'; });
+}
+
+// Scenes stack between z 1 and about 500; every overlay sits from z 600 up.
+// A scene may be on screen in several windows [in, out]; the window that began last sits on top, so a crossfade never shows the background.
+function vis(el, t, wins, fade = 0.45) {
+  let v = 0, z = 0;
+  for (const [a, b] of wins) { const i = ease(ramp(t, a, a + fade)), o = b == null ? 0 : ease(ramp(t, b, b + fade)), x = Math.min(i, 1 - o); if (x > v) { v = x; } if (t >= a) z = Math.round((a + 2) * 10) + 1; }
+  el.style.opacity = v; el.style.visibility = v > 0.001 ? 'visible' : 'hidden'; el.style.zIndex = z;
+}
+// y moves a picture up or down so nothing that matters sits under the caption line (LOW, y 1230 to 1350).
+function pan(id, t, a, b, x0, x1, zoom = 0.04, y = 0, s0 = 1, y1 = y) {
+  const im = $(id), k = ease(ramp(t, a, b));
+  im.style.transformOrigin = '50% 55%'; im.style.transform = `translate(${lerp(x0, x1, k)}px, ${lerp(y, y1, k)}px) scale(${s0 + zoom * k})`;
+}
+const shake = (t, at, amp = 22, len = 0.45) => { const d = t - at; if (d < 0 || d > len) return [0, 0]; const f = amp * Math.pow(1 - d / len, 2); return [f * Math.sin(d * 95), f * Math.cos(d * 71)]; };
+// A tag or label lands like a rubber stamp: 140 % to 100 % in 0.2 s.
+function stampIn(el, t, at, base = 'translate(-50%,-50%) rotate(-6deg)') {
+  el.style.opacity = ease(ramp(t, at - 0.06, at + 0.08)); el.style.transform = `${base} scale(${1.4 - 0.4 * out(ramp(t, at - 0.06, at + 0.16))})`;
+}
+// Cards enter with a short rise and leave with a short lift; nothing on screen just appears (Adam, 2026-12-01).
+function card(el, t, a, b, dy = 40) {
+  const i = out(ramp(t, a, a + 0.3)), o = b == null ? 0 : ease(ramp(t, b, b + 0.22));
+  el.style.opacity = Math.min(i, 1 - o); el.style.transform = `translateY(${dy * (1 - i) - 30 * o}px) scale(${0.96 + 0.04 * i})`;
+}
+
+const MIN_STEP = 0.16, GLIDE = 0.12;
+function lit(plate, spans, ws, end, t) {
+  let hl = plate.querySelector('.hl');
+  if (!hl) { hl = document.createElement('span'); hl.className = 'hl'; plate.prepend(hl); }
+  if (!plate.steps) {
+    plate.steps = [];
+    for (let i = 0; i < ws.length;) { let j = i; while (j + 1 < ws.length && ws[j + 1].start - ws[i].start < MIN_STEP) j++; plate.steps.push({ a: i, b: j, start: ws[i].start - 0.03 }); i = j + 1; }
+  }
+  const box = st => { const f = spans[st.a], l = spans[st.b]; return { x: f.offsetLeft, y: f.offsetTop, w: l.offsetLeft + l.offsetWidth - f.offsetLeft, h: f.offsetHeight }; };
+  let k = -1; plate.steps.forEach((st, i) => { if (t >= st.start) k = i; });
+  spans.forEach((sp, i) => sp.style.opacity = t >= ws[i].start - 0.03 ? 1 : 0.62);
+  if (k < 0 || t >= end) { hl.style.opacity = 0; return; }
+  const st = plate.steps[k], to = box(st), from = k > 0 && box(plate.steps[k - 1]).y === to.y ? box(plate.steps[k - 1]) : null, g = out(ramp(t, st.start, st.start + GLIDE));
+  const r = from ? { x: from.x + (to.x - from.x) * g, w: from.w + (to.w - from.w) * g } : to;
+  Object.assign(hl.style, { left: r.x + 'px', top: to.y + 'px', width: r.w + 'px', height: to.h + 'px', opacity: from ? 1 : g });
+}
+
+// The export in version B: the files a ChatGPT data export holds, then the uploads and pictures that bury the one chat.
+const ROWS = (() => { const top = ['chat.html', 'conversations.json', 'user.json', 'message_feedback.json', 'shared_conversations.json', 'model_comparisons.json'];
+  const kinds = ['.png', '.jpg', '.pdf', '.webp', '.png', '.json'], out = top.slice(); let s = 7;
+  for (let i = 0; i < 230; i++) { s = (s * 1103515245 + 12345) % 2147483648; const h = s.toString(16).padStart(8, '0');
+    out.push((i % 5 === 3 ? 'dalle-generations/' : '') + 'file-' + h + h.slice(0, 4) + kinds[i % kinds.length]); }
+  return out; })();
+
+function draw(t) {
+  const br = word(1, /brilliant/).start, got = word(1, /got/).start, z1 = word(1, /zip/).start, ck = word(2, /crack/).start;
+  $('calm').style.opacity = VB && t < T.s9 + 0.5 ? 1 : 0;
+  if (!VB) {
+    // A. The hook: a crate of chats slams down where you wanted one idea, with no mule and no sign: the problem carries no brand; ".zip" is stamped on it as the word is spoken.
+    vis($('s6'), t, [[-1, T.sI]], 0.15);
+    const hit = 0.12, [hx, hy] = shake(t, hit), k = out(ramp(t, 0, hit));
+    $('pF').style.transformOrigin = '60% 40%';
+    $('pF').style.transform = `translate(${-20 + hx}px, ${-60 + hy}px) scale(${lerp(1.25, 1.1, k) + 0.04 * ramp(t, hit, T.sI)})`;
+    stampIn($('ziptag'), t, z1);
+    // A. Your hand brings the sledgehammer down on the walnut on "crack": a punch in and a shake.
+    vis($('sI'), t, [[T.sI, T.s5]], 0.25);
+    const [ix, iy] = shake(t, ck + 0.05, 26, 0.4);
+    // Scaled around the hammer head and kept at 1.04, so both stay in the safe zone and the frame stays covered.
+    $('pI').style.transformOrigin = '11.5% 35%';
+    $('pI').style.transform = `translate(${90 + ix}px, ${iy}px) scale(${1.04 + 0.05 * out(ramp(t, ck, ck + 0.12)) - 0.05 * ease(ramp(t, ck + 0.15, ck + 0.8))})`;
+    // A. The mule enters only with the answer: at the Chatmule stop.
+    vis($('s5'), t, [[T.s5, T.s7]], 0.35); pan('pE', t, T.s5, T.s7 + 0.5, 10, -20, 0.05); blink('pE', t, T.s5 + 0.5);
+  } else {
+    for (const id of ['s6', 'sI', 's5']) { $(id).style.opacity = 0; $(id).style.visibility = 'hidden'; }
+    // B. The hook on screen: one good answer in an AI chat lights up on "brilliant idea"; the export email lands on "You got";
+    // on "zip" it bursts into the whole account, a file list that scrolls faster and faster.
+    card($('chat'), t, 0.05, got - 0.1);
+    const gl = out(ramp(t, br - 0.05, br + 0.3));
+    $('glow').style.opacity = ease(ramp(t, br - 0.05, br + 0.2)); $('glow').style.transform = `scale(${1.05 - 0.05 * gl})`;
+    card($('mailB'), t, got - 0.2, z1 + 0.05);
+    const rows = $('rows'); if (!rows.childElementCount) rows.innerHTML = ROWS.map(r => `<div><i></i>${r}</div>`).join('');
+    const fi = out(ramp(t, z1, z1 + 0.35)), fo = ease(ramp(t, T.s5 - 0.1, T.s5 + 0.25)), dt = Math.max(0, t - z1), [fx, fy] = shake(t, ck + 0.05, 30, 0.45);
+    $('flood').style.opacity = Math.min(fi, 1 - fo);
+    $('flood').style.transformOrigin = '50% 85%';
+    $('flood').style.transform = `translate(${fx}px, ${fy}px) scale(${(0.5 + 0.5 * fi) * (1 + 0.05 * out(ramp(t, ck, ck + 0.1)) - 0.05 * ease(ramp(t, ck + 0.12, ck + 0.6))) * (1 - 0.1 * fo)})`;
+    rows.style.transform = `translateY(${-58 * (6 * dt + 9 * dt * dt)}px)`;
+  }
+
+  // 3. Install: the browser bar drops onto MID and the Chatmule badge pops into its slot.
+  const ins = word(3, /install/).start, nm = word(3, /Chatmule/).start, n11 = word(4, /Chatmule/).start, asf = word(4, /^as$/).start;
+  const barIn = out(ramp(t, ins - 0.15, ins + 0.2)), barUp = out(ramp(t, T.s7, T.s7 + 0.45)), barOut = ease(ramp(t, asf, asf + 0.35));
+  Object.assign($('bar').style, { opacity: Math.min(barIn, 1 - barOut), top: lerp(904, 240, barUp) + 'px', transform: `translateY(${-50 * (1 - barIn)}px) scale(${1 - 0.6 * barOut})` });
+  const bg = out(ramp(t, nm - 0.05, nm + 0.25)), bf = ease(ramp(t, nm + 0.5, nm + 0.85)), land = nm + 0.85;
+  Object.assign($('bigb').style, { opacity: Math.min(ease(ramp(t, nm - 0.05, nm + 0.08)), 1 - ramp(t, land - 0.05, land)),
+    transform: `translate(${415 * bf}px, ${250 * bf}px) scale(${(0.6 + 0.4 * bg) * (1 - 0.74 * bf)})` });
+  const bd = ramp(t, land - 0.05, land + 0.2); $('badge').style.opacity = ease(ramp(t, land - 0.05, land + 0.02)); $('badge').style.transform = `translateY(${-70 * (1 - out(bd))}px) scale(${1.35 - 0.35 * out(bd)})`;
+  const pu = ramp(t, land, land + 0.55); $('pulse').style.opacity = pu > 0 && pu < 1 ? 1 - pu : 0; $('pulse').style.transform = `scale(${1 + 0.6 * pu})`;
+  // While the bar is up, the picture behind it blurs and dims, so the interface is the one thing to read.
+  const bE = t < T.s7 ? +$('bar').style.opacity || 0 : 0;
+  $('pE').style.filter = bE ? `blur(${9 * bE}px) brightness(${1 - 0.15 * bE})` : '';
+
+  // 4. The sample chat; the popup opens from the badge; the ring visits the five formats; on "as a file" it folds into one file.
+  vis($('s7'), t, [[T.s7, T.s8]], 0.35);
+  const pp = out(ramp(t, n11 - 0.1, n11 + 0.3));
+  Object.assign($('pop').style, { opacity: ease(ramp(t, n11 - 0.1, n11 + 0.12)), transformOrigin: '92% 0%', transform: `scale(${0.4 + 0.6 * pp})` });
+  const fold = ease(ramp(t, asf, asf + 0.4));
+  $('win0').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6))) + 300 * fold}px) scale(${1 - 0.7 * fold})`; $('win0').style.opacity = 1 - fold;
+  $('pop').style.transform += ` translate(${-200 * fold}px, ${500 * fold}px) scale(${1 - 0.7 * fold})`; if (fold > 0) $('pop').style.opacity = 1 - fold;
+  const a8 = word(4, /saves/).start, b8 = asf, kk = 520 / 680;
+  const BOX = [[36, 376], [244, 376], [452, 376], [36, 516], [244, 516]], step = (b8 - a8) / BOX.length, f = Math.floor((t - a8) / step);
+  if (t >= a8 && t < b8 && f >= 0 && f < BOX.length) {
+    const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
+    Object.assign($('ring').style, { left: 500 + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 400 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
+  } else $('ring').style.opacity = 0;
+
+  // 5. The file: in on "file", flips to PDF on "PDF", back to MD on "or", and flies into the Obsidian note on "Obsidian".
+  const fl = word(4, /file/).start, pdf = word(5, /PDF/).start, orr = word(5, /^or$/).start, ob = word(5, /Obsidian/).start;
+  const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, ob + 0.05, ob + 0.55)), gone = ease(ramp(t, ob + 0.45, ob + 0.6));
+  const flip = t < orr ? ramp(t, pdf - 0.1, pdf + 0.12) : 1 - ramp(t, orr, orr + 0.22), sx = Math.abs(Math.cos(flip * Math.PI));
+  const isPdf = flip > 0.5; $('file').querySelector('.fmt').textContent = isPdf ? 'PDF' : 'MD'; $('file').querySelector('.name').textContent = isPdf ? 'A sample chat.pdf' : 'A sample chat.md';
+  Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)}) scaleX(${Math.max(0.02, sx)})` });
+  vis($('s8'), t, [[T.s8, T.s9]], 0.35);
+  const oi = out(ramp(t, ob - 0.05, ob + 0.4)); $('win2').style.opacity = ease(ramp(t, ob - 0.05, ob + 0.25)); $('win2').style.transform = `translateY(${60 * (1 - oi)}px)`;
+
+  // 6-7. The mule on the road into the sunset, one painting: a slow push in towards him, and the light swells as the song lifts.
+  vis($('s9'), t, [[T.s9, null]]);
+  const cE = ease(ramp(t, T.s9, END));
+  $('pJ').style.transformOrigin = '33% 55%'; $('pJ').style.transform = `translateX(${30 - 50 * cE}px) scale(${1 + 0.15 * cE})`;
+  $('pJ').style.filter = `brightness(${1 + 0.12 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.9) * Math.PI)}) saturate(${1 + 0.08 * cE})`;
+  const u = W.find(w => /circuitgarden/.test(w.word)), ug = G.find(g => g.url), ur = out(ramp(t, u.start - 0.12, u.start + 0.25));
+  $('url').style.opacity = ease(ramp(t, u.start - 0.12, u.start + 0.05)) * (1 - ease(ramp(t, ug.end - 0.15, ug.end)));
+  $('url').style.clipPath = `inset(${100 * (1 - ur)}% -20px -40px -20px)`; $('url').style.transform = `translateY(${36 * (1 - ur)}px)`;
+  [...$('url').firstChild.children].forEach((b, i) => { const p = u.parts[i], g = ramp(t, p.start - 0.05, p.start + 0.2);
+    b.style.opacity = 0.55 + 0.45 * ease(g); b.style.color = `rgb(${lerp(244, 255, g)},${lerp(230, 210, g)},${lerp(200, 74, g)})`; });
+  $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
+  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(6, /Chatmule/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
+  $('mark').style.opacity = ease(ramp(t, T.s9 + 0.1, T.s9 + 0.35));
+  $('mark').style.transform = `translateY(${-60 * (1 - mk)}px) rotate(${-2.5 * (1 - mk)}deg) scale(${(0.92 + 0.08 * mk) * (1 + 0.035 * pr2)})`;
+  $('mark').style.filter = `brightness(${1 + 0.22 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.5) * Math.PI)})`;
+  $('stamp').style.opacity = clamp(ramp(t, LIFT - 0.2, LIFT - 0.08)); $('stamp').style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(ramp(t, LIFT - 0.2, LIFT))})`;
+
+  // Captions: the plate rises in from 96 % and each word follows 35 ms after the last; the plate lifts out in its last 90 ms.
+  const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);
+  if (!gr || gr.url) { cap.innerHTML = ''; cap.g = null; return; }
+  if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
+  const spans = [...cap.firstChild.querySelectorAll('.w')];
+  lit(cap.firstChild, spans, gr.words, gr.end, t);
+  spans.forEach((sp, i) => { const r = out(ramp(t, gr.start + 0.035 * i, gr.start + 0.035 * i + 0.2)); sp.style.transform = `translateY(${14 * (1 - r)}px)`; });
+  const e = out(ramp(t, gr.start, gr.start + 0.22)), x = ease(ramp(t, gr.end - 0.09, gr.end));
+  cap.style.opacity = Math.min(ease(ramp(t, gr.start, gr.start + 0.15)), 1 - x); cap.style.transform = `translateY(${18 * (1 - e) - 10 * x}px) scale(${0.96 + 0.04 * e})`;
+}
+
+if (location.search.includes('preview')) (async () => {
+  const j = u => fetch(u).then(r => r.json()), V = '../voice/takes/adam/';
+  const [words, lines, cues] = await Promise.all([j(V + 'words.json'), j(V + 'lines.json'), j(`../audio/cues-6${VB ? 'b' : 'a'}.json`)]);
+  setup(words, lines, cues.end, cues.lift);
+  document.documentElement.style.cssText = 'width:auto;height:auto;background:#222'; document.body.style.cssText = 'width:auto;height:auto;background:#222;overflow:hidden';
+  const fit = () => { const k = Math.max(0.05, Math.min(innerWidth / 1080, (innerHeight - 70) / 1920));
+    Object.assign($('stage').style, { transform: `scale(${k})`, transformOrigin: '0 0', marginLeft: (innerWidth - 1080 * k) / 2 + 'px' }); };
+  fit(); addEventListener('resize', fit); setTimeout(fit, 300);
+  const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;gap:12px;align-items:center;padding:0 16px;background:#111;color:#eee;font:15px system-ui;z-index:99';
+  bar.innerHTML = `<button id="pp" style="font:15px system-ui;padding:6px 14px">Play</button><input id="seek" type="range" min="0" max="${cues.end}" step="0.01" value="0" style="flex:1"><span id="clock" style="width:70px">0.00 s</span>`;
+  document.body.append(bar);
+  const au = new Audio(`../audio/mix-6${VB ? 'b' : 'a'}.wav`), seek = $('seek');
+  $('pp').onclick = () => { au.paused ? au.play() : au.pause(); $('pp').textContent = au.paused ? 'Play' : 'Pause'; };
+  seek.oninput = () => { au.currentTime = +seek.value; };
+  (function loop() { const t = au.currentTime; draw(t); if (!au.paused) seek.value = t; $('clock').textContent = t.toFixed(2) + ' s'; requestAnimationFrame(loop); })();
+})();
+</script>

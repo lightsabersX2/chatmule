@@ -1,104 +1,55 @@
 {
  "title": "Chatmule film 2: sharing a chat",
- "draft": "Draft 5, 2026-12-01",
+ "draft": "Draft 6, 2026-12-02: version A (the western) and version B (the screen) on one voice track",
  "lines": {
   "1": {
-   "picture": "F: the crate on the road at the Chatmule stop",
-   "motion": "Hook. The camera is knocked back as the crate lands and shakes; \".zip\" is stamped on the crate on \"zip\".",
-   "sound": "Crate thud, paper, desert wind, stamp",
+   "picture": "A: F3, the crate of chats on the road, no mule and no sign. B: an AI chat answer, then the export email, then the whole account as a file list.",
+   "motion": "A: the camera is knocked back as the crate lands; \".zip\" is stamped on it on \"zip\". B: the answer lights up on \"brilliant idea\", the email card rises on \"You got\", and on \"zip\" it bursts into a list that scrolls faster and faster.",
+   "sound": "A: crate thud, paper, desert wind, stamp. B: mail ding, paper pouring.",
    "text": "Caption LOW",
-   "why": "Adam's line names the exact problem: one idea you wanted to keep, and the whole account you got instead. The crate shows it before the story starts."
+   "why": "One problem in under 4 s, in Adam's concrete words. Nobody on screen stands for \"you\": the mule stays out of the problem."
   },
   "2": {
-   "picture": "F, scrubbing backwards",
-   "motion": "Tape lines, a rewind symbol on HIGH, the crate jitters backwards.",
-   "sound": "Tape rewind",
-   "text": "Rewind symbol HIGH, caption LOW",
-   "why": "Tells the viewer the story now goes back to how this happened."
+   "picture": "A: I3, your hand swinging the sledgehammer at the walnut. B: the file list.",
+   "motion": "A punch in and a shake on \"crack\".",
+   "sound": "Swing, then the hook hit from the Parival promo film.",
+   "text": "Caption LOW",
+   "why": "The punchline names the mismatch: a whole account to keep one idea."
   },
   "3": {
-   "picture": "A: the mule at the post office counter with one chat sheet",
-   "motion": "Slow drift left; the mule blinks.",
-   "sound": "Room with a ticking clock; the sheet slides on the counter",
+   "picture": "A: E, the Chatmule stop with the mule and the sign (blurred). B: the calm paper surface.",
+   "motion": "The browser bar drops onto MID and the Chatmule badge pops into its slot.",
+   "sound": "Pop; in A two knocks as the sign is nailed up.",
    "text": "Caption LOW",
-   "why": "One chat, one sheet."
+   "why": "The mule enters with the answer: he is Chatmule, never the viewer."
   },
   "4": {
-   "picture": "B: the sheet with a link symbol nailed alone to the notice board",
-   "motion": "Slow drift.",
-   "sound": "One hammer knock",
+   "picture": "The sample chat and the Chatmule popup, from the real app.",
+   "motion": "The popup opens from the badge, a ring visits the formats, and on \"as a file\" it folds into one file card.",
+   "sound": "Click, paper slide.",
    "text": "Caption LOW",
-   "why": "A share link puts the chat up in public."
+   "why": "Shows the product doing exactly one chat."
   },
   "5": {
-   "picture": "C: the crowd reads it; then H2: a townsman throws it from a roof as a paper plane to a woman in the street",
-   "motion": "Crowd from the same camera as B; on \"pass\" thrower, plane and catcher are all in frame, with a slow push in.",
-   "sound": "Crowd murmur, paper fold, throw whoosh, catch",
+   "picture": "The file card, then an Obsidian-like vault window.",
+   "motion": "The card flips to PDF on \"PDF\", back on \"or\", and flies into the note on \"Obsidian\".",
+   "sound": "Click, whoosh, bell.",
    "text": "Caption LOW",
-   "why": "Anyone with the link can read it and pass it on (Adam's idea, 2026-12-01)."
+   "why": "The two outputs people ask for."
   },
   "6": {
-   "picture": "D: an empty filing drawer",
-   "motion": "Slow drift.",
-   "sound": "Only dusty wind",
+   "picture": "J, the mule walking into the sunset: one painting.",
+   "motion": "A slow push in towards the mule; the wordmark drops in and presses on \"Chatmule\".",
+   "sound": "Song bed.",
    "text": "Caption LOW",
-   "why": "A link is not a file you keep: the drawer stays empty."
+   "why": "Adam: a separately moving mule looked too 2D fake; one painting with a camera move instead."
   },
   "7": {
-   "picture": "A again: the counter, now ordering the export",
-   "motion": "A \"Data controls\" card on MID, the counter blurred behind it; the pointer clicks Export; the button says Requested.",
-   "sound": "A western gunshot with a ricochet on the click",
-   "text": "Card MID, caption LOW",
-   "why": "The export is ordered where mail is ordered."
-  },
-  "8": {
-   "picture": "E: waiting at the Chatmule stop; on \"zip\" F, the crate",
-   "motion": "A paper plane with an envelope on its wing flies in over the blurred stop and unfolds into the email card on MID: \"Your data export is ready\", export.zip. On \"zip\" the crate lands again.",
-   "sound": "Throw whoosh as the plane flies in, crate thud, stamp",
-   "text": "Card MID, caption LOW",
-   "why": "In this western, messages travel as paper planes: the link was one, so the email is one too."
-  },
-  "9": {
-   "picture": "I2: the mule swings a sledgehammer over one walnut on a stump",
-   "motion": "Punch in and shake on \"crack\".",
-   "sound": "Swing, then the deep hit from the Parival promo hook on the shake",
-   "text": "Caption LOW",
-   "why": "Adam's line: a sledgehammer to crack a nut."
-  },
-  "10": {
-   "picture": "E: back at the Chatmule stop",
-   "motion": "A browser bar on MID, the stop blurred behind it; the Chatmule badge pops into it with a ring.",
-   "sound": "Pop",
-   "text": "Browser bar MID, caption LOW",
-   "why": "The install, shown as an IT explainer would."
-  },
-  "11": {
-   "picture": "The sample chat with the Chatmule popup, over a blurred E",
-   "motion": "The popup opens from the badge; a ring visits the five formats; on \"as a file\" everything folds into one file card (MD) on MID.",
-   "sound": "Click, paper slide",
-   "text": "File card MID, caption LOW",
-   "why": "Just the chat you have open becomes one file."
-  },
-  "12": {
-   "picture": "The file card over a blurred G (the delivered envelope)",
-   "motion": "The card flips to PDF on \"PDF\", back to MD on \"or\", and flies into an Obsidian-like vault window on \"Obsidian\".",
-   "sound": "Click, whoosh, bell",
-   "text": "Window HIGH to MID, caption LOW",
-   "why": "The two ways to keep it: a PDF, or a note in Obsidian."
-  },
-  "13": {
-   "picture": "The sunset in layers: sky, a sinking sun, land, and the mule seen from behind (K)",
-   "motion": "The wordmark drops in and settles and gives a small press on \"Chatmule\"; the sky drifts slower than the land; the sun sinks behind the hills; the mule walks up the road.",
-   "sound": "The song lifts at the end of line 14",
-   "text": "Wordmark HIGH, caption LOW",
-   "why": "Adam's call to action, read at full speed after a short pause."
-  },
-  "14": {
-   "picture": "J",
-   "motion": "The address pill rises out of a mask; each part warms to gold as it is spoken. The stamp lands between the wordmark and MID on the lift, the wordmark brightens once, and the small print fades in.",
-   "sound": "Stamp on the lift, the mule brays",
-   "text": "Address LOW, stamp under the wordmark, small print at the bottom",
-   "why": "Where to get it, said once and shown once."
+   "picture": "J, as line 6.",
+   "motion": "The address rises out of a mask; the light swells and \"Free Chrome plugin\" is stamped as the song lifts at 24.3 s.",
+   "sound": "Stamp, the mule's call.",
+   "text": "Address pill",
+   "why": "The call to action at full speed."
   }
  },
  "log": [
@@ -359,6 +310,69 @@
    "note": "(Found by the new gate) the sledgehammer and walnut could not both clear the top bar and the caption",
    "decision": "I recomposed (I2) in ChatGPT",
    "where": "Line 9",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "First scene showed a blue band at the bottom",
+   "decision": "The crate picture had been moved up 220 px without scaling; F3 now covers the frame, and a new edge gate in render.mjs stops any render with an uncovered frame edge",
+   "where": "Line 1, render.mjs",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "The hook is way too long",
+   "decision": "Cut to two short sentences in Adam's words, 3.9 s instead of 6 s",
+   "where": "Line 1",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "Tempo feels fast and slow",
+   "decision": "Pauses were 0.43 to 1.33 s and speeds 0.92 to 1.0. Now pauses 0.5 to 0.7 s and speeds 0.97 to 1.0",
+   "where": "voice/join.py, craft-voice.md",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "The voice says \"you\" but shows the mule",
+   "decision": "The mule is only Chatmule: removed from the crate and the sledgehammer (F3, I3), enters at the stop with the answer",
+   "where": "Lines 1 to 3",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "The hook voice sounds Eastern European; can spectrograms show it?",
+   "decision": "Three measures tried (Whisper language ID, Whisper fingerprints, r formant) and none detected it. Next step, when Adam wants it: an accent model calibrated on his labels. Saved as a finding",
+   "where": "craft-voice.md, voice/accent_check.py",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "The paper-plane thrower is not read as a link, a cliché, and who are they?",
+   "decision": "The whole share-link strand is cut: one problem, one promise",
+   "where": "Draft 6",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "Too much going on; why should I get this?",
+   "decision": "Seven lines instead of fourteen, 32 s instead of 51, the answer at 7.6 s instead of 28 s",
+   "where": "Draft 6",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "The separately animated mule in the CTA looked too 2D fake",
+   "decision": "One painting (J) with a slow push in and a light swell",
+   "where": "Lines 6 and 7",
+   "status": "done"
+  },
+  {
+   "draft": 6,
+   "note": "Make both A and B",
+   "decision": "Both render from build/film6.html (?v=b for B) on the same voice and song",
+   "where": "build/film6.html",
    "status": "done"
   }
  ]

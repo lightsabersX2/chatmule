@@ -101,3 +101,16 @@ Scene by scene and Adam's notes: `storyboard.json` / `storyboard.html`. Build ch
 
 - The hook is Adam's line; the free line is a new take at full speed (`sharing5` in `voice/adam_lines.py`). The pause before the call to action is 0.85 s; the extra time sits in the story's pauses, so the voice ends at 43.37 s just before the song lifts at 43.76 s (two intro bars four times).
 - `build/render.mjs --check` runs two gates before any render: low-res (no picture above 1.5x for 0.3 s) and safe zone (every subject in `SUBJECTS` in `film.html`). Both pass on draft 5.
+
+## Draft 6, 2026-12-02
+
+Adam on draft 5: too much going on, the hook too long, the tempo fast and slow, the voice says "you" but shows the mule, the paper plane does not read as a link. Draft 6 tells one problem and one promise in seven lines (32 s instead of 51 s, the answer at 7.6 s instead of 28 s). Scene by scene and the log: `storyboard.json` / `storyboard.html`.
+
+- Two versions from one file, `build/film6.html` (built by `build/make6.py` from `film.html`'s styles and `build/draw6.js`): A, the western (default), and B, the screen (`?v=b`). Lines 3 to 7 are shared; B shows the problem as an AI chat answer, the export email and the file list.
+- The share-link strand is cut. The mule appears only with the answer: F3 and I3 have no mule (I3 shows the viewer's hand on the sledgehammer).
+- Hook: "You wanted one brilliant AI idea saved. You got a zip of your whole account." (`sharing6` in `voice/adam_lines.py`, seed 42, 3.9 s). Every other line keeps a take Adam has heard.
+- Pace: speeds 0.97 to 1.0, pauses 0.5 to 0.7 s (`voice/join.py`). The song's intro is one bar shorter and the two-bar loop is not repeated, so it lifts at 24.3 s, 1.5 s after the last word (`build/mix.py`, `VERSION=a|b`).
+- `build/render.mjs --check` now has three gates: low-res, safe zone and uncovered frame edges (draft 5's blue band). `FILM`, `CUES`, `FRAMES`, `OUT` and `STILLS` select a version.
+- The end card is picture J as one painting with a slow push in; the separately moving mule is gone.
+- `voice/accent_check.py` holds the accent measures that did not work (see adam-video `craft-voice.md`).
+- Blind reviews: the bakery answer in B was shortened to "Name it Second Rise. Press the baking date into each crust."; the install frame got the badge shown large before it flies into the bar; the bar sits below the top bar zone. Kept on purpose: Adam's hook wording (the reviewer wanted to drop "brilliant"), ".zip" stamped on the word rather than from the first frame, and the "Free Chrome plugin" stamp, which is Adam's text.

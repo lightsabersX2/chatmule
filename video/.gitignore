@@ -12,7 +12,7 @@ sharing/voice/listen/
 sharing/voice/*.html
 sharing/art/
 sharing/out/
-sharing/frames/
+sharing/frames*/
 sharing/audio/
 sharing/storyboard.html
 sharing/storyboard-stills/

@@ -1,4 +1,4 @@
-"""Chatmule film 2 (sharing a chat): mixes the voice-over, the song and the sound effects into sharing/audio/mix.wav. Never plays audio.
+"""Chatmule film 2 (sharing a chat): mixes the voice-over, the song and the sound effects into sharing/audio/mix-6a.wav or mix-6b.wav (VERSION=a or b). Never plays audio.
   <voicelab>/.venv/bin/python -I sharing/build/mix.py     (run from the video folder)
 The song is cut as in film 1 (song 0-9.15 s, then from 55.125 s), and the two bars from 55.125 to 59.45 s play REPEATS + 1 times:
 the song repeats them almost exactly (onsets correlate 0.82 at a 4.325 s lag; a single bar does not loop). The full section
@@ -8,7 +8,11 @@ import json, subprocess
 from pathlib import Path
 import numpy as np
 
-R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150, 55.125, 4.325, 4
+import os
+VERSION = os.environ.get("VERSION", "a")  # draft 6: "a" the western, "b" the screen; both share the voice
+# Draft 6 is 23 s of voice: the song's intro is cut one bar short (9.15 - 2.1625 s, still on the bar grid) and the two-bar loop is not
+# repeated, so the full section lifts at 24.3 s, 1.3 s after the last word.
+R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150 - 2.1625, 55.125, 4.325, 0
 LIFT = CUT_A + REPEATS * BARS2 + (72.436 - CUT_B); END = round(LIFT + 7.5, 2)  # 7.5 s after the lift: the stamp, the mule and the small print
 V = Path("sharing/voice/takes/adam"); OUT = Path("sharing/audio"); OUT.mkdir(exist_ok=True); words = json.loads((V / "words.json").read_text())
 
@@ -90,43 +94,32 @@ def cue(name, at, rel, a): put(a, at, level(a, rel)); cues.append((round(at, 2),
 first_w = lambda n, rx: next(w for w in words if w["line"] == n and rx in w["word"])["start"]
 start_of = lambda n: first(n) - 0.3  # each picture arrives 0.3 s before its line (film.html)
 # Every sound belongs to something the viewer sees (Adam, 2026-12-01): no page turn where no page turns.
-# 1. Hook: the crate slams down and papers spill; ".zip" is stamped on it.
-cue("crate", 0.1, -6, fade(sfx("crate", dur=0.5), 0, 0.3))  # short, so its tail does not cover "You wanted one chat"
-cue("paper-rustle", 0.3, -22, fade(sfx("paper-rustle", dur=1.0), 0.1, 0.6))
-cue("wind-desert", 0, -24, fade(sfx("wind-desert", 4, 3.4, trim=False), 0.2, 1.2))
-cue("stamp", first_w(1, "zip") - 0.04, -13, fade(sfx("stamp", dur=0.5), 0, 0.2))
-# 2. The tape rewinds.
-cue("rewind", first_w(2, "Rewind") + 0.4, -14, fade(sfx("rewind", dur=1.05), 0.02, 0.25))
-# 3. Post office: a quiet room with a clock, and the one sheet slid across the counter.
-cue("room-clock", first(3) - 0.35, -24, fade(sfx("room-clock", 2, 2.2, trim=False), 0.15, 0.5))
-cue("paper-slide", first_w(3, "one") - 0.1, -17, fade(sfx("paper-slide", dur=0.9), 0, 0.3))
-# 4. The sheet is nailed to the notice board.
-cue("hammer", first_w(4, "link") + 0.02, -13, fade(sfx("hammer", dur=0.3), 0, 0.12))
-# 5. The crowd murmurs; on the roof the sheet is folded and thrown, and caught in the street.
-cue("crowd", first(5) - 0.25, -21, fade(sfx("crowd", 3, 2.6, trim=False), 0.3, 0.8))
-cue("paper-fold", first_w(5, "pass") - 0.45, -17, fade(sfx("paper-fold", dur=0.5), 0, 0.15))
-cue("throw", first_w(5, "pass") + 0.05, -14, fade(sfx("throw", dur=0.9), 0, 0.3))
-cue("paper-slide", start_of(6) - 0.15, -18, fade(sfx("paper-slide", dur=0.3), 0, 0.12))
-# 6. The empty drawer: only dusty wind.
-cue("wind-cactus", start_of(6) + 0.1, -23, fade(sfx("wind-cactus", dur=2.2, trim=False), 0.3, 0.9))
-# 7. The export button is clicked. 8. The email arrives with a ding, then the crate lands again.
-cue("ricochet", first_w(7, "export") - 0.08, -11, fade(sfx("ricochet", 0.25, 1.0, trim=False), 0.01, 0.3))  # a western shot and ricochet on the click: the story is a western (Adam, 2026-12-01)
-cue("throw", first_w(8, "email") - 0.6, -15, fade(sfx("throw", dur=0.8), 0, 0.3))  # the email arrives as a paper plane, like the link did
-cue("crate", first_w(8, "zip") - 0.02, -12, fade(sfx("crate", dur=0.45), 0, 0.25))
-cue("stamp", first_w(8, "zip") + 0.02, -14, fade(sfx("stamp", dur=0.5), 0, 0.2))
-# 9. The sledgehammer swings and cracks the nut.
-cue("swing", first_w(9, "crack") - 0.3, -12, fade(sfx("swing", dur=0.6), 0, 0.15))
-cue("impact-punch", first_w(9, "crack") + 0.02, -7, fade(sfx("impact-punch", dur=1.2), 0, 0.5))  # the hook hit from the Parival promo film, on the camera shake (Adam, 2026-12-01)
-# 10. The badge pops into the browser bar; the sign is nailed up with two knocks.
-cue("pop", first_w(10, "Chatmule") + 0.02, -13, fade(sfx("pop", dur=0.3), 0, 0.08))
-cue("hammer", first_w(10, "Chatmule") + 0.42, -13, fade(sfx("hammer", dur=0.28), 0, 0.1))
-cue("hammer", first_w(10, "Chatmule") + 0.68, -15, fade(sfx("hammer", dur=0.28), 0, 0.1))
-# 11. A click opens the popup; the chat folds into a file. 12. A click flips it to PDF; it flies into Obsidian, which chimes.
-cue("mouse", first_w(11, "Chatmule") - 0.1, -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
-cue("paper-slide", first_w(11, "as") + 0.1, -16, fade(sfx("paper-slide", dur=0.7), 0, 0.25))
-cue("mouse", first_w(12, "PDF") - 0.1, -13, fade(sfx("mouse", dur=0.25), 0, 0.05))
-cue("whoosh", first_w(12, "Obsidian") + 0.05, -18, fade(sfx("whoosh", dur=0.6), 0, 0.2))
-cue("bell", first_w(12, "Obsidian") + 0.55, -16, fade(sfx("bell", dur=1.4), 0, 0.8))
+if VERSION == "a":
+    # 1. Hook: the crate slams down and papers spill; ".zip" is stamped on it.
+    cue("crate", 0.1, -6, fade(sfx("crate", dur=0.5), 0, 0.3))
+    cue("paper-rustle", 0.3, -22, fade(sfx("paper-rustle", dur=1.0), 0.1, 0.6))
+    cue("wind-desert", 0, -24, fade(sfx("wind-desert", 4, 4.4, trim=False), 0.2, 1.2))
+    cue("stamp", first_w(1, "zip") - 0.04, -13, fade(sfx("stamp", dur=0.5), 0, 0.2))
+    # 3. At the stop the sign is nailed up with two knocks after the badge pops.
+    cue("hammer", first_w(3, "Chatmule") + 0.95, -13, fade(sfx("hammer", dur=0.28), 0, 0.1))
+    cue("hammer", first_w(3, "Chatmule") + 1.2, -15, fade(sfx("hammer", dur=0.28), 0, 0.1))
+else:
+    # 1. Hook on screen: the answer lights up, the export email arrives, and on "zip" the files pour out.
+    cue("ding", first_w(1, "got") - 0.15, -14, fade(sfx("ding", dur=0.9), 0, 0.4))
+    cue("paper-rustle", first_w(1, "zip"), -16, fade(sfx("paper-rustle", dur=1.6), 0.02, 0.6))
+    cue("paper-slide", first_w(1, "zip") + 0.5, -20, fade(sfx("paper-slide", dur=1.2), 0.05, 0.5))
+# 2. The sledgehammer cracks the nut (A), or comes down on the file list (B): the hook hit from the Parival promo film.
+cue("swing", first_w(2, "crack") - 0.3, -12, fade(sfx("swing", dur=0.6), 0, 0.15))
+cue("impact-punch", first_w(2, "crack") + 0.02, -7, fade(sfx("impact-punch", dur=1.2), 0, 0.5))
+# 3. The badge pops up large on "Chatmule", then swoops into its slot in the browser bar.
+cue("pop", first_w(3, "Chatmule") + 0.02, -13, fade(sfx("pop", dur=0.3), 0, 0.08))
+cue("whoosh", first_w(3, "Chatmule") + 0.5, -22, fade(sfx("whoosh", dur=0.45), 0, 0.15))
+# 4. A click opens the popup; the chat folds into a file. 5. A click flips it to PDF; it flies into Obsidian, which chimes.
+cue("mouse", first_w(4, "Chatmule") - 0.1, -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
+cue("paper-slide", first_w(4, "as") + 0.1, -16, fade(sfx("paper-slide", dur=0.7), 0, 0.25))
+cue("mouse", first_w(5, "PDF") - 0.1, -13, fade(sfx("mouse", dur=0.25), 0, 0.05))
+cue("whoosh", first_w(5, "Obsidian") + 0.05, -18, fade(sfx("whoosh", dur=0.6), 0, 0.2))
+cue("bell", first_w(5, "Obsidian") + 0.55, -16, fade(sfx("bell", dur=1.4), 0, 0.8))
 # The stamp lands as the song lifts, and the mule answers.
 cue("stamp", LIFT - 0.03, -7, fade(sfx("stamp", dur=0.7), 0, 0.2))
 cue("mule", LIFT + 0.55, -4, fade(sfx("mule"), 0, 0.15))
@@ -139,7 +132,7 @@ def lufs(args, data=None):
     return float(err.split("I:")[-1].split("LUFS")[0])
 src = ["-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-"]
 gain = -14 - lufs(src, raw)
-subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error"] + src + ["-af", f"volume={gain:.2f}dB,alimiter=limit=0.72:attack=3:release=60:level=0", "-ar", str(R), str(OUT / "mix.wav")], input=raw, check=True)
-print("loudness now", lufs(["-i", str(OUT / "mix.wav")]), "LUFS")
-(OUT / "cues.json").write_text(json.dumps(dict(end=END, lift=round(LIFT, 3), voice_end=voice_end, cues=sorted(cues)), indent=1))
+subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error"] + src + ["-af", f"volume={gain:.2f}dB,alimiter=limit=0.72:attack=3:release=60:level=0", "-ar", str(R), str(OUT / f"mix-6{VERSION}.wav")], input=raw, check=True)
+print("loudness now", lufs(["-i", str(OUT / f"mix-6{VERSION}.wav")]), "LUFS")
+(OUT / f"cues-6{VERSION}.json").write_text(json.dumps(dict(end=END, lift=round(LIFT, 3), voice_end=voice_end, cues=sorted(cues)), indent=1))
 print("LIFT", round(LIFT, 3), "voice ends", voice_end, "peak before limit", round(float(peak), 2)); [print(c) for c in sorted(cues)]
