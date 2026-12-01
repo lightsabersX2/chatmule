@@ -19,7 +19,9 @@ The website is [lightsabersx2.github.io/chatmule](https://lightsabersx2.github.i
 
 ## Install
 
-Chatmule is not in the Chrome Web Store yet. Until it is, you load the folder yourself in Chrome, Brave or another Chromium browser:
+Chatmule is in the Chrome Web Store: [Add to Chrome](https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn). It also works in Brave.
+
+The code on this branch can be newer than the store version. To try it, you load the folder yourself in Chrome, Brave or another Chromium browser:
 
 1. [Download the folder](https://github.com/lightsabersX2/chatmule/archive/refs/heads/main.zip) and unpack it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
