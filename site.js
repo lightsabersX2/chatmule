@@ -73,7 +73,7 @@
         label.classList.add('swap');
         setTimeout(function () { label.textContent = text; label.classList.remove('swap'); if (then) then(); }, 170);
       }
-      say('Demo: sent to Obsidian', function () {
+      say('Saved to Obsidian (demo)', function () {
         setTimeout(function () { say('Save to Obsidian', function () { delete label.dataset.busy; }); }, 2200);
       });
     },
