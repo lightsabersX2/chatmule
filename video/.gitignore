@@ -7,3 +7,10 @@ frames/
 out/
 audio/
 art/
+sharing/voice/takes/
+sharing/voice/listen/
+sharing/voice/*.html
+sharing/art/
+sharing/out/
+sharing/frames/
+sharing/audio/

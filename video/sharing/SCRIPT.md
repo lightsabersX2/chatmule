@@ -30,6 +30,13 @@ Lines 10 and 11 are Adam's call to action from film 1, unchanged.
 
 Seven new pictures, A to G. The prompts are in `IMAGE-PROMPTS.md`. All seven are made in one ChatGPT chat with the same two reference images attached, so the style and the mule do not drift.
 
+## Build (draft, 2026-12-01)
+
+1. `voice/adam_lines.py` renders lines 1 to 9 in Adam's voice (run from Voicelab). "Chatmule" is written "Chat Mule" for the voice in lines 7 and 8: the joined spelling came out as Chatmail or ChatMill on every seed, and only seed 3 says it clearly in line 7. Lines 10 and 11 reuse Adam's picks from film 1.
+2. `voice/join.py` joins the takes, and `voice/align_words.py` times each word. Its word list is film 2's own: film 1's list made the transcriber hear "a challenge" for "a share link".
+3. `build/mix.py` plays two bars of the song's intro twice (55.125 to 59.45 s in the song), so the song lifts at 30.79 s, just after the voice ends at 30.6 s. The film is 38.83 s.
+4. `build/film.html` and `build/render.mjs` draw and render it. Captions hold at most three words and 17 letters, so none wraps. When "Obsidian" is spoken the picture blurs behind the note, so the note never covers the mule.
+
 ## Blind review, 2026-11-30
 
 A fresh reviewer read the lines against `adam-english-writing`. Four lines changed:

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chatmule film 2: sharing a chat</title>
+<style>
+  :root{--paper:#f4e6c8;--ink:#2a2622;--navy:#1d4347;--rust:#a13a25;--mustard:#e2a83e;--sans:"Avenir Next",system-ui,sans-serif;--caps:"Avenir Next Condensed","Avenir Next",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#3f8f93}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+  #stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 240px rgba(60,30,10,.35);pointer-events:none;z-index:50}
+  .scene{position:absolute;inset:0;opacity:0}
+  /* The ChatGPT pictures are 2:3; at full frame height they are 1280 px wide, so each one can drift sideways. */
+  .pic{position:absolute;top:0;left:-100px;width:1280px;height:1920px;max-width:none}
+  .shot{position:absolute;border-radius:26px}
+  #ring{position:absolute;border:8px solid var(--mustard);border-radius:22px;opacity:0;box-shadow:0 0 0 6px rgba(226,168,62,.35);z-index:3}
+  .plate{display:inline-block;position:relative;background:var(--paper);border:5px solid var(--ink);border-radius:24px;box-shadow:7px 8px 0 var(--ink);padding:10px 22px 14px}
+  .w{display:inline-block;position:relative;z-index:1;padding:2px 18px 6px;margin:0 -5px;border-radius:14px}
+  .w.on{color:var(--paper)}
+  .hl{position:absolute;left:0;top:0;background:var(--rust);border-radius:14px;opacity:0}
+  #cap{position:absolute;left:30px;right:30px;top:300px;text-align:center;font:800 90px/1.2 var(--sans);color:var(--navy);z-index:40;letter-spacing:-.012em}
+  #url{position:absolute;left:40px;right:40px;top:622px;text-align:center;z-index:41;opacity:0}
+  #url .pill{display:inline-block;background:#3f8f93 url(../../art/sky.jpg) -2260px -150px/5200px auto;border:6px solid var(--ink);border-radius:22px;box-shadow:8px 9px 0 var(--ink);
+    font:800 67px/1 var(--sans);white-space:nowrap;padding:32px 30px 36px;letter-spacing:-.005em;color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+  #url .pill b{display:inline-block;font-weight:800;transform-origin:50% 70%}
+  #stamp{position:absolute;left:0;right:0;top:610px;text-align:center;z-index:41;opacity:0}
+  #stamp span{display:inline-block;background:var(--paper);color:var(--rust);border:8px solid var(--rust);outline:3px solid var(--rust);outline-offset:-20px;border-radius:14px;
+    font:800 62px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;padding:34px 40px 34px 48px}
+  #fine{position:absolute;left:70px;right:70px;top:1822px;text-align:center;z-index:41;opacity:0}
+  #fine span{display:inline-block;color:var(--paper);font:600 22px/1.3 var(--sans);text-wrap:balance;text-shadow:0 1px 2px rgba(42,38,34,.95),0 0 9px rgba(42,38,34,.75)}
+</style>
+<div id="stage">
+  <div class="scene" id="s1"><img class="pic" id="pA" src="../art/chatmule-film2-A-post-office.png" alt=""></div>
+  <div class="scene" id="s2"><img class="pic" id="pB" src="../art/chatmule-film2-B-notice-board.png" alt=""></div>
+  <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd.png" alt=""></div>
+  <div class="scene" id="s4"><img class="pic" id="pD" src="../art/chatmule-film2-D-empty-drawer.png" alt=""></div>
+  <div class="scene" id="s5"><img class="pic" id="pE" src="../art/chatmule-film2-E-stagecoach-stop.png" alt=""></div>
+  <div class="scene" id="s6"><img class="pic" id="pF" src="../art/chatmule-film2-F-crate.png" alt=""></div>
+  <div class="scene" id="s7">
+    <img class="pic" id="pE2" src="../art/chatmule-film2-E-stagecoach-stop.png" alt="" style="filter:blur(10px) brightness(.85)">
+    <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:560px;width:770px" alt="">
+    <img class="shot" id="pop" src="../../capture/pop-start.png" style="left:524px;top:1010px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35)" alt="">
+    <div id="ring"></div>
+  </div>
+  <div class="scene" id="s8">
+    <img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="">
+    <img class="shot" id="win2" src="../../capture/window-obsidian-cut.png" style="left:155px;top:560px;width:770px;opacity:0" alt="">
+  </div>
+  <div class="scene" id="s9">
+    <img src="../../art/sky-sunset.jpg" style="position:absolute;left:0;top:0;width:1080px;height:1750px" alt="">
+    <img class="pic" id="sunset" src="../../art/scene-sunset.jpg" style="top:400px;height:1520px;width:auto;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 210px)" alt="">
+    <img class="pic" id="far" src="../../art/scene-sunset-far.jpg" style="top:400px;height:1520px;width:auto;opacity:0;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 210px)" alt="">
+    <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:262px;width:900px" alt="">
+  </div>
+  <div id="stamp"><span>Free Chrome plugin</span></div>
+  <div id="fine"><span>Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence.</span></div>
+  <div id="url"><span class="pill"><b>circuitgarden</b><b>.dev</b><b>/tools</b></span></div>
+  <div id="cap"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const out = x => 1 - Math.pow(1 - clamp(x), 3);
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+let W = [], L = {}, G = [], T = {}, END = 40, LIFT = 33;
+
+function setup(words, lines, end, lift) {
+  W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l);
+  const first = n => W.find(w => w.line === n).start;
+  // Each picture arrives just before its line. Line 8 stays on the popup, lines 10 and 11 share the closing picture.
+  T = { s2: first(2) - 0.3, s3: first(3) - 0.25, s4: first(4) - 0.3, s5: first(5) - 0.3, s6: first(6) - 0.3, s7: first(7) - 0.3, s8: first(9) - 0.3, s9: first(10) - 0.36 };
+  for (const n of Object.keys(L).map(Number)) {
+    let seg = [];
+    const flush = () => {
+      if (!seg.length) return;
+      // At most three words and 17 letters a plate, so no caption wraps to a second line at 90 px.
+      let cur = [];
+      for (const w of seg) { const len = cur.concat(w).map(x => x.word).join(' ').length;
+        if (cur.length && (cur.length === 3 || len > 17)) { G.push({ line: n, words: cur }); cur = []; } cur.push(w); }
+      if (cur.length) G.push({ line: n, words: cur });
+      seg = [];
+    };
+    for (const w of W.filter(w => w.line === n)) {
+      if (w.word.includes('circuitgarden')) { flush(); G.push({ line: n, words: [w], url: true }); continue; }
+      seg.push(w); if (/[,.:]$/.test(w.word)) flush();
+    }
+    flush();
+  }
+  const MIN_GROUP = 0.4, at = i => G[i + 1] && G[i + 1].line === G[i].line ? G[i + 1].words[0].start : L[G[i].line].end + 0.3;
+  for (let i = 0; i < G.length; i++) {
+    const g = G[i]; if (g.url || at(i) - g.words[0].start >= MIN_GROUP) continue;
+    const prev = G[i - 1], next = G[i + 1], back = /[,.:]$/.test(g.words[g.words.length - 1].word);
+    const into = back && prev && prev.line === g.line && !prev.url ? prev : next && next.line === g.line && !next.url ? next : null;
+    if (!into || into.words.length + g.words.length > 4 || into.words.concat(g.words).map(x => x.word).join(' ').length > 20) continue;
+    into.words = into === prev ? prev.words.concat(g.words) : g.words.concat(next.words); G.splice(i, 1); i--;
+  }
+  const last = Math.max(...Object.keys(L).map(Number));
+  G.forEach((g, i) => { g.start = g.words[0].start - 0.08; g.end = G[i + 1] && G[i + 1].line === g.line ? G[i + 1].words[0].start - 0.08 : L[g.line].end + (g.line === last ? 0.06 : 0.3); });
+}
+
+function scene(el, t, a, b, fade = 0.45) {
+  const i = ease(ramp(t, a, a + fade)), o = b == null ? 0 : ease(ramp(t, b, b + fade)), v = Math.min(i, 1 - o);
+  el.style.opacity = v; el.style.visibility = v > 0.001 ? 'visible' : 'hidden';
+}
+function pan(id, t, a, b, x0, x1, zoom = 0.04) {
+  const im = $(id), k = ease(ramp(t, a, b));
+  im.style.transformOrigin = '50% 55%'; im.style.transform = `translateX(${x0 + (x1 - x0) * k}px) scale(${1 + zoom * k})`;
+}
+const MIN_STEP = 0.16, GLIDE = 0.12;
+function lit(plate, spans, ws, end, t) {
+  let hl = plate.querySelector('.hl');
+  if (!hl) { hl = document.createElement('span'); hl.className = 'hl'; plate.prepend(hl); }
+  if (!plate.steps) {
+    plate.steps = [];
+    for (let i = 0; i < ws.length;) { let j = i; while (j + 1 < ws.length && ws[j + 1].start - ws[i].start < MIN_STEP) j++; plate.steps.push({ a: i, b: j, start: ws[i].start - 0.03 }); i = j + 1; }
+  }
+  const box = st => { const f = spans[st.a], l = spans[st.b]; return { x: f.offsetLeft, y: f.offsetTop, w: l.offsetLeft + l.offsetWidth - f.offsetLeft, h: f.offsetHeight }; };
+  let k = -1; plate.steps.forEach((st, i) => { if (t >= st.start) k = i; });
+  spans.forEach((sp, i) => sp.style.opacity = t >= ws[i].start - 0.03 ? 1 : 0.5);
+  if (k < 0 || t >= end) { hl.style.opacity = 0; spans.forEach(sp => sp.className = 'w'); return; }
+  const st = plate.steps[k], to = box(st), from = k > 0 && box(plate.steps[k - 1]).y === to.y ? box(plate.steps[k - 1]) : null, g = out(ramp(t, st.start, st.start + GLIDE));
+  const r = from ? { x: from.x + (to.x - from.x) * g, w: from.w + (to.w - from.w) * g } : to;
+  Object.assign(hl.style, { left: r.x + 'px', top: to.y + 'px', width: r.w + 'px', height: to.h + 'px', opacity: from ? 1 : g });
+  spans.forEach(sp => { const cover = Math.min(sp.offsetLeft + sp.offsetWidth, r.x + r.w) - Math.max(sp.offsetLeft, r.x);
+    sp.className = 'w' + (sp.offsetTop === to.y && cover > 0.9 * sp.offsetWidth ? ' on' : ''); });
+}
+const word = (n, rx) => W.find(w => w.line === n && rx.test(w.word));
+
+function draw(t) {
+  // 1. The mule at the post office counter with one sheet.
+  scene($('s1'), t, -1, T.s2); pan('pA', t, 0, T.s2 + 0.5, 0, -40);
+  // 2. The sheet alone on the notice board, then 3. the crowd, from the same camera, so the crowd seems to gather.
+  scene($('s2'), t, T.s2, T.s3 + 0.1, 0.45); pan('pB', t, T.s2, T.s4, 30, -30, 0.05);
+  scene($('s3'), t, T.s3, T.s4, 0.6); pan('pC', t, T.s2, T.s4, 30, -30, 0.05);
+  // 4. The empty drawer. 5. Waiting at the stagecoach stop. 6. The crate.
+  scene($('s4'), t, T.s4, T.s5); pan('pD', t, T.s4, T.s5 + 0.5, -20, 20);
+  scene($('s5'), t, T.s5, T.s6); pan('pE', t, T.s5, T.s6 + 0.5, 40, 0);
+  scene($('s6'), t, T.s6, T.s7); pan('pF', t, T.s6, T.s7 + 0.5, 0, -30, 0.07);
+
+  // 7. Chatmule in the browser: the sample chat, and the popup when the name is spoken. Line 8: the ring visits the five file formats.
+  scene($('s7'), t, T.s7, T.s8);
+  const nm = word(7, /Chatmule/).start, pp = out(ramp(t, nm - 0.1, nm + 0.35));
+  $('pop').style.opacity = ease(ramp(t, nm - 0.1, nm + 0.2)); $('pop').style.transform = `translateY(${50 * (1 - pp)}px)`;
+  $('s7').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6)))}px)`;
+  const a8 = W.find(w => w.line === 8).start, b8 = L[8].end + 0.15, k = 520 / 680;
+  const BOX = [[36, 376], [244, 376], [452, 376], [36, 516], [244, 516]], step = (b8 - a8) / BOX.length, f = Math.floor((t - a8) / step);
+  if (t >= a8 && t < b8 && f >= 0 && f < BOX.length) {
+    const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
+    Object.assign($('ring').style, { left: 524 + x * k - 8 + 'px', top: 1010 + y * k - 8 + 'px', width: 192 * k + 16 + 'px', height: (y > 400 ? 136 : 122) * k + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
+  } else $('ring').style.opacity = 0;
+
+  // 8. The envelope handed over the fence, then the note in Obsidian.
+  scene($('s8'), t, T.s8, T.s9); pan('pG', t, T.s8, T.s9 + 0.5, 0, -40);
+  const ob = word(9, /Obsidian/).start, oi = out(ramp(t, ob - 0.05, ob + 0.4));
+  $('win2').style.opacity = ease(ramp(t, ob - 0.05, ob + 0.25)); $('pG').style.filter = `blur(${10 * oi}px) brightness(${1 - 0.15 * oi})`;  // the note takes the picture's place, so it never covers the mule's face $('win2').style.transform = `translateY(${60 * (1 - oi)}px) rotate(${-1.5 * (1 - oi)}deg)`;
+
+  // 9. The mule walks into the sunset, as in film 1.
+  scene($('s9'), t, T.s9, null);
+  pan('sunset', t, T.s9, END, -990, -1290, 0); pan('far', t, T.s9, END, -990, -1290, 0);
+  $('far').style.opacity = ease(ramp(t, LIFT + 1.3, LIFT + 3.1));
+  const u = W.find(w => /circuitgarden/.test(w.word)), ug = G.find(g => g.url);
+  $('url').style.opacity = ease(ramp(t, u.start - 0.08, u.start + 0.14)) * (1 - ease(ramp(t, ug.end - 0.1, ug.end)));
+  $('url').style.transform = `translateY(${14 * (1 - out(ramp(t, u.start - 0.08, u.start + 0.2)))}px)`;
+  [...$('url').firstChild.children].forEach((b, i) => { const p = u.parts[i], nx = u.parts[i + 1], on = t >= p.start - 0.03 && t < (nx ? nx.start - 0.03 : u.end);
+    b.style.opacity = t >= p.start - 0.03 ? 1 : 0.5; b.style.color = on ? '#ffd24a' : ''; b.style.transform = `scale(${1 + 0.07 * Math.sin(ramp(t, p.start - 0.03, p.start + 0.3) * Math.PI)})`; });
+  $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
+  $('stamp').style.opacity = clamp(ramp(t, LIFT - 0.2, LIFT - 0.08)); $('stamp').style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(ramp(t, LIFT - 0.2, LIFT))})`;
+
+  const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);
+  if (!gr || gr.url) { cap.innerHTML = ''; cap.g = null; return; }
+  cap.style.top = (gr.line >= 10 ? 625 : 300) + 'px';
+  if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
+  lit(cap.firstChild, [...cap.firstChild.querySelectorAll('.w')], gr.words, gr.end, t);
+  const e = ramp(t, gr.start, gr.start + 0.14); cap.style.opacity = ease(e); cap.style.transform = `translateY(${10 * (1 - out(e))}px)`;
+}
+if (location.search.includes('preview')) (async () => {
+  const j = u => fetch(u).then(r => r.json()), V = '../voice/takes/adam/';
+  const [words, lines, cues] = await Promise.all([j(V + 'words.json'), j(V + 'lines.json'), j('../audio/cues.json')]);
+  setup(words, lines, cues.end, cues.lift);
+  document.documentElement.style.cssText = 'width:auto;height:auto;background:#222'; document.body.style.cssText = 'width:auto;height:auto;background:#222;overflow:hidden';
+  const fit = () => { const k = Math.max(0.05, Math.min(innerWidth / 1080, (innerHeight - 70) / 1920));
+    Object.assign($('stage').style, { transform: `scale(${k})`, transformOrigin: '0 0', marginLeft: (innerWidth - 1080 * k) / 2 + 'px' }); };
+  fit(); addEventListener('resize', fit); setTimeout(fit, 300);
+  const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:60px;display:flex;gap:12px;align-items:center;padding:0 16px;background:#111;color:#eee;font:15px system-ui;z-index:99';
+  bar.innerHTML = `<button id="pp" style="font:15px system-ui;padding:6px 14px">Play</button><input id="seek" type="range" min="0" max="${cues.end}" step="0.01" value="0" style="flex:1"><span id="clock" style="width:70px">0.00 s</span>`;
+  document.body.append(bar);
+  const au = new Audio('../audio/mix.wav'), seek = $('seek');
+  $('pp').onclick = () => { au.paused ? au.play() : au.pause(); $('pp').textContent = au.paused ? 'Play' : 'Pause'; };
+  seek.oninput = () => { au.currentTime = +seek.value; };
+  (function loop() { const t = au.currentTime; draw(t); if (!au.paused) seek.value = t; $('clock').textContent = t.toFixed(2) + ' s'; requestAnimationFrame(loop); })();
+})();
+</script>

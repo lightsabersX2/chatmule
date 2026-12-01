@@ -1,0 +1,120 @@
+"""Chatmule film 2 (sharing a chat): mixes the voice-over, the song and the sound effects into sharing/audio/mix.wav. Never plays audio.
+  <voicelab>/.venv/bin/python -I sharing/build/mix.py     (run from the video folder)
+The song is cut as in film 1 (song 0-9.15 s, then from 55.125 s), and the two bars from 55.125 to 59.45 s play twice: the
+song repeats them almost exactly (onsets correlate 0.82 at a 4.325 s lag). The full section therefore lands at LIFT = 30.786 s,
+just after the voice ends at 30.6 s.
+"""
+import json, subprocess
+from pathlib import Path
+import numpy as np
+
+R, CUT_A, CUT_B, BARS2 = 48000, 9.150, 55.125, 4.325
+LIFT = CUT_A + BARS2 + (72.436 - CUT_B); END = round(LIFT + 8.04, 2)  # the same 8 s after the lift as film 1
+V = Path("sharing/voice/takes/adam"); OUT = Path("sharing/audio"); OUT.mkdir(exist_ok=True); words = json.loads((V / "words.json").read_text())
+
+
+def load(path, mono=False):
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-ac", "2", "-ar", str(R), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).copy()
+    return a.mean(axis=1, keepdims=True).repeat(2, axis=1) if mono else a
+
+
+def rms(a): return float(np.sqrt((a ** 2).mean()) + 1e-9)
+def db(x): return 10 ** (x / 20)
+def fade(a, i=0.01, o=0.05):
+    a = a.copy(); ni, no = int(i * R), int(o * R)
+    if ni: a[:ni] *= np.linspace(0, 1, ni)[:, None]
+    if no: a[-no:] *= np.linspace(1, 0, no)[:, None]
+    return a
+
+
+mix = np.zeros((int(END * R), 2), np.float32)
+def put(a, at, gain=1.0):
+    i = int(at * R); a = a[:max(0, len(mix) - i)]; mix[i:i + len(a)] += a * gain
+
+
+def tame_bursts(v, flag=12.5, to=11.0, most=8.0):
+    """The "ch" in chat and the "G" in Gemini hit 5 to 9 dB harder above 2.5 kHz than the voice's "s" sounds and crack on phone
+    speakers (Adam, 2026-11-30). Only the 2.5-9 kHz band of those word onsets is turned down: onsets more than `flag` dB above the typical onset go down to `to` dB above it."""
+    x = v[:, 0].astype(np.float64); f = np.fft.rfftfreq(len(x), 1 / R); X = np.fft.rfft(x)
+    hi = np.fft.irfft(X * ((f > 2500) & (f < 9000)), len(x)); n, hop = int(0.03 * R), int(0.005 * R)
+    lev = lambda k: 10 * np.log10((hi[k:k + n] ** 2).sum() + 1e-12)
+    peaks = []
+    for w in words:
+        i = int((w["start"] - 0.06) * R); k = max(range(i, i + int(0.2 * R), hop), key=lev); peaks.append((lev(k), k))
+    mid = np.median([p for p, _ in peaks]); limit = mid + to; gain = np.ones(len(x))
+    for p, k in peaks:
+        if p <= mid + flag: continue
+        g = 10 ** (-min(p - limit, most) / 20); a, b, r = k - int(0.03 * R), k + n + int(0.03 * R), int(0.015 * R)
+        env = np.ones(len(x)); env[a:b] = g; env[a - r:a] = np.linspace(1, g, r); env[b:b + r] = np.linspace(g, 1, r); gain = np.minimum(gain, env)
+        print(f"burst at {k / R:.2f} s ({[w['word'] for w in words if abs(w['start'] + 0.07 - k / R) < 0.13][0]}) turned down {min(p - limit, most):.1f} dB")
+    y = (x - hi + hi * gain).astype(np.float32)
+    return np.stack([y, y], axis=1)
+
+
+# Voice: the level every other sound is set against.
+vo = tame_bursts(load(V / "vo.wav", mono=True)); loud = np.abs(vo[:, 0]) > 0.02; VOICE = rms(vo[loud]); put(vo, 0)
+voice_end = max(w["end"] for w in words)
+
+# Song: one cut on the bar, 30 ms crossfade, then a level that rises when the voice has finished.
+song = load("audio/music/positive_sound-spaghetti-western-491538.mp3")
+x = int(0.03 * R); music = np.zeros_like(mix); pos = 0
+for s0, s1 in ((0, CUT_A), (CUT_B, CUT_B + BARS2), (CUT_B, CUT_B + END)):  # 30 ms crossfade at each cut
+    p = song[int(s0 * R):int(s1 * R) + x].copy()
+    if s0: p[:x] *= np.linspace(0, 1, x)[:, None]
+    p[-x:] *= np.linspace(1, 0, x)[:, None]; p = p[:len(music) - pos]; music[pos:pos + len(p)] += p; pos += len(p) - x
+    if pos >= len(music): break
+bed = VOICE * db(-15) / rms(music[int(1.2 * R):int(voice_end * R)]); full = VOICE * db(-3.5) / rms(music[int(LIFT * R):int((LIFT + 6) * R)])
+t = np.arange(len(music)) / R
+g = np.interp(t, [0, voice_end - 0.15, LIFT + 0.05, END - 1.7, END - 0.1, END], [bed, bed, full, full, 0, 0])
+mix += music * g[:, None]
+
+
+def sfx(name, start=0.0, dur=None, trim=True):
+    a = load(f"audio/sfx/{name}.mp3"); a = a[int(start * R):]
+    if trim:  # start at the first sound, 5 ms before it passes a tenth of the peak
+        k = np.argmax(np.abs(a).max(axis=1) > 0.1 * np.abs(a).max()); a = a[max(0, k - int(0.005 * R)):]
+    return a[:int(dur * R)] if dur else a
+
+
+def level(a, rel):  # peak-loudness match: the loudest 100 ms sits rel dB from the voice
+    n = int(0.1 * R); pk = max(rms(a[i:i + n]) for i in range(0, max(1, len(a) - n), n // 2))
+    return VOICE * db(rel) / pk
+
+
+first = lambda n, rx=None: next(w for w in words if w["line"] == n and (rx is None or rx in w["word"]))["start"]
+last = lambda n: [w for w in words if w["line"] == n][-1]["start"]
+cues = []
+def cue(name, at, rel, a): put(a, at, level(a, rel)); cues.append((round(at, 2), name, rel))
+
+first_w = lambda n, rx: next(w for w in words if w["line"] == n and rx in w["word"])["start"]
+# 1. Post office: a quiet desert wind under the opening.
+cue("wind-desert", 0, -20, fade(sfx("wind-desert", 4, 4.0, trim=False), 0.3, 1.8))
+# 2-3. The sheet goes up on the board with a knock, and the copies rustle away in the wind.
+cue("stamp", first_w(2, "link") + 0.05, -13, fade(sfx("stamp", dur=0.5), 0, 0.2))
+cue("paper-rustle", first(3) + 0.6, -18, fade(sfx("paper-rustle", dur=2.4), 0.2, 0.9))
+cue("wind-cactus", first(3), -22, fade(sfx("wind-cactus", dur=2.8, trim=False), 0.4, 1.0))
+# 5-6. Waiting at the stop, then the crate lands with a thud and spills paper.
+cue("hooves-clop", first_w(6, "Later") - 0.1, -21, fade(sfx("hooves-clop", dur=1.6), 0.2, 0.8))
+cue("stamp", first_w(6, "zip") - 0.04, -8, fade(sfx("stamp", dur=0.7), 0, 0.25))
+cue("paper-rustle", first_w(6, "zip") + 0.15, -15, fade(sfx("paper-rustle", dur=1.6), 0, 0.7))
+# 7-9. The popup opens with a click, a page for the PDF, a bell when the note is in Obsidian.
+cue("click", first_w(7, "Chatmule") - 0.08, -12, fade(sfx("click", dur=0.25), 0, 0.05))
+cue("page-turn", first_w(9, "PDF") + 0.05, -14, fade(sfx("page-turn", dur=0.9), 0, 0.2))
+cue("bell", first_w(9, "Obsidian") + 0.5, -15, fade(sfx("bell", dur=1.6), 0, 0.9))
+# The stamp lands as the song lifts, and the mule answers.
+cue("stamp", LIFT - 0.03, -7, fade(sfx("stamp", dur=0.7), 0, 0.2))
+cue("mule", LIFT + 0.55, -4, fade(sfx("mule"), 0, 0.15))
+
+peak = np.abs(mix).max(); mix *= min(1, 0.95 / peak)
+raw = mix.astype(np.float32).tobytes()
+# Two passes: measure the loudness, then set it to -14 LUFS with a limiter that keeps the true peak under -1 dB.
+def lufs(args, data=None):
+    err = subprocess.run(["ffmpeg", "-nostdin", "-v", "info", "-nostats"] + args + ["-af", "ebur128", "-f", "null", "-"], input=data, capture_output=True).stderr.decode()
+    return float(err.split("I:")[-1].split("LUFS")[0])
+src = ["-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-"]
+gain = -14 - lufs(src, raw)
+subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error"] + src + ["-af", f"volume={gain:.2f}dB,alimiter=limit=0.72:attack=3:release=60:level=0", "-ar", str(R), str(OUT / "mix.wav")], input=raw, check=True)
+print("loudness now", lufs(["-i", str(OUT / "mix.wav")]), "LUFS")
+(OUT / "cues.json").write_text(json.dumps(dict(end=END, lift=round(LIFT, 3), voice_end=voice_end, cues=sorted(cues)), indent=1))
+print("LIFT", round(LIFT, 3), "voice ends", voice_end, "peak before limit", round(float(peak), 2)); [print(c) for c in sorted(cues)]
