@@ -12,3 +12,4 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: npm test
       - run: npm run test:release
+      # Full E2E and native acceptance run via npm run test:acceptance on a Mac.

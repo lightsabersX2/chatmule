@@ -65,8 +65,8 @@ const server = https.createServer({ key: fs.readFileSync(path.join(tmp, 'k.pem')
     res.end(fs.readFileSync(path.join(__dirname, 'fixtures', 'chatgpt-shot.html'), 'utf8').replace('__IMG__', 'https://images.test:' + serverPort + '/p.png'));
     return;
   }
-  const f = path.join(__dirname, 'fixtures', req.url.startsWith('/virtual') ? 'chatgpt-virtual.html' : req.url.startsWith('/components') ? 'chatgpt-components.html' : req.url.startsWith('/cards') ? 'chatgpt-cards.html' :
-    req.headers.host.startsWith('claude') ? 'claude.html' : 'chatgpt.html');
+  const f = path.join(__dirname, 'fixtures', req.url.startsWith('/mounted') ? 'chatgpt-mounted-history.html' : req.url.startsWith('/virtual') ? 'chatgpt-virtual.html' : req.url.startsWith('/components') ? 'chatgpt-components.html' : req.url.startsWith('/cards') ? 'chatgpt-cards.html' :
+    req.headers.host.startsWith('gemini.google.com') ? 'gemini.html' : req.headers.host.startsWith('www.google.com') ? 'google-ai.html' : req.headers.host.startsWith('claude') ? 'claude.html' : 'chatgpt.html');
   const h = { 'content-type': 'text/html' };
   if (req.url.startsWith('/csp')) h['content-security-policy'] = "default-src 'none'; script-src 'self'; style-src 'self'; require-trusted-types-for 'script'";
   res.writeHead(200, h);
@@ -84,7 +84,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--user-data-dir=' + path.join(tmp, 'profile'), '--remote-debugging-port=' + DEBUG_PORT,
     '--load-extension=' + ext, '--disable-features=DisableLoadExtensionCommandLineSwitch,HttpsUpgrades',
-    '--ignore-certificate-errors', '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP chatgpt.com 127.0.0.1, MAP claude.ai 127.0.0.1, MAP images.test 127.0.0.1, MAP * ~NOTFOUND', 'about:blank'], { stdio: 'ignore' });
+    '--ignore-certificate-errors', '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP chatgpt.com 127.0.0.1, MAP claude.ai 127.0.0.1, MAP gemini.google.com 127.0.0.1, MAP www.google.com 127.0.0.1, MAP images.test 127.0.0.1, MAP * ~NOTFOUND', 'about:blank'], { stdio: 'ignore' });
   let ws, id = 0;
   const pending = new Map();
   try {
@@ -211,13 +211,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await close(pop);
       pop = await reopen();
       check('long chat: reopening does not cache or reload full conversation', !/80 messages found/.test(await state(pop)) && await geometry() === start);
+      check('selection: unavailable saved messages are counted and only mounted selections are checked',
+        await ev(pop, "/73 of 79 saved selections could not be restored in this view/.test(selectionStatus.textContent) && document.querySelectorAll('#list input:checked').length === 6"));
       const stored = await ev(helper, "chrome.storage.session.get(null).then(r=>Object.values(r).every(v=>v && Array.isArray(v.anchor) && !Object.hasOwn(v,'model')))");
       check('long chat: session state carries identifiers and choices only', stored === true);
       await close(pop);
       await ev(page, "window.fixtureBranch = 'Changed message on the same route'");
       await sleep(100);
       pop = await reopen();
-      check('same-document changed message never restores previous selection', await ev(pop, "picker.hidden && chooseToggle.textContent === 'Choose messages'"));
+      check('same-document changed message never restores previous selection', await ev(pop, "!picker.hidden && chooseToggle.textContent.startsWith('0 of ') && /could not be matched/.test(selectionStatus.textContent)"));
       await ev(page, "window.fixtureBranch = ''");
       await close(pop);
       await ev(page, "history.pushState(null,'','/virtual?other-conversation')");
@@ -228,6 +230,65 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(600);
       check('export rejects a document whose route changed after reading', /conversation changed/.test(await state(pop)));
       await close(pop);
+    }
+    {
+      const helper = await open('chrome-extension://' + extId + '/options/options.html');
+      const mounted = async mode => {
+        const fixture = 'https://chatgpt.com:' + port + '/mounted?mode=' + mode;
+        const page = await open(fixture);
+        await sleep(600);
+        const tabId = await ev(helper, 'chrome.tabs.query({}).then(t => t.find(tab => tab.url === ' + JSON.stringify(fixture) + ').id)');
+        const popup = await open('chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId);
+        await send('Target.activateTarget', { targetId: page.targetId });
+        await sleep(700);
+        const click = id => ev(popup, 'document.getElementById(' + JSON.stringify(id) + ').click()');
+        if (mode === 'grow') {
+          await click('chooseToggle');
+          await ev(popup, "Array.from(document.querySelectorAll('#list input')).slice(1).forEach(b=>b.checked=false);document.querySelector('#list input').dispatchEvent(new Event('change',{bubbles:true}))");
+        }
+        await click('load');
+        return { page, popup };
+      };
+      // Run the fixture variants together so the site's settle delay is shared.
+      const fixtures = new Map();
+      for (const mode of ['grow', 'edit', 'branch', 'duplicate', 'navigate']) fixtures.set(mode, await mounted(mode));
+      for (const [mode, { page, popup }] of fixtures) {
+        const state = () => ev(popup, "({status: document.getElementById('status').textContent, busy: load.textContent === 'Stop' && !buttons.hidden})");
+        let value;
+        for (let i = 0; i < 80; i++) {
+          value = await state();
+          if (value && !value.busy) break;
+          await sleep(250);
+        }
+        if (mode === 'grow') {
+          check('mounted history: the original four messages remain and four older messages are accepted', /8 messages found/.test(value?.status) &&
+            await ev(page, "document.querySelectorAll('[data-content-search-turn-key]').length") === 4);
+          check('mounted history: selection survives prepending older messages',
+            await ev(popup, "document.querySelectorAll('#list input:checked').length === 1 && document.querySelector('#list input:checked').parentNode.textContent.includes('Synthetic question 3')"));
+          await ev(popup, "document.querySelector('[data-action=markdown]').click()");
+          await sleep(600);
+          check('mounted history: refreshed witness permits export of the selected message', /Download requested/.test(await ev(popup, "notice.textContent")));
+        } else {
+          check('mounted history: rejects ' + mode, /conversation changed/i.test(value?.status));
+        }
+        await send('Target.closeTarget', { targetId: popup.targetId });
+        await send('Target.closeTarget', { targetId: page.targetId });
+      }
+      for (const [label, address] of [
+        ['Gemini', 'https://gemini.google.com:' + port + '/app/fixture'],
+        ['Google AI Mode', 'https://www.google.com:' + port + '/search?q=fixture&udm=50']
+      ]) {
+        const page = await open(address);
+        await sleep(700);
+        const tabId = await ev(helper, 'chrome.tabs.query({}).then(t => t.find(tab => tab.url === ' + JSON.stringify(address) + ').id)');
+        const popup = await open('chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId);
+        await sleep(700);
+        check('selection: ' + label + ' explains that choices are available only in the open popup', await ev(popup,
+          "/while this popup is open/.test(selectionStatus.textContent) && !buttons.hidden"));
+        await send('Target.closeTarget', { targetId: popup.targetId });
+        await send('Target.closeTarget', { targetId: page.targetId });
+      }
+      await send('Target.closeTarget', { targetId: helper.targetId });
     }
     // Settings page, choosing messages, and pictures of the popup and the settings page.
     {

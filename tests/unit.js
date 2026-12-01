@@ -177,5 +177,19 @@ t('ordinary Markdown syntax pasted into a message stays literal', () => {
     assert.ok(result.includes(String.raw`\[\[A note\]\]`));
   }
 });
+t('adjacent punctuation, empty inline nodes and passive links compose as text and links', () => {
+  const link = { t: 'a', href: 'https://example.test/illustration', c: [T('Illustration')] };
+  const lines = [
+    P(T('!'), link),
+    P(T('A literal '), T('!'), { t: 'i', c: [] }, link),
+    P(T('!'), { t: 'img', src: link.href, alt: 'Illustration' })
+  ];
+  const sample = { ...model, turns: [{ role: 'assistant', blocks: lines }] };
+  for (const result of [F.markdown(sample), F.obsidian(sample)]) {
+    assert.ok(result.includes(String.raw`\![Illustration](https://example.test/illustration)`));
+    assert.ok(result.includes(String.raw`A literal \![Illustration](https://example.test/illustration)`));
+    assert.ok(result.includes(String.raw`\![Image: Illustration](https://example.test/illustration)`));
+  }
+});
 console.log('Unit tests passed (' + n + ')');
 

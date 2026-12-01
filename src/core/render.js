@@ -24,10 +24,12 @@
   /* Markdown                                                            */
   /* ------------------------------------------------------------------ */
 
+  // Text and markup are emitted separately. A literal ! must stay text
+  // even when a following inline node emits the opening bracket of a link.
   function mdEscape(s) {
     return s
       .replace(/\\/g, '\\\\')
-      .replace(/([`*\[\]$~])/g, '\\$1')
+      .replace(/([!`*\[\]$~])/g, '\\$1')
       .replace(/(^|[^A-Za-z0-9])_|_(?![A-Za-z0-9])/g, function (m) { return m.replace('_', '\\_'); })
       .replace(/%{2,}/g, function (run) { return run.replace(/%/g, '\\%'); })
       .replace(/</g, '\\<');

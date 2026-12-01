@@ -334,28 +334,56 @@
     return result;
   };
 
-  // Witness for the currently mounted conversation. The popup retains the
-  // digest only. A changed route, visible branch, or edit requires a fresh read.
+  async function witnessDigest(value) {
+    var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
+    return Array.from(new Uint8Array(bytes), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  // Keep the exact bounded snapshot for export and the ordered, keyed
+  // anchors for a read that mounts older messages ahead of that snapshot.
   CE.conversationWitness = async function (doc, loc) {
     var site = CE.findSite(loc.hostname, loc);
     if (!site || !loc.href || loc.href.length > 4096) return null;
     var found = site.extract(doc);
-    var fragments = [], length = 0;
+    var context = [site.id, loc.href, String(found.title || '').slice(0, 240)];
+    var fragments = [], keys = new Set(), keyable = true, length = 0;
     for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
       var item = found.items[i];
       if (!item.el || !CE.dom.fitsMessage(item.el)) {
         fragments.push([item.key, item.role, null]);
+        keyable = false;
         break;
       }
-      var text = item.el.textContent || '';
-      if (text.length > MAX_MODEL - length) break;
-      length += text.length;
-      fragments.push([item.key, item.role, text]);
+      // Include authored links and picture sources, without hashing their
+      // presentation, lazy-loading state or surrounding page controls.
+      var links = Array.from(item.el.querySelectorAll('a[href],img[src]'), function (element) {
+        return [element.localName, element.getAttribute('href'), element.getAttribute('src'), element.getAttribute('alt')];
+      });
+      var fragment = [item.key, item.role, item.el.textContent || '', links];
+      var size = JSON.stringify(fragment).length;
+      if (size > MAX_MODEL - length) break;
+      length += size;
+      var key = JSON.stringify([item.key, item.role]);
+      if (!item.key || keys.has(key)) keyable = false;
+      keys.add(key);
+      fragments.push(fragment);
     }
-    var signature = JSON.stringify([loc.href, found.items.length, String(found.title || '').slice(0, 240), fragments]);
-    var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(signature));
-    return Array.from(new Uint8Array(bytes), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    var exact = await witnessDigest([context, found.items.length, fragments]);
+    if (!keyable || !fragments.length || fragments.length !== found.items.length) return { exact: exact };
+    return {
+      exact: exact,
+      context: await witnessDigest(context),
+      anchors: await Promise.all(fragments.map(witnessDigest))
+    };
   };
+
+  function sameWithOlderHistory(before, after) {
+    if (!before || !after) return false;
+    if (before.exact === after.exact) return true;
+    if (!before.anchors || !after.anchors || before.context !== after.context) return false;
+    var offset = after.anchors.length - before.anchors.length;
+    return offset > 0 && before.anchors.every(function (anchor, i) { return anchor === after.anchors[offset + i]; });
+  }
 
   // The popup targets a single document and authorizes one read through this port.
   CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
@@ -365,7 +393,8 @@
       if (result.ok) result.witness = await CE.conversationWitness(document, location);
       return result;
     }
-    if (!witness || witness !== await CE.conversationWitness(document, location) || location.href !== expectedUrl) return changed();
+    var before = await CE.conversationWitness(document, location);
+    if (!sameWithOlderHistory(witness, before) || location.href !== expectedUrl) return changed();
     var port = chrome.runtime.connect({ name: 'chatmule:' + owner });
     var connected = true, lastAnswer = Date.now(), stop = false;
     port.onMessage.addListener(function (message) {
@@ -385,6 +414,8 @@
     // Allow the site's mounted list to update after restoring its scroll position.
     await sleep(450);
     var restored = await CE.conversationWitness(document, location);
-    return restored === witness ? out : changed();
+    if (location.href !== expectedUrl || !sameWithOlderHistory(before, restored)) return changed();
+    out.witness = restored;
+    return out;
   };
 })(globalThis);

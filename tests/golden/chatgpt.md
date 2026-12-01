@@ -55,7 +55,7 @@ Bad link: click and \[image: chart\] and [Image: diagram](https://chatgpt.com/im
 
 ## You
 
-Thanks!
+Thanks\!
 
 ---
 

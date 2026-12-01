@@ -1,7 +1,7 @@
 import ApplicationServices
 import Foundation
 
-guard CommandLine.arguments.count == 2, let pid = Int32(CommandLine.arguments[1]), AXIsProcessTrusted() else {
+guard (2...3).contains(CommandLine.arguments.count), let pid = Int32(CommandLine.arguments[1]), AXIsProcessTrusted() else {
     FileHandle.standardError.write(Data("Accessibility permission unavailable\n".utf8))
     exit(2)
 }
@@ -11,17 +11,22 @@ func read<T>(_ node: AXUIElement, _ key: String, as type: T.Type) -> T? {
     return value as? T
 }
 let app = AXUIElementCreateApplication(pid)
+let external = CommandLine.arguments.last == "obsidian"
 var hit = false
 func scan(_ node: AXUIElement, _ depth: Int) {
     if depth > 12 || hit { return }
     let role = read(node, kAXRoleAttribute, as: String.self) ?? ""
     if role == "AXWebArea" { return }
     let labels = [kAXTitleAttribute, kAXDescriptionAttribute, kAXHelpAttribute].compactMap { read(node, $0, as: String.self) }
-    if role == "AXPopUpButton" && labels.contains(where: {
+    let toolbarButton = !external && role == "AXPopUpButton" && labels.contains {
         $0.split(separator: "\n").first == "Export this chat"
-    }) {
+    }
+    let externalButton = external && role == "AXButton" && labels.contains {
+        $0 == "Open Obsidian" || $0 == "Open Obsidian.app"
+    }
+    if toolbarButton || externalButton {
         let code = AXUIElementPerformAction(node, kAXPressAction as CFString)
-        print("AXPress on Chatmule toolbar action", code.rawValue)
+        print(external ? "AXPress on Open Obsidian" : "AXPress on Chatmule toolbar action", code.rawValue)
         hit = code == .success
         return
     }

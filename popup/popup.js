@@ -9,6 +9,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $('status'), notice = $('notice'), buttons = $('buttons'), picker = $('picker'), list = $('list');
   var settings, tabId, documentId, url, witness, model, stateKey, anchor = [], ids = [], savedIds = null;
+  var restoreMismatch = false;
   var chosen = null, stopped = false, loading = false, canLoadMore = false, read, checking = false;
   var pdf = new Map();
 
@@ -22,7 +23,17 @@
     $('load').textContent = loading ? 'Stop' : 'Load older messages';
     $('load').disabled = !!(read && read.stop);
     buttons.querySelectorAll('button').forEach(function (b) { b.disabled = !n || checking; });
-    if (!n) say(savedIds && savedIds.length ? 'Selected messages are outside this view. Load older messages or select again.' : 'Select a message to export.');
+    var unavailable = savedIds ? savedIds.filter(function (id) { return !ids.includes(id); }).length : 0;
+    var stateMessage = '';
+    if (unavailable) {
+      stateMessage = unavailable + ' of ' + savedIds.length + ' saved selections could not be restored in this view. Only checked messages will be exported.';
+    } else if (restoreMismatch) {
+      stateMessage = 'The previous selection could not be matched. Choose messages again.';
+    } else if (anchor.includes(null)) {
+      stateMessage = 'Message choices are available while this popup is open.';
+    }
+    $('selectionStatus').textContent = stateMessage;
+    if (!n && !unavailable) say('Select a message to export.');
   }
 
   async function digest(text) {
@@ -44,7 +55,11 @@
     return result.map(function (id) { return id && counts.get(id) === 1 ? id : null; });
   }
 
-  function equal(a, b) { return a.length === b.length && a.every(function (id, index) { return id !== null && id === b[index]; }); }
+  function matchesSavedView(saved, current) {
+    var offset = current.length - saved.length;
+    return offset >= 0 && saved.length > 0 && !current.includes(null) &&
+      saved.every(function (id, i) { return id === current[offset + i]; });
+  }
 
   function writeState() {
     if (!stateKey || !anchor.length || anchor.includes(null)) return;
@@ -85,6 +100,7 @@
   }
 
   function selectionChanged() {
+    restoreMismatch = false;
     var boxes = Array.from(list.querySelectorAll('input'));
     chosen = new Set(boxes.flatMap(function (box, i) { return box.checked ? [i] : []; }));
     var visible = new Set(ids);
@@ -154,6 +170,7 @@
       var out = await run('all', job.id);
       if (!out || !out.ok) { fail(out && out.error || 'Reopen Chatmule to read this conversation again.'); return; }
       var nextIds = await identities(out.model);
+      witness = out.witness;
       if (anchor.length && !anchor.includes(null) && !anchor.every(function (id) { return nextIds.includes(id); })) {
         if (out.model.coverage === 'stopped' || out.model.coverage === 'limited') {
           model.coverage = out.model.coverage;
@@ -249,7 +266,7 @@
     update();
     try {
       var current = await execute(function () { return globalThis.ChatExport.conversationWitness(document, location); }, []);
-      if (!witness || current !== witness) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
+      if (!witness || !current || current.exact !== witness.exact) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
       var m = chosen ? f.pick(model, Array.from(chosen)) : model;
       if (action === 'markdown') download(f.markdown(m, settings), f.filename(m, 'md', settings), 'text/markdown');
       else if (action === 'json') download(f.json(m, settings), f.filename(m, 'json', settings), 'application/json');
@@ -271,6 +288,7 @@
   $('load').addEventListener('click', loadOlder);
   $('chooseToggle').addEventListener('click', function () { setExpanded(picker.hidden); writeState(); });
   $('all').addEventListener('click', function () {
+    restoreMismatch = false;
     chosen = savedIds = null;
     say('');
     fillList();
@@ -283,6 +301,7 @@
     selectionChanged();
   });
   $('reset').addEventListener('click', function () {
+    restoreMismatch = false;
     savedIds = chosen = null;
     stopped = false;
     setExpanded(false);
@@ -322,12 +341,16 @@
       var expired = older.filter(function (key, i) { return i >= 31 || now - entries[key].at > 86400000; });
       if (stored && now - stored.at > 86400000) { expired.push(stateKey); stored = null; }
       if (expired.length) chrome.storage.session.remove(expired).catch(function () {});
-      if (stored && Array.isArray(stored.anchor) && equal(anchor, stored.anchor) &&
+      if (stored && Array.isArray(stored.anchor) && matchesSavedView(stored.anchor, anchor) &&
           (stored.selected === null || Array.isArray(stored.selected))) {
         savedIds = stored.selected;
         stopped = stored.stopped === true;
         restoreSelection();
         setExpanded(stored.expanded === true);
+      } else if (stored && Array.isArray(stored.selected)) {
+        restoreMismatch = true;
+        chosen = new Set();
+        setExpanded(true);
       }
       canLoadMore = out.canLoadMore;
       $('title').textContent = model.title;
