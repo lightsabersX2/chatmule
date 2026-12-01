@@ -12,6 +12,8 @@
   /* The ChatGPT pictures are 2:3; at full frame height they are 1280 px wide, so each one can drift sideways. */
   .pic{position:absolute;top:0;left:-100px;width:1280px;height:1920px;max-width:none}
   .shot{position:absolute;border-radius:26px}
+  #ziptag{position:absolute;left:787px;top:1010px;transform:translate(-50%,-50%) rotate(-6deg);background:var(--paper);color:var(--rust);border:7px solid var(--rust);border-radius:12px;
+    font:800 92px/1 var(--caps);letter-spacing:.06em;padding:12px 26px 16px;box-shadow:6px 7px 0 rgba(42,38,34,.55)}
   #ring{position:absolute;border:8px solid var(--mustard);border-radius:22px;opacity:0;box-shadow:0 0 0 6px rgba(226,168,62,.35);z-index:3}
   .plate{display:inline-block;position:relative;background:var(--paper);border:5px solid var(--ink);border-radius:24px;box-shadow:7px 8px 0 var(--ink);padding:10px 22px 14px}
   .w{display:inline-block;position:relative;z-index:1;padding:2px 18px 6px;margin:0 -5px;border-radius:14px}
@@ -34,7 +36,9 @@
   <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd.png" alt=""></div>
   <div class="scene" id="s4"><img class="pic" id="pD" src="../art/chatmule-film2-D-empty-drawer.png" alt=""></div>
   <div class="scene" id="s5"><img class="pic" id="pE" src="../art/chatmule-film2-E-stagecoach-stop.png" alt=""></div>
-  <div class="scene" id="s6"><img class="pic" id="pF" src="../art/chatmule-film2-F-crate.png" alt=""></div>
+  <div class="scene" id="s6"><div class="pic" id="pF"><img src="../art/chatmule-film2-F-crate.png" style="width:100%;height:100%" alt="">
+    <!-- A painted-on label, so the crate reads as the zip from the email. It sits on the crate front (x 630, y 830 in the 1024 px picture). -->
+    <span id="ziptag">.zip</span></div></div>
   <div class="scene" id="s7">
     <img class="pic" id="pE2" src="../art/chatmule-film2-E-stagecoach-stop.png" alt="" style="filter:blur(10px) brightness(.85)">
     <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:560px;width:770px" alt="">
@@ -135,7 +139,8 @@ function draw(t) {
   // 4. The empty drawer. 5. Waiting at the stagecoach stop. 6. The crate.
   scene($('s4'), t, T.s4, T.s5); pan('pD', t, T.s4, T.s5 + 0.5, -20, 20);
   scene($('s5'), t, T.s5, T.s6); pan('pE', t, T.s5, T.s6 + 0.5, 40, 0);
-  scene($('s6'), t, T.s6, T.s7); pan('pF', t, T.s6, T.s7 + 0.5, 0, -30, 0.07);
+  scene($('s6'), t, T.s6, T.s7); pan('pF', t, T.s6, T.s7 + 0.5, 60, 30, 0.04);  // starts 60 px right, so the mule at the left edge stays whole
+  const zp = word(6, /zip/).start; $('ziptag').style.opacity = ease(ramp(t, zp - 0.06, zp + 0.1)); $('ziptag').style.scale = 1.4 - 0.4 * out(ramp(t, zp - 0.06, zp + 0.2));
 
   // 7. Chatmule in the browser: the sample chat, and the popup when the name is spoken. Line 8: the ring visits the five file formats.
   scene($('s7'), t, T.s7, T.s8);
