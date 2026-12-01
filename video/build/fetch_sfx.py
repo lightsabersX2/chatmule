@@ -13,15 +13,24 @@ SOUNDS = {
     "wind-cactus": "felix.blume/sounds/156414", "wind-desert": "Proxima4/sounds/104320",
     "tumbleweed-road": "felix.blume/sounds/666249", "tumbleweed-grass": "felix.blume/sounds/667738",
     "click": "abstraktgeneriert/sounds/213004", "clicks": "joebro10/sounds/219318", "whoosh": "qubodup/sounds/60013",
+    # Film 2, draft 3: a sound for each scene and each object that moves.
+    "room-clock": "Yuval/sounds/211192", "paper-slide": "eyesonlegs/sounds/464302", "crowd": "DigestContent/sounds/444900",
+    "paper-fold": "XTYL33/sounds/68224", "throw": "bouncyballblue/sounds/534291", "crate": "anational/sounds/443958",
+    "rewind": "simplewave/sounds/372876", "mouse": "ChickenMan669/sounds/330899", "ding": "NoTomorrow12/sounds/700332",
+    "swing": "magnuswaker/sounds/523230", "nut": "gusgus26/sounds/121193", "creak": "Fenfright/sounds/759692",
+    "hammer": "180007/sounds/445520", "pop": "Qvantor/sounds/878245",
 }
+ONLY = sys.argv[2:]  # optional keys: fetch only these and keep the rest of sfx.json
 
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
 
 
-rows = []
+old = json.loads((OUT / "sfx.json").read_text()) if (OUT / "sfx.json").exists() else []
+rows = [r for r in old if ONLY and r["key"] not in ONLY]
 for key, path in SOUNDS.items():
+    if ONLY and key not in ONLY: continue
     url = f"https://freesound.org/people/{path}/"
     page = get(url).decode("utf-8", "ignore")
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))

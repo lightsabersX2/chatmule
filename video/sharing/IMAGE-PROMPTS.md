@@ -37,6 +37,16 @@ Small departures from the prompts: in E the mule looks at the viewer, not down t
 
 In the same chat, four edits gave the papers a meaning without words: B and C got a rust chain-link symbol on the sheet and on the blowing copies, A got two speech bubbles on the counter sheet, and F got a small speech bubble on every loose paper. Files: `art/chatmule-film2-B-notice-board-link.png`, `-C-crowd-link.png`, `-A-post-office-chat.png`, `-F-crate-chats.png`. B, C and F kept their composition; A came back as a new, closer picture. The first request for A got no answer and was sent again.
 
+## Draft 3 pictures, 2026-12-01
+
+In the same chat, two new pictures. Files `art/chatmule-film2-H-paper-plane.png` and `art/chatmule-film2-I-sledgehammer.png`, 1024 x 1536.
+
+**H. Paper plane.** A frontier main street seen from below. On the flat roof of a tall two-storey saloon a townsman throws a folded paper plane with a rust chain-link symbol on its wing; a woman in a long dress and bonnet waits in the street below with her arms raised. Calm plain street between 62 and 72 % of the height. ChatGPT added the mule watching from the left, which fits.
+
+**I. Sledgehammer.** Behind the post office the mule stands on his hind legs and swings a giant sledgehammer over his head at one tiny walnut on a tree stump. Face deadpan; the walnut and the face kept out of the caption band.
+
+The sign logo is not a ChatGPT edit: `art/logo-stamp.png` is the stamp-style logo cut from the asset sheet (`art/refs/mule-sheet.png`), laid on the blank sign in picture E.
+
 ## Checks for each picture before it goes in the film
 
 - The mule matches the sprite sheet: cap, badge, saddlebags, bedroll, eyes.

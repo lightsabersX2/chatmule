@@ -27,6 +27,17 @@ FILMS = {
         ("Chat Mule saves just the chat you have open, as a file.", "E2", 0.35),
         ("Make it a PDF, or send it to Obsidian.", "E2", 0.6),
     ],
+    # Draft 3 (Adam's notes 2026-12-01): a hook, "link" said less, his sledgehammer line. Lines 1, 2, 5, 9 and the call to action reuse earlier takes.
+    "sharing3": [
+        ("You wanted one chat. You got a zip of everything.", "E2", 0.5),
+        ("Rewind.", "E2", 0.4),
+        ("Now anyone with the link can read the chat, and pass it on.", "E2", 0.65),
+        ("And you still don't have a file.", "E2", 1.2),
+        ("Later, you get an email with a zip of your whole account.", "E2", 0.7),
+        ("That's a sledgehammer to crack a nut.", "E2", 0.9),
+        ("Instead, you install Chat Mule in Chrome or Brave.", "E2", 0.4),
+        ("Save it as a PDF, or straight to Obsidian.", "E2", 1.15),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)

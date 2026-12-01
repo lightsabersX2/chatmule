@@ -53,3 +53,34 @@ A fresh reviewer read the lines against `adam-english-writing`. Four lines chang
 - Line 6 said the email brings the zip and that it comes "days later". The email holds a link, and an export can take minutes or days.
 - Line 8 said "He" before the mule is named.
 - Line 9 said "keep" a third time, and "send it as a PDF" where Chatmule makes the PDF.
+
+## Draft 3, 2026-12-01 (Adam's notes on draft 2)
+
+The script now opens on a hook and says "link" less. Draft 2's lines 1, 2, 5 and 8 and the call to action keep their takes; the rest are new (`sharing3` in `voice/adam_lines.py`).
+
+| # | Spoken line | Picture |
+|---|---|---|
+| 1 | You wanted one chat. You got a zip of everything. | Hook: the crate lands on the road with a shake, ".zip" is stamped on it. |
+| 2 | Rewind. | The crate scrubs backwards under tape lines. |
+| 3 | You want to share one AI chat. | The post office counter (A). |
+| 4 | So you make a share link. | The sheet nailed to the board (B). |
+| 5 | Now anyone with the link can read the chat, and pass it on. | The crowd reads it (C); on "pass", a townsman throws it as a paper plane from a roof and a woman catches it (new picture H, the camera tilts down with the plane). |
+| 6 | And you still don't have a file. | The empty drawer (D). |
+| 7 | So you export your data instead. | The stop (E): a "Data controls" card, the pointer clicks Export, it says Requested. |
+| 8 | Later, you get an email with a zip of your whole account. | An email card ("Your data export is ready", export.zip), then on "zip" the crate again. |
+| 9 | That's a sledgehammer to crack a nut. | The mule swings a sledgehammer at a walnut (new picture I); punch in and shake on "crack". |
+| 10 | Instead, you install Chatmule in Chrome or Brave. | Back at the stop: a browser bar drops in, the Chatmule badge pops into it, and the blank sign gets the Chatmule stamp logo. |
+| 11 | Chatmule saves just the chat you have open, as a file. | The popup opens from the badge, the ring visits the formats, and on "as a file" the window folds into one file card (MD). |
+| 12 | Save it as a PDF, or straight to Obsidian. | The card flips to PDF, back to MD on "or", and flies into the Obsidian note. |
+| 13, 14 | The call to action, unchanged. | Sunset, wordmark, address pill, stamp, small print. |
+
+- Narration: the story plays in MEDIUM (atempo 0.9); the hook and the call to action in FAST (atempo 1.0). The modes are in `adam-video/references/craft-voice.md`.
+- Line 4 ended in "lin": the take was cut 80 ms after its last loud frame, which clipped the final "k". Takes now keep 160 ms (`TAIL` in `voice/join.py`).
+- The song plays its two intro bars four times and lifts at 39.44 s, after the voice ends at 39.14 s. The film is 46.94 s.
+- Line 8 says "an email with a zip". The email actually holds a download link to the zip; Adam asked for this wording, and the email card on screen shows the zip as a named file.
+- "Save it ... straight to Obsidian" follows the button's own name, Save to Obsidian (README).
+- The brand sits in one place in the story: the blank sign at the stop gets the stamp logo from the asset sheet (`art/logo-stamp.png`) at the moment Chatmule is installed. Before that the sign is blank on purpose.
+- Every caption plate rises in from 96 % with its words 35 ms apart and lifts out; cards, the bar and the file rise in and out. The address pill rises out of a mask and each part warms to gold as it is spoken, in place of draft 2's bounce.
+- The stamp sits between the wordmark and MID (top 700) at Adam's request. The sunset is larger and starts past the near mule, so the far mule walks above the address pill.
+- Picture F's blink lid was on the bridge of the nose (a black line at 0:18) and the eyes never blinked; both eyes are re-measured.
+- Every sound belongs to something on screen: see `../CREDITS.md`.

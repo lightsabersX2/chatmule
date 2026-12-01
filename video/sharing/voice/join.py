@@ -8,19 +8,22 @@ import numpy as np
 V = Path(sys.argv[1]); rows = json.loads((V / "takes.json").read_text()); R = 24000
 # Lines 10 and 11 are the call to action from film 1, with the takes Adam approved there (line 10 seed 7, line 11 seed 47).
 F1 = "../../../../voice/takes/adam/"
-rows += [dict(r, line=r["line"], file=F1 + r["file"], film="sharing") for r in json.loads((V / F1 / "takes.json").read_text())
+rows += [dict(r, line=r["line"], file=F1 + r["file"], film="cta") for r in json.loads((V / F1 / "takes.json").read_text())
          if (r["line"], r["seed"]) in ((10, 7), (11, 47)) and r["text"].startswith(("Chatmule is", "Visit circuit garden dot devv"))]
 LEAD = 0.6  # seconds of music before the first word
-TEMPO = 0.9  # every line is played 10 % slower than rendered: the first draft felt rushed (Adam, 2026-12-01). atempo keeps the pitch.
-K = 1 / TEMPO
-# Pause after each line, in seconds: short inside a thought, longer where the story turns (after line 4, after the zip, before the call to action).
-PAUSE = {1: 0.45, 2: 0.55, 3: 0.65, 4: 1.2, 5: 0.55, 6: 1.3, 7: 0.4, 8: 0.55, 9: 1.15, 10: 0.3, 11: 0.3}  # the voice ends just before the song lifts at 35.11 s (sharing/build/mix.py); the longest pauses sit where the story turns
-FORCE = {7: "sharing-07-seed3.wav"}  # line 7: the only take that says "Chatmule" clearly
+# Draft 3 order: (film, rendered line) for each film line. The hook and "Rewind." open it; draft 2's lines 1, 2, 5 and 8 are kept.
+ORDER = [("sharing3", 1), ("sharing3", 2), ("sharing", 1), ("sharing", 2), ("sharing3", 3), ("sharing3", 4), ("sharing", 5), ("sharing3", 5),
+         ("sharing3", 6), ("sharing3", 7), ("sharing", 8), ("sharing3", 8), ("cta", 10), ("cta", 11)]
+# Narration mode MEDIUM (atempo 0.9) for the story; the hook and the call to action play in FAST (adam-video craft-voice.md, Adam 2026-12-01). atempo keeps the pitch.
+TEMPO = {1: 1.0, 13: 1.0, 14: 1.0}
+PAUSE = {1: 0.35, 2: 0.4, 3: 0.45, 4: 0.55, 5: 0.65, 6: 0.9, 7: 0.55, 8: 0.6, 9: 0.75, 10: 0.4, 11: 0.55, 12: 0.85, 13: 0.3, 14: 0.3}
+FORCE = {11: "sharing-08-seed3.wav"}
+TAIL = 0.16  # seconds kept after the last loud frame, so a final "k" (link) is not cut off (Adam heard "lin", 2026-12-01)
 SPLICE = {}
 SMALL = ("highpass=f=90,highpass=f=90,equalizer=f=300:t=o:w=1.2:g=-2,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
          "deesser=i=0.5:m=0.5:f=0.5,acompressor=threshold=-20dB:ratio=2:attack=8:release=120:makeup=1,"
          "agate=threshold=0.012:ratio=4:attack=5:release=120:range=0.05")
-SHOW = {"Or you install Chat Mule in Chrome or Brave.": "Or you install Chatmule in Chrome or Brave.",
+SHOW = {"Instead, you install Chat Mule in Chrome or Brave.": "Instead, you install Chatmule in Chrome or Brave.",
         "Chat Mule saves just the chat you have open, as a file.": "Chatmule saves just the chat you have open, as a file.",
         "Chatmule is one hundred percent free of charge.": "Chatmule is 100% free of charge.",
         "Visit circuit garden dot devv slash tools to learn more.": "Visit circuitgarden.dev/tools to learn more."}
@@ -40,8 +43,9 @@ def faults(r):
     return f
 
 
-def level(name, trim):
-    a = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(V / name), "-af", f"atempo={TEMPO},{SMALL}", "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
+def level(name, trim, tempo):
+    K = 1 / tempo
+    a = np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(V / name), "-af", f"atempo={tempo},{SMALL}", "-ac", "1", "-ar", str(R), "-f", "f32le", "-"],
                                      capture_output=True, check=True).stdout, dtype=np.float32)
     b = a[max(0, int((trim[0] * K - 0.05) * R)):int((trim[1] * K + 0.08) * R)]
     return a * (0.08 / (np.sqrt((b ** 2).mean()) + 1e-9))
@@ -51,17 +55,19 @@ def faded(a, k=int(0.005 * R)):
     a = a.copy(); a[:k] *= np.linspace(0, 1, k); a[-k:] *= np.linspace(1, 0, k); return a
 
 
-def load(name, trim, cut=None):
-    a, end = level(name, trim), trim[1] * K
+def load(name, trim, tempo, cut=None):
+    K = 1 / tempo
+    a, end = level(name, trim, tempo), trim[1] * K
     if cut:
         d, donor_trim, d0, d1, c0, c1 = cut
-        a = np.concatenate([faded(a[:int(c0 * R)]), faded(level(d, donor_trim)[int(d0 * R):int(d1 * R)]), faded(a[int(c1 * R):])]); end += (d1 - d0) - (c1 - c0)
-    return faded(a[max(0, int((trim[0] * K - 0.05) * R)):int((end + 0.08) * R)], int(0.01 * R))
+        a = np.concatenate([faded(a[:int(c0 * R)]), faded(level(d, donor_trim, tempo)[int(d0 * R):int(d1 * R)]), faded(a[int(c1 * R):])]); end += (d1 - d0) - (c1 - c0)
+    return faded(a[max(0, int((trim[0] * K - 0.05) * R)):int((end + TAIL) * R)], int(0.01 * R))
 
 
 lines = {}
 for r in rows:
-    r["faults"] = faults(r); lines.setdefault(r["line"], []).append(r)
+    key = (r.get("film"), r["line"])
+    if key in ORDER: r["faults"] = faults(r); lines.setdefault(ORDER.index(key) + 1, []).append(r)
 parts, tl, pos, md = [np.zeros(int(LEAD * R), np.float32)], [], LEAD, ["| Line | Seed | Used | Check | Pitch | Pace | Range |", "|---|---|---|---|---|---|---|"]
 for n in sorted(lines):
     takes = [t for t in lines[n] if t["text"] == lines[n][-1]["text"]]
@@ -70,7 +76,7 @@ for n in sorted(lines):
     best = next((t for t in takes if t["file"] == FORCE.get(n)), best)
     for t in takes:
         md.append(f"| {n}. {t['text']} | {t['seed']} | {'yes' if t is best else ''} | {'; '.join(t['faults']) or 'passed'} | {t.get('pitch_hz')} Hz | {t.get('syl_per_s')} syll/s | {t.get('range_st')} st |")
-    a = load(best["file"], best["trim"], SPLICE.get(n)); d = len(a) / R
+    a = load(best["file"], best["trim"], TEMPO.get(n, 0.9), SPLICE.get(n)); d = len(a) / R
     tl.append(dict(line=n, file=best["file"], seed=best["seed"], start=round(pos + 0.05, 3), end=round(pos + d - 0.08, 3), text=best["text"], show=SHOW.get(best["text"], best["text"]), faults=best["faults"]))
     parts += [a, np.zeros(int(PAUSE[n] * R), np.float32)]; pos += d + PAUSE[n]
 a = np.concatenate(parts)

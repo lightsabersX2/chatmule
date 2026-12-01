@@ -32,3 +32,25 @@ Downloaded and not used: Donkeys braying at the market of Assem Souk (felix.blum
 ## Pictures
 
 Adam made the mule drawings, the desert scenes and the wordmark with ChatGPT. The popup and the sample chat are captures of the demo on the Chatmule website.
+
+## Film 2 (sharing a chat): extra sound effects
+
+Film 2 also uses the opening wind, the stamp, the mouse click, the bell, the mule, the whoosh, rustling paper.wav (keweldog, 181774) and Wind blowing into some cactus spine (felix.blume, 156414) from the lists above. These sounds were added for draft 3. All are Creative Commons 0 on Freesound, checked on each sound's page on 2026-12-01 (`build/fetch_sfx.py` keeps only CC0 sounds).
+
+| Used for | Sound | Author | Source |
+|---|---|---|---|
+| The crate lands | box-dropping-with-stones.wav | anational | https://freesound.org/people/anational/sounds/443958/ |
+| The rewind | Tape recorder rewind (Fanmade) | simplewave | https://freesound.org/people/simplewave/sounds/372876/ |
+| The post office room | small clock in room | Yuval | https://freesound.org/people/Yuval/sounds/211192/ |
+| The sheet on the counter, the catch, the chat folding into a file | PaperSlide.wav | eyesonlegs | https://freesound.org/people/eyesonlegs/sounds/464302/ |
+| The sheet nailed up, the sign nailed up | hammer.wav | 180007 | https://freesound.org/people/180007/sounds/445520/ |
+| The crowd at the notice board | Crowd Murmuring | DigestContent | https://freesound.org/people/DigestContent/sounds/444900/ |
+| The sheet folded on the roof | paper_double.wav | XTYL33 | https://freesound.org/people/XTYL33/sounds/68224/ |
+| The paper plane thrown | throw item - whoosh (cartoon).wav | bouncyballblue | https://freesound.org/people/bouncyballblue/sounds/534291/ |
+| The export button | Clean Mouse Click.mp3 | ChickenMan669 | https://freesound.org/people/ChickenMan669/sounds/330899/ |
+| The request confirmed, the badge added | UI Bubble Pop | Qvantor | https://freesound.org/people/Qvantor/sounds/878245/ |
+| The export email | Notification Ding | NoTomorrow12 | https://freesound.org/people/NoTomorrow12/sounds/700332/ |
+| The sledgehammer swing | Hard Swing 1 | magnuswaker | https://freesound.org/people/magnuswaker/sounds/523230/ |
+| The nut cracks | crack nut.wav | gusgus26 | https://freesound.org/people/gusgus26/sounds/121193/ |
+
+Downloaded and not used: weathervane (Fenfright, 759692).
