@@ -277,3 +277,7 @@ footer{border-top:2px solid var(--line)}
   .platforms{padding:34px 16px 30px}
   .platforms tbody th{width:40%}
 }
+
+.on-phone{display:none}
+.on-phone .small+.small{margin-top:8px}
+@media (hover:none) and (pointer:coarse){.on-phone{display:block}.on-computer{display:none}}

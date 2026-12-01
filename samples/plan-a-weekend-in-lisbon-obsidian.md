@@ -4,7 +4,6 @@ llm: "ChatGPT"
 source: "ChatGPT"
 source-url: "https://chatgpt.com/c/sample-conversation"
 chat-title: "Plan a weekend in Lisbon"
-messages: 4
 created: 2026-12-01 10:30
 modified: 2026-12-01 10:30
 status: inbox

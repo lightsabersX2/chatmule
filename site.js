@@ -104,3 +104,26 @@
     if (b && actions[b.getAttribute('data-demo')]) actions[b.getAttribute('data-demo')]();
   });
 })();
+
+// On a phone, the install button hands the store link to the phone's share sheet (AirDrop,
+// Messages, Notes), or copies it where there is no share sheet. Without JavaScript it opens a mail.
+(function () {
+  'use strict';
+  var STORE = 'https://chromewebstore.google.com/detail/chatmule-ai-chat-exporter/gdgocnecejkoclkhnneojbdheoebjljn';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-send]'), function (a) {
+    var box = a.closest('.on-phone').querySelector('[data-sent]');
+    a.addEventListener('click', function (e) {
+      if (navigator.share) {
+        e.preventDefault();
+        navigator.share({ title: 'Chatmule', url: STORE }).then(function () {
+          box.textContent = 'Open the link in Chrome or Brave on your computer, then click Add to Chrome.';
+        }, function () {});
+      } else if (navigator.clipboard && window.isSecureContext) {
+        e.preventDefault();
+        navigator.clipboard.writeText(STORE).then(function () {
+          box.textContent = 'The link is copied. Paste the link in a note or a message to yourself, then open the link in Chrome or Brave on your computer.';
+        }, function () { location.href = a.href; });
+      }
+    });
+  });
+})();

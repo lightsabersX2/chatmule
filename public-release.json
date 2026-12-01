@@ -1,0 +1,7 @@
+{
+  "repo": "lightsabersX2/chatmule",
+  "licence": "MIT",
+  "origins": [
+    { "paths": ["index.html", "privacy.html", "site.css", "site.js", ".nojekyll", "LICENSE", "public-release.json", "samples/*", "img/*"], "origin": "own" }
+  ]
+}
