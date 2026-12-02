@@ -1,0 +1,16 @@
+{
+  "repo": "lightsabersX2/chatmule",
+  "licence": "MIT",
+  "origins": [
+    {
+      "paths": [".gitignore", "AGENTS.md", "CHANGELOG.md", "LICENSE", "README.md", "SECURITY.md", "manifest.json", "package.json", "public-release.json", "bookmarklet.html", "bookmarklet/*", "docs/*", "options/*", "popup/*", "viewer/*", "src/**", "scripts/*", "tests/**", "store/*", "video/**", ".github/workflows/*"],
+      "origin": "own"
+    },
+    {
+      "paths": ["icons/*", "site/**"],
+      "origin": "own",
+      "note": "Circuit Garden's drawings and graphics are own work but not under the MIT licence; LICENSE says so."
+    }
+  ],
+  "ownOutputs": ["~/Downloads/chatgpt-*", "~/Downloads/claude-*", "~/Downloads/gemini-*", "~/Downloads/google-ai-*", "~/Downloads/grok-*"]
+}
