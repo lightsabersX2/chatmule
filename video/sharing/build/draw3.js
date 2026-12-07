@@ -1,14 +1,18 @@
-// Film 3 (the share link): a board, a paper plane, a crowd, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
+// Film 3 (the share link): a board that multiplies, a paper plane, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
 function draw(t) {
   const lk = word(1, /link/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
-  // 1. The empty notice board; on "link" the sheet with the link symbol is nailed up with two knocks.
+  // 1. The empty notice board; on "link" the sheet is nailed up with two knocks, then copies of it cover the whole town, faster and faster.
   vis($('s2'), t, [[-1, T.sH]], 0.3);
   const [hx, hy] = shake(t, lk - 0.05, 16, 0.35);
-  for (const id of ['pBe', 'pBl']) { pan(id, t, 0, T.sH + 0.3, 30, -30, 0.03, -110, 1.13); $(id).style.transform += ` translate(${hx}px, ${hy}px)`; }
+  pan('pB', t, 0, T.sH + 0.3, 30, -30, 0.03, -110, 1.13); $('pB').style.transform += ` translate(${hx}px, ${hy}px)`;
   $('pBl').style.opacity = ease(ramp(t, lk - 0.07, lk + 0.01));
-  // 2. A boy on the roof throws the link as a paper plane, a man in the street catches it; then the crowd at the board passes it on.
-  vis($('sH'), t, [[T.sH, T.s3]], 0.3); pan('pH', t, T.sH, T.s3 + 0.3, 25, 20, 0.03, -30, 1.04, -30);
-  vis($('s3'), t, [[T.s3, T.s4]], 0.4); pan('pC', t, T.s3, T.s4 + 0.4, 30, -30, 0.03, -110, 1.13);
+  const from = lk + 0.4, to = T.sH - 0.12;
+  [...$('sheets').children].forEach((d, i, all) => {
+    const at = from + (to - from) * Math.pow(i / (all.length - 1), 0.55), p = out(ramp(t, at, at + 0.14));
+    d.style.opacity = clamp(ramp(t, at, at + 0.05)); d.style.transform = `rotate(${SHEETS[i][3]}deg) scale(${1.45 - 0.45 * p})`;
+  });
+  // 2. A boy on the roof throws the link as a paper plane, a man in the street catches it.
+  vis($('sH'), t, [[T.sH, T.s4]], 0.3); pan('pH', t, T.sH, T.s4 + 0.3, 30, 25, 0.035, -30, 1.04, -30);
   // 3. The empty drawer: the one still moment.
   vis($('s4'), t, [[T.s4, T.s7]], 0.35); pan('pD', t, T.s4, T.s7 + 0.5, -20, 20);
 
@@ -23,23 +27,26 @@ function draw(t) {
   const n11 = nm - 0.1, pp = out(ramp(t, n11, n11 + 0.3));
   Object.assign($('pop').style, { opacity: ease(ramp(t, n11, n11 + 0.12)), transformOrigin: '92% 0%', transform: `scale(${0.4 + 0.6 * pp})` });
   const fold = ease(ramp(t, asf, asf + 0.4));
-  $('win0').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6))) + 300 * fold}px) scale(${1 - 0.7 * fold})`; $('win0').style.opacity = 1 - fold;
+  // As the formats are named the popup grows to a size a phone can read, and the chat window steps aside.
+  const big = ease(ramp(t, word(4, /saves/).start - 0.15, word(4, /saves/).start + 0.25)), pw = 436 + 224 * big, pl = 600 - 390 * big;
+  Object.assign($('pop').style, { left: pl + 'px', width: pw + 'px' });
+  $('win0').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6))) + 300 * fold}px) scale(${1 - 0.7 * fold})`; $('win0').style.opacity = (1 - fold) * (1 - big);
   $('pop').style.transform += ` translate(${-200 * fold}px, ${500 * fold}px) scale(${1 - 0.7 * fold})`; if (fold > 0) $('pop').style.opacity = 1 - fold;
-  const a8 = word(4, /saves/).start, kk = 485 / 680;
+  const a8 = word(4, /saves/).start, kk = pw / 680;
   const BOX = [[36, 420], [244, 420], [452, 420], [36, 560], [244, 560]], step = (asf - a8) / BOX.length, f = Math.floor((t - a8) / step);
   if (t >= a8 && t < asf && f >= 0 && f < BOX.length) {
     const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
-    Object.assign($('ring').style, { left: 535 + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 480 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
+    Object.assign($('ring').style, { left: pl + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 480 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
   } else $('ring').style.opacity = 0;
   // The file: in on "file", flies up and away as the plain-words card arrives.
   const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, T.s8 - 0.1, T.s8 + 0.3)), gone5 = ease(ramp(t, T.s8 + 0.15, T.s8 + 0.35));
   Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)})` });
 
-  // 5. Plain words on a calm surface: each claim is ticked on the word that says it ("open", "GitHub", "check").
-  vis($('s8'), t, [[T.s8, T.s9]], 0.35);
+  // 5. The plain-words card over a blurred painting: the first claim was said in line 4; the others tick on "public" and "free".
+  vis($('s8'), t, [[T.s8, T.s9]], 0.35); pan('pG', t, T.s8, T.s9 + 0.4, 20, -20);
   card($('trust'), t, T.s8 + 0.05, T.s9 - 0.2);
-  [/^open$/, /GitHub/, /check/].forEach((rx, k) => {
-    const at = word(5, rx).start, p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
+  [T.s8 + 0.55, word(5, /public/).start, word(6, /^free/).start].forEach((at, k) => {
+    const p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
     row.style.opacity = 0.35 + 0.65 * p; tk.style.background = `rgb(${lerp(244, 70, p)},${lerp(230, 99, p)},${lerp(200, 91, p)})`; tk.style.transform = `scale(${1 + 0.18 * Math.sin(pop * Math.PI)})`; tk.firstChild.style.opacity = p;
   });
 
@@ -62,7 +69,7 @@ function draw(t) {
   const vs = word(7, /Visit/).start, vo = ease(ramp(t, vs - 0.05, vs + 0.15)), ve = ease(ramp(t, ug.end - 0.15, ug.end));
   $('visit').style.opacity = vo * (1 - ve); $('visit').style.transform = `translateY(${16 * (1 - out(ramp(t, vs - 0.05, vs + 0.25)))}px)`;
   $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
-  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(6, /Chatmule/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
+  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(7, /Visit/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
   $('mark').style.opacity = ease(ramp(t, T.s9 + 0.1, T.s9 + 0.35));
   $('mark').style.transform = `translateY(${-60 * (1 - mk)}px) rotate(${-2.5 * (1 - mk)}deg) scale(${(0.92 + 0.08 * mk) * (1 + 0.035 * pr2)})`;
   $('mark').style.filter = `brightness(${1 + 0.22 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.5) * Math.PI)})`;

@@ -14,20 +14,21 @@ rows += [dict(r, line=r["line"], file=F1 + r["file"], film="cta") for r in json.
 LEAD = 0.6  # seconds of music before the first word
 # Draft 6 (Adam, 2026-12-01: draft 5 told three problems before the answer at 0:28): one problem, one promise. Seven lines, the
 # short hook first; every other line keeps a take Adam has heard. The same voice track serves version A (the western) and B (the screen).
-ORDER = [("sharing10", 1), ("sharing8", 2), ("sharing3", 4), ("sharing", 8), ("sharing8", 3), ("sharing5", 2), ("cta2", 2)]
+ORDER = [("sharing10", 1), ("sharing11", 1), ("sharing11", 2), ("sharing", 8), ("sharing11", 3), ("sharing5", 2), ("cta2", 2)]
 ROLE = {"hook": 1.0, "story": 0.97, "cta": 1.0}
 LINE_ROLE = {1: "hook", 2: "story", 3: "story", 4: "story", 5: "story", 6: "cta", 7: "cta"}
 TEMPO = {n: ROLE[r] for n, r in LINE_ROLE.items()}
-PAUSE = {1: 0.6, 2: 0.6, 3: 0.55, 4: 0.6, 5: 0.6, 6: 0.5, 7: 0.3}
-# Adam's picks on the review page, 2026-12-07 (line 1 take 3, line 2 take 4, line 5 take 2); 3, 4, 6, 7 reuse takes from film 2.
-FORCE = {1: "sharing10-01-seed11.wav", 2: "sharing8-02-seed7.wav", 3: "sharing3-04-seed11.wav", 4: "sharing-08-seed3.wav", 5: "sharing8-03-seed23.wav",
+PAUSE = {1: 1.1, 2: 0.6, 3: 0.55, 4: 0.6, 5: 0.6, 6: 0.5, 7: 0.3}
+# Line 1 is Adam's pick; lines 2, 3 and 5 are provisional (best measured of three) until he picks; 4, 6, 7 reuse takes from film 2.
+FORCE = {1: "sharing10-01-seed11.wav", 2: "sharing11-01-seed11.wav", 3: "sharing11-02-seed42.wav", 4: "sharing-08-seed3.wav", 5: "sharing11-03-seed11.wav",
          6: "sharing5-02-seed7.wav", 7: "cta2-02-seed19-cut.wav"}
 TAIL = 0.16  # seconds kept after the last loud frame, so a final "k" (link) is not cut off (Adam heard "lin", 2026-12-01)
 SPLICE = {}
 SMALL = ("highpass=f=90,highpass=f=90,equalizer=f=300:t=o:w=1.2:g=-2,equalizer=f=3500:t=o:w=1.4:g=3,highshelf=f=8000:g=2,"
          "deesser=i=0.5:m=0.5:f=0.5,acompressor=threshold=-20dB:ratio=2:attack=8:release=120:makeup=1,"
          "agate=threshold=0.012:ratio=4:attack=5:release=120:range=0.05")
-SHOW = {"Maybe you sent a link to your AI chat.": "Maybe you sent a link to your AI chat.",
+SHOW = {"The code is public, so you can see what Chat Mule does.": "The code is public, so you can see what Chatmule does.",
+        "Maybe you sent a link to your AI chat.": "Maybe you sent a link to your AI chat.",
         "Instead, you install Chat Mule in Chrome or Brave.": "Instead, you install Chatmule in Chrome or Brave.",
         "Chat Mule saves just the chat you have open, as a file.": "Chatmule saves just the chat you have open, as a file.",
         "Chatmule is one hundred percent free of charge.": "Chatmule is 100% free of charge.",

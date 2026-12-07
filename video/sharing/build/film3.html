@@ -90,8 +90,11 @@
   #fine{position:absolute;left:70px;right:70px;top:1822px;text-align:center;z-index:641;opacity:0}
   #fine span{display:inline-block;color:var(--paper);font:600 22px/1.3 var(--sans);text-wrap:balance;text-shadow:0 1px 2px rgba(42,38,34,.95),0 0 9px rgba(42,38,34,.75)}
 
-  #calm{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#f4e6c8 0%,#ead6ad 62%,#d9bf8f 100%)}
-  #calm::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(42,38,34,.025) 0 2px,transparent 2px 6px)}
+  #pBe,#pBl{position:absolute;inset:0;width:100%;height:100%}
+  /* Copies of the painted link sheet, cut out of the notice-board painting itself. */
+  #sheets{position:absolute;inset:0}
+  #sheets div{position:absolute;filter:drop-shadow(5px 7px 0 rgba(42,38,34,.45));opacity:0}
+  #sheets i{display:block;width:100%;height:100%;background:url(../art/chatmule-film2-B-notice-board-link.png) no-repeat;clip-path:polygon(7.6% 5.9%,99% 0,97% 99.4%,0 96.9%)}
   /* The plain-words card: three claims, each ticked on the word that says it. */
   #trust{top:560px;padding:30px 40px}
   #trust .row{display:flex;align-items:center;gap:30px;padding:28px 0;border-top:3px solid rgba(42,38,34,.18);opacity:.35}
@@ -103,18 +106,17 @@
   #visit{position:absolute;left:0;right:0;top:1118px;text-align:center;font:800 62px/1 var(--sans);color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;z-index:641;opacity:0;letter-spacing:.01em}
 </style>
 <div id="stage">
-  <div class="scene" id="s2"><img class="pic" id="pBe" src="../art/chatmule-film2-B-notice-board.png" alt=""><img class="pic" id="pBl" src="../art/chatmule-film2-B-notice-board-link.png" alt="" style="opacity:0"></div>
+  <div class="scene" id="s2"><div class="pic" id="pB"><img id="pBe" src="../art/chatmule-film2-B-notice-board.png" alt=""><img id="pBl" src="../art/chatmule-film2-B-notice-board-link.png" alt="" style="opacity:0"><div id="sheets"></div></div></div>
   <div class="scene" id="sH"><img class="pic" id="pH" src="../art/chatmule-film2-H4-plane-boy-man.png" alt=""></div>
-  <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd-link.png" alt=""></div>
   <div class="scene" id="s4"><img class="pic" id="pD" src="../art/chatmule-film2-D-empty-drawer.png" alt=""></div>
   <div class="scene" id="s7">
     <div class="pic" id="pE"><img src="../art/chatmule-film2-E-stagecoach-stop.png" style="width:100%;height:100%" alt="">
       <img class="sign" src="../art/logo-stamp.png" style="left:760px;top:800px;width:336px" alt=""></div>
-    <img class="shot" id="win0" src="../../capture-fun3/window-start-cut.png" style="left:20px;top:470px;width:640px" alt="">
-    <img class="shot" id="pop" src="../../capture-fun3/pop-start.png" style="left:535px;top:380px;width:485px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
+    <img class="shot" id="win0" src="../../capture-fun3/window-start-cut.png" style="left:36px;top:540px;width:545px" alt="">
+    <img class="shot" id="pop" src="../../capture-fun3/pop-start.png" style="left:600px;top:380px;width:436px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
     <div id="ring"></div>
   </div>
-  <div class="scene" id="s8"><div id="calm"></div></div>
+  <div class="scene" id="s8"><img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="" style="filter:blur(10px) brightness(.8)"></div>
   <div class="scene" id="s9"><div class="pic" id="pJ">
       <img id="jsky" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">
       <img id="jsun" src="../art/sun-J.png" style="position:absolute;left:85px;top:461px;width:550px" alt="">
@@ -123,9 +125,9 @@
       <img id="jfull" src="../art/chatmule-film2-J-sunset.png" style="position:absolute;inset:0;width:100%;height:100%" alt=""></div>
     <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt=""></div>
   <div class="card" id="trust">
-    <div class="row"><span class="tk"><i></i></span><b>The code is open for anyone to read, on GitHub</b></div>
-    <div class="row"><span class="tk"><i></i></span><b>Free to use and copy<br>(MIT licence)</b></div>
-    <div class="row"><span class="tk"><i></i></span><b>Reads only the open chat, and only when you click</b></div></div>
+    <div class="row"><span class="tk"><i></i></span><b>Reads only your open chat, and only when you click</b></div>
+    <div class="row"><span class="tk"><i></i></span><b>The code is public.<br>Anyone can read the code</b></div>
+    <div class="row"><span class="tk"><i></i></span><b>Free to use.<br>The code is free to copy</b></div></div>
   <div id="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"></div><div class="ext"></div><div class="slot"><img id="badge" src="../../art/badge.png" alt=""><div id="pulse"></div></div></div>
   <div id="file"><div class="sheet"></div><div class="ln" style="top:64px;right:140px"></div><div class="ln" style="top:98px;right:120px"></div><div class="ln" style="top:282px"></div><div class="ln" style="top:314px;right:90px"></div>
     <div class="fmt">MD</div><div class="name">Claudex Chat.md</div></div>
@@ -150,7 +152,7 @@ const first = n => W.find(w => w.line === n).start;
 function setup(words, lines, end, lift) {
   W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l); eyes(); subjects();
   // When each picture arrives. The stop (E) and the crate (F) are seen twice.
-  T = { sH: first(2) - 0.3, s3: word(2, /pass/).start - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(6) - 0.36 };
+  T = { sH: first(2) - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(7) - 0.36 };
   for (const n of Object.keys(L).map(Number)) {
     let seg = [];
     const flush = () => {
@@ -194,7 +196,7 @@ function eyes() {
 // What must stay in the safe zone, as fractions of each picture (x0, y0, x1, y1, name). Measured on 2026-12-01 from gridded copies.
 // build/render.mjs checks every one against the Reels and TikTok safe zone and the caption line (Adam, 2026-12-01: the woman at 0:11 was off screen).
 const SUBJECTS = {
-  pBl: [[0.47, 0.46, 0.73, 0.70, 'link sheet']], pC: [[0.55, 0.44, 0.75, 0.63, 'link sheet']],
+  pB: [[0.47, 0.46, 0.73, 0.70, 'link sheet']],
   // H4: Adam's own ChatGPT edit of the boy and the man; the man's legs may sit under the caption, his face and raised hand may not.
   pH: [[0.14, 0.15, 0.36, 0.25, 'boy'], [0.53, 0.28, 0.68, 0.41, 'paper plane'], [0.57, 0.41, 0.84, 0.62, 'man catching']],
   pE: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.56, 0.40, 0.88, 0.50, 'Chatmule sign']],
@@ -262,17 +264,34 @@ function lit(plate, spans, ws, end, t) {
   Object.assign(hl.style, { left: r.x + 'px', top: to.y + 'px', width: r.w + 'px', height: to.h + 'px', opacity: from ? 1 : g });
 }
 
-// Film 3 (the share link): a board, a paper plane, a crowd, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
+
+// The link sheet multiplies: [centre x, centre y, width, rotation] in the painting's own 1024 x 1536 pixels, far and small first.
+const SHEETS = [[345,893,40,-6],[292,925,34,8],[860,640,66,10],[160,640,84,-12],[205,885,92,7],[640,585,112,-8],[315,780,70,14],[905,900,96,-9],
+  [420,520,96,11],[150,1100,118,-6],[780,470,104,-14],[300,1230,132,9],[250,420,124,-10],[870,1250,150,8],[560,360,118,6],[130,830,150,13],
+  [400,950,138,-11],[850,760,160,-7],[600,1260,170,-13],[390,690,150,5],[720,230,150,12],[190,300,170,8],[420,1370,190,7],[880,420,178,10],
+  [250,1030,196,-9],[760,1130,205,9],[470,200,185,-7],[170,560,215,-8],[800,900,230,-10],[330,830,240,8],[650,520,230,9],[560,900,300,-6],
+  [220,1330,250,-12],[800,1380,260,11],[360,430,270,-9],[760,640,280,7]];
+SHEETS.forEach(([x, y, w, r]) => {
+  const k = w / 263, h = 354 * k, d = document.createElement('div'), i = document.createElement('i');
+  Object.assign(d.style, { left: (x - w / 2) * 1.25 + 'px', top: (y - h / 2) * 1.25 + 'px', width: w * 1.25 + 'px', height: h * 1.25 + 'px' });
+  Object.assign(i.style, { backgroundSize: 1024 * k * 1.25 + 'px auto', backgroundPosition: `${-483 * k * 1.25}px ${-727 * k * 1.25}px` });
+  d.appendChild(i); $('sheets').appendChild(d);
+});
+// Film 3 (the share link): a board that multiplies, a paper plane, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
 function draw(t) {
   const lk = word(1, /link/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
-  // 1. The empty notice board; on "link" the sheet with the link symbol is nailed up with two knocks.
+  // 1. The empty notice board; on "link" the sheet is nailed up with two knocks, then copies of it cover the whole town, faster and faster.
   vis($('s2'), t, [[-1, T.sH]], 0.3);
   const [hx, hy] = shake(t, lk - 0.05, 16, 0.35);
-  for (const id of ['pBe', 'pBl']) { pan(id, t, 0, T.sH + 0.3, 30, -30, 0.03, -110, 1.13); $(id).style.transform += ` translate(${hx}px, ${hy}px)`; }
+  pan('pB', t, 0, T.sH + 0.3, 30, -30, 0.03, -110, 1.13); $('pB').style.transform += ` translate(${hx}px, ${hy}px)`;
   $('pBl').style.opacity = ease(ramp(t, lk - 0.07, lk + 0.01));
-  // 2. A boy on the roof throws the link as a paper plane, a man in the street catches it; then the crowd at the board passes it on.
-  vis($('sH'), t, [[T.sH, T.s3]], 0.3); pan('pH', t, T.sH, T.s3 + 0.3, 25, 20, 0.03, -30, 1.04, -30);
-  vis($('s3'), t, [[T.s3, T.s4]], 0.4); pan('pC', t, T.s3, T.s4 + 0.4, 30, -30, 0.03, -110, 1.13);
+  const from = lk + 0.4, to = T.sH - 0.12;
+  [...$('sheets').children].forEach((d, i, all) => {
+    const at = from + (to - from) * Math.pow(i / (all.length - 1), 0.55), p = out(ramp(t, at, at + 0.14));
+    d.style.opacity = clamp(ramp(t, at, at + 0.05)); d.style.transform = `rotate(${SHEETS[i][3]}deg) scale(${1.45 - 0.45 * p})`;
+  });
+  // 2. A boy on the roof throws the link as a paper plane, a man in the street catches it.
+  vis($('sH'), t, [[T.sH, T.s4]], 0.3); pan('pH', t, T.sH, T.s4 + 0.3, 30, 25, 0.035, -30, 1.04, -30);
   // 3. The empty drawer: the one still moment.
   vis($('s4'), t, [[T.s4, T.s7]], 0.35); pan('pD', t, T.s4, T.s7 + 0.5, -20, 20);
 
@@ -287,23 +306,26 @@ function draw(t) {
   const n11 = nm - 0.1, pp = out(ramp(t, n11, n11 + 0.3));
   Object.assign($('pop').style, { opacity: ease(ramp(t, n11, n11 + 0.12)), transformOrigin: '92% 0%', transform: `scale(${0.4 + 0.6 * pp})` });
   const fold = ease(ramp(t, asf, asf + 0.4));
-  $('win0').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6))) + 300 * fold}px) scale(${1 - 0.7 * fold})`; $('win0').style.opacity = 1 - fold;
+  // As the formats are named the popup grows to a size a phone can read, and the chat window steps aside.
+  const big = ease(ramp(t, word(4, /saves/).start - 0.15, word(4, /saves/).start + 0.25)), pw = 436 + 224 * big, pl = 600 - 390 * big;
+  Object.assign($('pop').style, { left: pl + 'px', width: pw + 'px' });
+  $('win0').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6))) + 300 * fold}px) scale(${1 - 0.7 * fold})`; $('win0').style.opacity = (1 - fold) * (1 - big);
   $('pop').style.transform += ` translate(${-200 * fold}px, ${500 * fold}px) scale(${1 - 0.7 * fold})`; if (fold > 0) $('pop').style.opacity = 1 - fold;
-  const a8 = word(4, /saves/).start, kk = 485 / 680;
+  const a8 = word(4, /saves/).start, kk = pw / 680;
   const BOX = [[36, 420], [244, 420], [452, 420], [36, 560], [244, 560]], step = (asf - a8) / BOX.length, f = Math.floor((t - a8) / step);
   if (t >= a8 && t < asf && f >= 0 && f < BOX.length) {
     const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
-    Object.assign($('ring').style, { left: 535 + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 480 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
+    Object.assign($('ring').style, { left: pl + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 480 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
   } else $('ring').style.opacity = 0;
   // The file: in on "file", flies up and away as the plain-words card arrives.
   const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, T.s8 - 0.1, T.s8 + 0.3)), gone5 = ease(ramp(t, T.s8 + 0.15, T.s8 + 0.35));
   Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)})` });
 
-  // 5. Plain words on a calm surface: each claim is ticked on the word that says it ("open", "GitHub", "check").
-  vis($('s8'), t, [[T.s8, T.s9]], 0.35);
+  // 5. The plain-words card over a blurred painting: the first claim was said in line 4; the others tick on "public" and "free".
+  vis($('s8'), t, [[T.s8, T.s9]], 0.35); pan('pG', t, T.s8, T.s9 + 0.4, 20, -20);
   card($('trust'), t, T.s8 + 0.05, T.s9 - 0.2);
-  [/^open$/, /GitHub/, /check/].forEach((rx, k) => {
-    const at = word(5, rx).start, p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
+  [T.s8 + 0.55, word(5, /public/).start, word(6, /^free/).start].forEach((at, k) => {
+    const p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
     row.style.opacity = 0.35 + 0.65 * p; tk.style.background = `rgb(${lerp(244, 70, p)},${lerp(230, 99, p)},${lerp(200, 91, p)})`; tk.style.transform = `scale(${1 + 0.18 * Math.sin(pop * Math.PI)})`; tk.firstChild.style.opacity = p;
   });
 
@@ -326,7 +348,7 @@ function draw(t) {
   const vs = word(7, /Visit/).start, vo = ease(ramp(t, vs - 0.05, vs + 0.15)), ve = ease(ramp(t, ug.end - 0.15, ug.end));
   $('visit').style.opacity = vo * (1 - ve); $('visit').style.transform = `translateY(${16 * (1 - out(ramp(t, vs - 0.05, vs + 0.25)))}px)`;
   $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
-  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(6, /Chatmule/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
+  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(7, /Visit/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
   $('mark').style.opacity = ease(ramp(t, T.s9 + 0.1, T.s9 + 0.35));
   $('mark').style.transform = `translateY(${-60 * (1 - mk)}px) rotate(${-2.5 * (1 - mk)}deg) scale(${(0.92 + 0.08 * mk) * (1 + 0.035 * pr2)})`;
   $('mark').style.filter = `brightness(${1 + 0.22 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.5) * Math.PI)})`;

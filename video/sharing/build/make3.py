@@ -9,8 +9,11 @@ tail = (src[src.index("if (location.search.includes('preview'))"):src.index("</s
         .replace("'../audio/cues.json'", "'../audio/cues-3.json'").replace("'../audio/mix.wav'", "'../audio/mix-3.wav'").replace("V = '../voice/takes/adam/'", "V = '../voice/takes/adam/film3/'"))
 
 css += r"""
-  #calm{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#f4e6c8 0%,#ead6ad 62%,#d9bf8f 100%)}
-  #calm::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(42,38,34,.025) 0 2px,transparent 2px 6px)}
+  #pBe,#pBl{position:absolute;inset:0;width:100%;height:100%}
+  /* Copies of the painted link sheet, cut out of the notice-board painting itself. */
+  #sheets{position:absolute;inset:0}
+  #sheets div{position:absolute;filter:drop-shadow(5px 7px 0 rgba(42,38,34,.45));opacity:0}
+  #sheets i{display:block;width:100%;height:100%;background:url(../art/chatmule-film2-B-notice-board-link.png) no-repeat;clip-path:polygon(7.6% 5.9%,99% 0,97% 99.4%,0 96.9%)}
   /* The plain-words card: three claims, each ticked on the word that says it. */
   #trust{top:560px;padding:30px 40px}
   #trust .row{display:flex;align-items:center;gap:30px;padding:28px 0;border-top:3px solid rgba(42,38,34,.18);opacity:.35}
@@ -23,18 +26,17 @@ css += r"""
 """
 
 stage = r"""<div id="stage">
-  <div class="scene" id="s2"><img class="pic" id="pBe" src="../art/chatmule-film2-B-notice-board.png" alt=""><img class="pic" id="pBl" src="../art/chatmule-film2-B-notice-board-link.png" alt="" style="opacity:0"></div>
+  <div class="scene" id="s2"><div class="pic" id="pB"><img id="pBe" src="../art/chatmule-film2-B-notice-board.png" alt=""><img id="pBl" src="../art/chatmule-film2-B-notice-board-link.png" alt="" style="opacity:0"><div id="sheets"></div></div></div>
   <div class="scene" id="sH"><img class="pic" id="pH" src="../art/chatmule-film2-H4-plane-boy-man.png" alt=""></div>
-  <div class="scene" id="s3"><img class="pic" id="pC" src="../art/chatmule-film2-C-crowd-link.png" alt=""></div>
   <div class="scene" id="s4"><img class="pic" id="pD" src="../art/chatmule-film2-D-empty-drawer.png" alt=""></div>
   <div class="scene" id="s7">
     <div class="pic" id="pE"><img src="../art/chatmule-film2-E-stagecoach-stop.png" style="width:100%;height:100%" alt="">
       <img class="sign" src="../art/logo-stamp.png" style="left:760px;top:800px;width:336px" alt=""></div>
-    <img class="shot" id="win0" src="../../capture-fun3/window-start-cut.png" style="left:20px;top:470px;width:640px" alt="">
-    <img class="shot" id="pop" src="../../capture-fun3/pop-start.png" style="left:535px;top:380px;width:485px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
+    <img class="shot" id="win0" src="../../capture-fun3/window-start-cut.png" style="left:36px;top:540px;width:545px" alt="">
+    <img class="shot" id="pop" src="../../capture-fun3/pop-start.png" style="left:600px;top:380px;width:436px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
     <div id="ring"></div>
   </div>
-  <div class="scene" id="s8"><div id="calm"></div></div>
+  <div class="scene" id="s8"><img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="" style="filter:blur(10px) brightness(.8)"></div>
   <div class="scene" id="s9"><div class="pic" id="pJ">
       <img id="jsky" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">
       <img id="jsun" src="../art/sun-J.png" style="position:absolute;left:85px;top:461px;width:550px" alt="">
@@ -43,9 +45,9 @@ stage = r"""<div id="stage">
       <img id="jfull" src="../art/chatmule-film2-J-sunset.png" style="position:absolute;inset:0;width:100%;height:100%" alt=""></div>
     <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt=""></div>
   <div class="card" id="trust">
-    <div class="row"><span class="tk"><i></i></span><b>The code is open for anyone to read, on GitHub</b></div>
-    <div class="row"><span class="tk"><i></i></span><b>Free to use and copy<br>(MIT licence)</b></div>
-    <div class="row"><span class="tk"><i></i></span><b>Reads only the open chat, and only when you click</b></div></div>
+    <div class="row"><span class="tk"><i></i></span><b>Reads only your open chat, and only when you click</b></div>
+    <div class="row"><span class="tk"><i></i></span><b>The code is public.<br>Anyone can read the code</b></div>
+    <div class="row"><span class="tk"><i></i></span><b>Free to use.<br>The code is free to copy</b></div></div>
   <div id="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"></div><div class="ext"></div><div class="slot"><img id="badge" src="../../art/badge.png" alt=""><div id="pulse"></div></div></div>
   <div id="file"><div class="sheet"></div><div class="ln" style="top:64px;right:140px"></div><div class="ln" style="top:98px;right:120px"></div><div class="ln" style="top:282px"></div><div class="ln" style="top:314px;right:90px"></div>
     <div class="fmt">MD</div><div class="name">Claudex Chat.md</div></div>
@@ -58,16 +60,30 @@ stage = r"""<div id="stage">
 css = css.replace("#mail .env", ".card .env").replace("#mail b{", ".card b{").replace("#mail .chip", ".card .chip")
 
 # Timeline: each picture arrives 0.3 s before its line.
-helpers = re.sub(r"T = \{ rew:.*?\};", "T = { sH: first(2) - 0.3, s3: word(2, /pass/).start - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(6) - 0.36 };", helpers, flags=re.S)
+helpers = re.sub(r"T = \{ rew:.*?\};", "T = { sH: first(2) - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(7) - 0.36 };", helpers, flags=re.S)
 helpers = re.sub(r"const EYES = \{.*?\};", "const EYES = { pE: [[435, 902, 52, 33, '#e19646']] };", helpers, flags=re.S)
 helpers = re.sub(r"const SUBJECTS = \{.*?\n  \};", """const SUBJECTS = {
-  pBl: [[0.47, 0.46, 0.73, 0.70, 'link sheet']], pC: [[0.55, 0.44, 0.75, 0.63, 'link sheet']],
+  pB: [[0.47, 0.46, 0.73, 0.70, 'link sheet']],
   // H4: Adam's own ChatGPT edit of the boy and the man; the man's legs may sit under the caption, his face and raised hand may not.
   pH: [[0.14, 0.15, 0.36, 0.25, 'boy'], [0.53, 0.28, 0.68, 0.41, 'paper plane'], [0.57, 0.41, 0.84, 0.62, 'man catching']],
   pE: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.56, 0.40, 0.88, 0.50, 'Chatmule sign']],
   pJ: [[0.29, 0.51, 0.38, 0.58, 'mule on the road']],
   };""", helpers, flags=re.S)
 helpers = re.sub(r"window.subjectDue = .*?\n", "window.subjectDue = () => true;\n", helpers)
+helpers += r"""
+// The link sheet multiplies: [centre x, centre y, width, rotation] in the painting's own 1024 x 1536 pixels, far and small first.
+const SHEETS = [[345,893,40,-6],[292,925,34,8],[860,640,66,10],[160,640,84,-12],[205,885,92,7],[640,585,112,-8],[315,780,70,14],[905,900,96,-9],
+  [420,520,96,11],[150,1100,118,-6],[780,470,104,-14],[300,1230,132,9],[250,420,124,-10],[870,1250,150,8],[560,360,118,6],[130,830,150,13],
+  [400,950,138,-11],[850,760,160,-7],[600,1260,170,-13],[390,690,150,5],[720,230,150,12],[190,300,170,8],[420,1370,190,7],[880,420,178,10],
+  [250,1030,196,-9],[760,1130,205,9],[470,200,185,-7],[170,560,215,-8],[800,900,230,-10],[330,830,240,8],[650,520,230,9],[560,900,300,-6],
+  [220,1330,250,-12],[800,1380,260,11],[360,430,270,-9],[760,640,280,7]];
+SHEETS.forEach(([x, y, w, r]) => {
+  const k = w / 263, h = 354 * k, d = document.createElement('div'), i = document.createElement('i');
+  Object.assign(d.style, { left: (x - w / 2) * 1.25 + 'px', top: (y - h / 2) * 1.25 + 'px', width: w * 1.25 + 'px', height: h * 1.25 + 'px' });
+  Object.assign(i.style, { backgroundSize: 1024 * k * 1.25 + 'px auto', backgroundPosition: `${-483 * k * 1.25}px ${-727 * k * 1.25}px` });
+  d.appendChild(i); $('sheets').appendChild(d);
+});
+"""
 draw = (B / "draw3.js").read_text()
 html = f"""<!doctype html>
 <html lang="en">

@@ -11,9 +11,9 @@ import numpy as np
 
 import os
 VERSION = os.environ.get("VERSION", "a")  # draft 6: "a" the western, "b" the screen; both share the voice
-# Draft 6 is 23 s of voice: the song's intro is cut one bar short (9.15 - 2.1625 s, still on the bar grid) and the two-bar loop is not
-# repeated, so the full section lifts at 24.3 s, 1.3 s after the last word.
-R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150 - 2.1625, 55.125, 4.325, 0
+# Film 3 is 21 s of voice: the song's intro is cut two bars short (9.15 - 2.1625 s, still on the bar grid) and the two-bar loop is not
+# repeated, so the full section lifts at 22.1 s, about 1 s after the last word.
+R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150 - 2 * 2.1625, 55.125, 4.325, 0
 LIFT = CUT_A + REPEATS * BARS2 + (72.436 - CUT_B); END = round(LIFT + 7.5, 2)  # 7.5 s after the lift: the stamp, the mule and the small print
 V = Path("sharing/voice/takes/adam/film3"); OUT = Path("sharing/audio"); OUT.mkdir(exist_ok=True); words = json.loads((V / "words.json").read_text())
 
@@ -99,15 +99,17 @@ start_of = lambda n: first(n) - 0.3  # each picture arrives 0.3 s before its lin
 cue("wind-desert", 0, -24, fade(sfx("wind-desert", 4, 4.4, trim=False), 0.2, 1.2))
 cue("hammer", first_w(1, "link") - 0.05, -13, fade(sfx("hammer", dur=0.28), 0, 0.1))
 cue("hammer", first_w(1, "link") + 0.2, -15, fade(sfx("hammer", dur=0.28), 0, 0.1))
-# 2. The plane is thrown, caught, and the crowd passes it on.
+# The copies slap up, faster and faster, then the plane is thrown and caught.
+t0, t1 = first_w(1, "link") + 0.4, start_of(2) - 0.12
+for i, n in enumerate((0, 6, 11, 16, 21, 26, 31, 35)):
+    cue("paper-slide" if i % 2 == 0 else "pop", t0 + (t1 - t0) * (n / 35) ** 0.55, -22 + i, fade(sfx("paper-slide" if i % 2 == 0 else "pop", dur=0.25), 0, 0.08))
 cue("whoosh", first_w(2, "anyone") - 0.1, -20, fade(sfx("whoosh", dur=0.5), 0, 0.2))
 cue("pop", first_w(2, "read") + 0.1, -16, fade(sfx("pop", dur=0.3), 0, 0.08))
-cue("paper-slide", first_w(2, "pass") - 0.05, -18, fade(sfx("paper-slide", dur=0.7), 0, 0.25))
 # 4. A click opens the popup; the chat folds into a file.
 cue("mouse", first_w(4, "Chatmule") - 0.1, -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
 cue("paper-slide", first_w(4, "as") + 0.1, -16, fade(sfx("paper-slide", dur=0.7), 0, 0.25))
-# 5. Three ticks appear on the security card, one per spoken point.
-for w in ("open", "GitHub", "check"): cue("pop", first_w(5, w) + 0.02, -19, fade(sfx("pop", dur=0.3), 0, 0.08))
+# 5-6. Three ticks appear on the card.
+for at in (start_of(5) + 0.55, first_w(5, "public"), first_w(6, "free")): cue("pop", at + 0.02, -19, fade(sfx("pop", dur=0.3), 0, 0.08))
 # The stamp lands as the song lifts, and the mule answers.
 cue("stamp", LIFT - 0.03, -7, fade(sfx("stamp", dur=0.7), 0, 0.2))
 cue("mule", LIFT + 0.55, -4, fade(sfx("mule"), 0, 0.15))

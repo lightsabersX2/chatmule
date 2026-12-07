@@ -68,6 +68,12 @@ FILMS = {
     "sharing10": [
         ("Maybe you sent a link to your AI chat.", "E2", 0.5),
     ],
+    # Film 3, script Adam approved 2026-12-07: lines 2, 3 and 5.
+    "sharing11": [
+        ("Now anyone can read the chat, and pass it on.", "E2", 0.6),
+        ("But you can't keep a copy.", "E2", 0.55),
+        ("The code is public, so you can see what Chat Mule does.", "E2", 0.6),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)
