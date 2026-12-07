@@ -14,13 +14,13 @@ rows += [dict(r, line=r["line"], file=F1 + r["file"], film="cta") for r in json.
 LEAD = 0.6  # seconds of music before the first word
 # Draft 6 (Adam, 2026-12-01: draft 5 told three problems before the answer at 0:28): one problem, one promise. Seven lines, the
 # short hook first; every other line keeps a take Adam has heard. The same voice track serves version A (the western) and B (the screen).
-ORDER = [("sharing10", 1), ("sharing11", 1), ("sharing11", 2), ("sharing", 8), ("sharing11", 3), ("sharing5", 2), ("cta2", 2)]
+ORDER = [("sharing13", 1), ("sharing11", 1), ("sharing12", 1), ("sharing", 8), ("sharing11", 3), ("sharing5", 2), ("cta2", 2)]
 ROLE = {"hook": 1.0, "story": 0.97, "cta": 1.0}
 LINE_ROLE = {1: "hook", 2: "story", 3: "story", 4: "story", 5: "story", 6: "cta", 7: "cta"}
 TEMPO = {n: ROLE[r] for n, r in LINE_ROLE.items()}
-PAUSE = {1: 1.1, 2: 0.6, 3: 0.55, 4: 0.6, 5: 0.6, 6: 0.5, 7: 0.3}
-# Line 1 is Adam's pick; lines 2, 3 and 5 are provisional (best measured of three) until he picks; 4, 6, 7 reuse takes from film 2.
-FORCE = {1: "sharing10-01-seed11.wav", 2: "sharing11-01-seed11.wav", 3: "sharing11-02-seed42.wav", 4: "sharing-08-seed3.wav", 5: "sharing11-03-seed11.wav",
+PAUSE = {1: 1.1, 2: 0.6, 3: 0.55, 4: 2.3, 5: 0.6, 6: 0.5, 7: 0.3}
+# Lines 1, 2, 3 and 5 are provisional (best measured of three) until he picks; 4, 6, 7 reuse takes from film 2.
+FORCE = {1: "sharing13-01-seed42.wav", 2: "sharing11-01-seed11.wav", 3: "sharing12-01-seed7.wav", 4: "sharing-08-seed3.wav", 5: "sharing11-03-seed11.wav",
          6: "sharing5-02-seed7.wav", 7: "cta2-02-seed19-cut.wav"}
 TAIL = 0.16  # seconds kept after the last loud frame, so a final "k" (link) is not cut off (Adam heard "lin", 2026-12-01)
 SPLICE = {}

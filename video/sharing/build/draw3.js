@@ -38,9 +38,13 @@ function draw(t) {
     const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
     Object.assign($('ring').style, { left: pl + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 480 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
   } else $('ring').style.opacity = 0;
-  // The file: in on "file", flies up and away as the plain-words card arrives.
-  const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, T.s8 - 0.1, T.s8 + 0.3)), gone5 = ease(ramp(t, T.s8 + 0.15, T.s8 + 0.35));
-  Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)})` });
+  // The file, as in film 2: in on "file", flips through every format in the pause, settles on MD and flies into the Obsidian note.
+  const pk = fl + 0.35, snd = pk + 1.1, ob = snd + 0.15;
+  const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, ob + 0.05, ob + 0.55)), gone5 = ease(ramp(t, ob + 0.45, ob + 0.6));
+  const FM = ['md', 'pdf', 'html', 'txt', 'json', 'md'], kf = clamp((t - pk) / (snd - pk)) * (FM.length - 1), sx = t < pk || t >= snd ? 1 : Math.abs(Math.cos(Math.PI * kf)), fm = FM[Math.round(kf)];
+  $('file').querySelector('.fmt').textContent = fm.toUpperCase(); $('file').querySelector('.name').textContent = 'Claudex Chat.' + fm;
+  Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)}) scaleX(${Math.max(0.02, sx)})` });
+  const oi = out(ramp(t, ob - 0.05, ob + 0.4)); $('win2').style.opacity = ease(ramp(t, ob - 0.05, ob + 0.25)); $('win2').style.transform = `translateY(${60 * (1 - oi)}px)`;
 
   // 5. The plain-words card over a blurred painting: the first claim was said in line 4; the others tick on "public" and "free".
   vis($('s8'), t, [[T.s8, T.s9]], 0.35); pan('pG', t, T.s8, T.s9 + 0.4, 20, -20);

@@ -11,9 +11,9 @@ import numpy as np
 
 import os
 VERSION = os.environ.get("VERSION", "a")  # draft 6: "a" the western, "b" the screen; both share the voice
-# Film 3 is 21 s of voice: the song's intro is cut two bars short (9.15 - 2.1625 s, still on the bar grid) and the two-bar loop is not
-# repeated, so the full section lifts at 22.1 s, about 1 s after the last word.
-R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150 - 2 * 2.1625, 55.125, 4.325, 0
+# Film 3 is 23 s of voice: the song's intro is cut one bar short (9.15 - 2.1625 s, still on the bar grid) and the two-bar loop is not
+# repeated, so the full section lifts at 24.3 s, about 1 s after the last word.
+R, CUT_A, CUT_B, BARS2, REPEATS = 48000, 9.150 - 2.1625, 55.125, 4.325, 0
 LIFT = CUT_A + REPEATS * BARS2 + (72.436 - CUT_B); END = round(LIFT + 7.5, 2)  # 7.5 s after the lift: the stamp, the mule and the small print
 V = Path("sharing/voice/takes/adam/film3"); OUT = Path("sharing/audio"); OUT.mkdir(exist_ok=True); words = json.loads((V / "words.json").read_text())
 
@@ -108,6 +108,11 @@ cue("pop", first_w(2, "read") + 0.1, -16, fade(sfx("pop", dur=0.3), 0, 0.08))
 # 4. A click opens the popup; the chat folds into a file.
 cue("mouse", first_w(4, "Chatmule") - 0.1, -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
 cue("paper-slide", first_w(4, "as") + 0.1, -16, fade(sfx("paper-slide", dur=0.7), 0, 0.25))
+# The file flips through the formats, flies into Obsidian, and Obsidian chimes (film 2's sounds; the times follow draw3.js).
+pk = first_w(4, "file") + 0.35
+cue("mouse", pk - 0.1, -13, fade(sfx("mouse", dur=0.25), 0, 0.05))
+cue("whoosh", pk + 1.3, -18, fade(sfx("whoosh", dur=0.6), 0, 0.2))
+cue("bell", pk + 1.8, -16, fade(sfx("bell", dur=1.4), 0, 0.8))
 # 5-6. Three ticks appear on the card.
 for at in (start_of(5) + 0.55, first_w(5, "public"), first_w(6, "free")): cue("pop", at + 0.02, -19, fade(sfx("pop", dur=0.3), 0, 0.08))
 # The stamp lands as the song lifts, and the mule answers.

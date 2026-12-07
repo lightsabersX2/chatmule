@@ -74,6 +74,14 @@ FILMS = {
         ("But you can't keep a copy.", "E2", 0.55),
         ("The code is public, so you can see what Chat Mule does.", "E2", 0.6),
     ],
+    # Film 3 line 3, replaced 2026-12-07: "you can't keep a copy" could mislead.
+    "sharing12": [
+        ("But a link is not your own copy.", "E2", 0.55),
+    ],
+    # Film 3 line 1 (Adam, 2026-12-07: "someone" makes clear what the next line refers to).
+    "sharing13": [
+        ("Maybe you sent someone a link to your AI chat.", "E2", 0.5),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)

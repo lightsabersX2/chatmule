@@ -35,6 +35,10 @@ stage = r"""<div id="stage">
     <img class="shot" id="win0" src="../../capture-fun3/window-start-cut.png" style="left:36px;top:540px;width:545px" alt="">
     <img class="shot" id="pop" src="../../capture-fun3/pop-start.png" style="left:600px;top:380px;width:436px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
     <div id="ring"></div>
+    <div id="win2"><div class="side"><div class="rib"><i></i><i></i><i></i></div><div class="tree"><span class="v">My vault</span><span class="f">Chat exports</span><span class="n on">Claudex Chat</span><span class="n">Reading list</span><span class="n">Old code</span></div></div>
+      <div class="note"><div class="tab">Claudex Chat</div><h4>Claudex Chat</h4>
+        <div class="props"><span>source: chat</span><span>messages: 2</span><span>2026-12-07</span></div>
+        <p><b>You</b> How many browser tabs is too many?</p><p><b>Assistant</b> You have 47. We should talk.</p></div></div>
   </div>
   <div class="scene" id="s8"><img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="" style="filter:blur(10px) brightness(.8)"></div>
   <div class="scene" id="s9"><div class="pic" id="pJ">
