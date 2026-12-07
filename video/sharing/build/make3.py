@@ -64,7 +64,7 @@ stage = r"""<div id="stage">
 css = css.replace("#mail .env", ".card .env").replace("#mail b{", ".card b{").replace("#mail .chip", ".card .chip")
 
 # Timeline: each picture arrives 0.3 s before its line.
-helpers = re.sub(r"T = \{ rew:.*?\};", "T = { sH: first(2) - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(7) - 0.36 };", helpers, flags=re.S)
+helpers = re.sub(r"T = \{ rew:.*?\};", "T = { sB: first(2) - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(7) - 0.36 };", helpers, flags=re.S)
 helpers = re.sub(r"const EYES = \{.*?\};", "const EYES = { pE: [[435, 902, 52, 33, '#e19646']] };", helpers, flags=re.S)
 helpers = re.sub(r"const SUBJECTS = \{.*?\n  \};", """const SUBJECTS = {
   pB: [[0.47, 0.46, 0.73, 0.70, 'link sheet']],

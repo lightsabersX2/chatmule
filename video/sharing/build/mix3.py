@@ -95,16 +95,15 @@ def cue(name, at, rel, a): put(a, at, level(a, rel)); cues.append((round(at, 2),
 first_w = lambda n, rx: next(w for w in words if w["line"] == n and rx in w["word"])["start"]
 start_of = lambda n: first(n) - 0.3  # each picture arrives 0.3 s before its line (film.html)
 # Every sound belongs to something the viewer sees (Adam, 2026-12-01).
-# 1. Hook: wind over the empty board; the sheet with the link symbol is nailed up on "link".
+# 1. The plane is thrown and caught.
 cue("wind-desert", 0, -24, fade(sfx("wind-desert", 4, 4.4, trim=False), 0.2, 1.2))
-cue("hammer", first_w(1, "link") - 0.05, -13, fade(sfx("hammer", dur=0.28), 0, 0.1))
-cue("hammer", first_w(1, "link") + 0.2, -15, fade(sfx("hammer", dur=0.28), 0, 0.1))
-# The copies slap up, faster and faster, then the plane is thrown and caught.
-t0, t1 = first_w(1, "link") + 0.4, start_of(2) - 0.12
+cue("whoosh", first_w(1, "sent") - 0.1, -18, fade(sfx("whoosh", dur=0.5), 0, 0.2))
+cue("pop", first_w(1, "link") + 0.1, -16, fade(sfx("pop", dur=0.3), 0, 0.08))
+# 2. The sheet is nailed up on "anyone", then the copies slap up, faster and faster.
+cue("hammer", first_w(2, "anyone") - 0.05, -13, fade(sfx("hammer", dur=0.28), 0, 0.1))
+t0, t1 = first_w(2, "read"), start_of(3) - 0.12
 for i, n in enumerate((0, 6, 11, 16, 21, 26, 31, 35)):
     cue("paper-slide" if i % 2 == 0 else "pop", t0 + (t1 - t0) * (n / 35) ** 0.55, -22 + i, fade(sfx("paper-slide" if i % 2 == 0 else "pop", dur=0.25), 0, 0.08))
-cue("whoosh", first_w(2, "anyone") - 0.1, -20, fade(sfx("whoosh", dur=0.5), 0, 0.2))
-cue("pop", first_w(2, "read") + 0.1, -16, fade(sfx("pop", dur=0.3), 0, 0.08))
 # 4. A click opens the popup; the chat folds into a file.
 cue("mouse", first_w(4, "Chatmule") - 0.1, -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
 cue("paper-slide", first_w(4, "as") + 0.1, -16, fade(sfx("paper-slide", dur=0.7), 0, 0.25))

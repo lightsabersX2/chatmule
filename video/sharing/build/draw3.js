@@ -1,18 +1,18 @@
-// Film 3 (the share link): a board that multiplies, a paper plane, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
+// Film 3 (the share link): a paper plane, a board that multiplies, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
 function draw(t) {
-  const lk = word(1, /link/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
-  // 1. The empty notice board; on "link" the sheet is nailed up with two knocks, then copies of it cover the whole town, faster and faster.
-  vis($('s2'), t, [[-1, T.sH]], 0.3);
-  const [hx, hy] = shake(t, lk - 0.05, 16, 0.35);
-  pan('pB', t, 0, T.sH + 0.3, 30, -30, 0.03, -110, 1.13); $('pB').style.transform += ` translate(${hx}px, ${hy}px)`;
-  $('pBl').style.opacity = ease(ramp(t, lk - 0.07, lk + 0.01));
-  const from = lk + 0.4, to = T.sH - 0.12;
+  const an = word(2, /anyone/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
+  // 1. "You sent someone a link": a boy on the roof throws it as a paper plane, a man in the street catches it.
+  vis($('sH'), t, [[-1, T.sB]], 0.3); pan('pH', t, 0, T.sB + 0.3, 30, 25, 0.035, -30, 1.04, -30);
+  // 2. "Anyone can read it and pass it on": the sheet is nailed to the empty board, then copies of it cover the whole town, faster and faster.
+  vis($('s2'), t, [[T.sB, T.s4]], 0.3);
+  const [hx, hy] = shake(t, an - 0.05, 11, 0.35);
+  pan('pB', t, T.sB, T.s4 + 0.3, 30, -30, 0.03, -110, 1.13); $('pB').style.transform += ` translate(${hx}px, ${hy}px)`;
+  $('pBl').style.opacity = ease(ramp(t, an - 0.07, an + 0.01));
+  const from = word(2, /read/).start, to = T.s4 - 0.12;
   [...$('sheets').children].forEach((d, i, all) => {
     const at = from + (to - from) * Math.pow(i / (all.length - 1), 0.55), p = out(ramp(t, at, at + 0.14));
     d.style.opacity = clamp(ramp(t, at, at + 0.05)); d.style.transform = `rotate(${SHEETS[i][3]}deg) scale(${1.45 - 0.45 * p})`;
   });
-  // 2. A boy on the roof throws the link as a paper plane, a man in the street catches it.
-  vis($('sH'), t, [[T.sH, T.s4]], 0.3); pan('pH', t, T.sH, T.s4 + 0.3, 30, 25, 0.035, -30, 1.04, -30);
   // 3. The empty drawer: the one still moment.
   vis($('s4'), t, [[T.s4, T.s7]], 0.35); pan('pD', t, T.s4, T.s7 + 0.5, -20, 20);
 
