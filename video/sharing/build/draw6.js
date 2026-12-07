@@ -91,6 +91,8 @@ function draw(t) {
   $('url').style.clipPath = `inset(${100 * (1 - ur)}% -20px -40px -20px)`; $('url').style.transform = `translateY(${36 * (1 - ur)}px)`;
   [...$('url').firstChild.children].forEach((b, i) => { const p = u.parts[i], g = ramp(t, p.start - 0.05, p.start + 0.2);
     b.style.opacity = 0.55 + 0.45 * ease(g); b.style.color = `rgb(${lerp(244, 255, g)},${lerp(230, 210, g)},${lerp(200, 74, g)})`; });
+  const vs = word(7, /Visit/).start, vo = ease(ramp(t, vs - 0.05, vs + 0.15)), ve = ease(ramp(t, ug.end - 0.15, ug.end));
+  $('visit').style.opacity = vo * (1 - ve); $('visit').style.transform = `translateY(${16 * (1 - out(ramp(t, vs - 0.05, vs + 0.25)))}px)`;
   $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
   const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(6, /Chatmule/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
   $('mark').style.opacity = ease(ramp(t, T.s9 + 0.1, T.s9 + 0.35));
@@ -100,7 +102,7 @@ function draw(t) {
 
   // Captions: the plate rises in from 96 % and each word follows 35 ms after the last; the plate lifts out in its last 90 ms.
   const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);
-  if (!gr || gr.url) { cap.innerHTML = ''; cap.g = null; return; }
+  if (!gr || gr.url || /^visit$/i.test(gr.words.map(w => w.word).join(''))) { cap.innerHTML = ''; cap.g = null; return; }
   if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
   const spans = [...cap.firstChild.querySelectorAll('.w')];
   lit(cap.firstChild, spans, gr.words, gr.end, t);

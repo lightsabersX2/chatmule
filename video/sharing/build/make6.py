@@ -27,6 +27,8 @@ css += r"""
   #rows div{display:flex;gap:18px;align-items:center;padding:0 30px;height:58px;border-bottom:2px solid rgba(42,38,34,.12);font:600 30px/1 var(--sans);color:#5d5141;white-space:nowrap}
   #rows div i{flex:none;width:26px;height:32px;border:3px solid #8a7a62;border-radius:4px 10px 4px 4px}
   .vb #pE2,.vb #pG{display:none}
+  /* "Visit" stays above the address pill instead of flashing as its own caption (Adam, 2026-12-07). */
+  #visit{position:absolute;left:0;right:0;top:1118px;text-align:center;font:800 62px/1 var(--sans);color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;z-index:641;opacity:0;letter-spacing:.01em}
 """
 
 stage = r"""<div id="stage">
@@ -70,6 +72,7 @@ stage = r"""<div id="stage">
     <div class="fmt">MD</div><div class="name">Claudex Chat.md</div></div>
   <div id="stamp"><span>Free Chrome plugin</span></div>
   <div id="fine"><span>Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence.</span></div>
+  <div id="visit">Visit</div>
   <div id="url"><span class="pill"><b>circuitgarden</b><b>.dev</b><b>/tools</b></span></div>
   <div id="cap"></div>
 </div>"""
