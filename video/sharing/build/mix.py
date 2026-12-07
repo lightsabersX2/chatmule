@@ -117,7 +117,7 @@ cue("whoosh", first_w(3, "Chatmule") + 0.5, -22, fade(sfx("whoosh", dur=0.45), 0
 # 4. A click opens the popup; the chat folds into a file. 5. A click flips it to PDF; it flies into Obsidian, which chimes.
 cue("mouse", first_w(4, "Chatmule") - 0.1, -12, fade(sfx("mouse", dur=0.25), 0, 0.05))
 cue("paper-slide", first_w(4, "as") + 0.1, -16, fade(sfx("paper-slide", dur=0.7), 0, 0.25))
-cue("mouse", first_w(5, "PDF") - 0.1, -13, fade(sfx("mouse", dur=0.25), 0, 0.05))
+cue("mouse", first_w(5, "Pick") - 0.1, -13, fade(sfx("mouse", dur=0.25), 0, 0.05))
 cue("whoosh", first_w(5, "Obsidian") + 0.05, -18, fade(sfx("whoosh", dur=0.6), 0, 0.2))
 cue("bell", first_w(5, "Obsidian") + 0.55, -16, fade(sfx("bell", dur=1.4), 0, 0.8))
 # The stamp lands as the song lifts, and the mule answers.

@@ -191,7 +191,7 @@ function setup(words, lines, end, lift) {
 
 // Eyes in the 1024 x 1536 ChatGPT pictures: centre x, centre y, width, height, and the fur colour just above. F re-measured 2026-12-01:
 // the old F lid sat on the bridge of the nose and drew a black line there (Adam's note at 0:18).
-const EYES = { pA: [[395, 600, 60, 40, '#fca742'], [462, 582, 26, 30, '#f2a447']], pE: [[435, 895, 38, 30, '#e19646']],
+const EYES = { pA: [[395, 600, 60, 40, '#fca742'], [462, 582, 26, 30, '#f2a447']], pE: [[435, 902, 52, 33, '#e19646']],
   pF: [[285, 967, 34, 22, '#eea24c'], [312, 950, 15, 15, '#eea24c']] };
 function eyes() {
   for (const [id, list] of Object.entries(EYES)) {
@@ -229,7 +229,7 @@ function subjects() {
 function blink(id, t, from) {
   let c = 0;
   for (let k = 0, b = from; k < 8; k++, b += 2.6 + 0.8 * ((k * 7) % 3) / 2) {
-    const d = t - b; if (d > -0.07 && d < 0) c = Math.max(c, 1 + d / 0.07); else if (d >= 0 && d < 0.11) c = Math.max(c, 1 - d / 0.11);
+    const d = t - b; if (d > -0.07 && d < 0) c = Math.max(c, 1 + d / 0.07); else if (d >= 0 && d < 0.14) c = Math.max(c, d < 0.04 ? 1 : 1 - (d - 0.04) / 0.1);
   }
   $(id).lids.forEach(l => { l.style.height = c * 100 + '%'; l.style.borderBottomWidth = c > 0.02 ? '3px' : '0'; });
 }

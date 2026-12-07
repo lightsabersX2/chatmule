@@ -85,9 +85,37 @@ async function edges() {
   }
   return bad;
 }
+// Blink gate (Adam, 2026-12-07: the lid did not cover the whole eye at 0:08). At every frame where a lid is fully down, no light eye-white may be left
+// inside the eye's box widened by 15 %; the fur-coloured lid and its dark line are not white. Checked on a screenshot of that frame.
+async function blinks() {
+  const bad = [], seen = new Set(), peak = {};
+  for (let f = 0; f < END * FPS; f++) {
+    const t = f / FPS;
+    const eyes = await page.evaluate(x => { draw(x); const out = [];
+      document.querySelectorAll('.eye').forEach((e, i) => { const l = e.firstChild, r = e.getBoundingClientRect(); let o = 1;
+        for (let n = e; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); o *= +cs.opacity; if (cs.visibility === 'hidden' || cs.display === 'none') o = 0; }
+        const hh = parseFloat(l.style.height) || 0; out.push([i, r.left, r.top, r.width, r.height, hh, o]); });
+      return out; }, t);
+    for (const [i, x, y, w, h, hh, o] of eyes) {
+      if (o <= 0.5) continue;
+      if (hh > 0) peak[i] = Math.max(peak[i] || 0, hh);
+      else if (peak[i]) { if (peak[i] < 99.5) bad.push(`eye ${i} before ${t.toFixed(2)} s: the lid stops at ${peak[i].toFixed(0)}% and never closes`); peak[i] = 0; }
+      if (hh < 99.5) continue;
+      const clip = { x: Math.max(0, x - w * 0.15), y: Math.max(0, y - h * 0.15), width: Math.min(1080, w * 1.3), height: Math.min(1920, h * 1.3) };
+      const b64 = (await page.screenshot({ clip, type: 'png' })).toString('base64');
+      const white = await page.evaluate(async d => { const im = new Image(); im.src = 'data:image/png;base64,' + d; await im.decode();
+        const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+        const p = g.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < p.length; k += 4) if (Math.min(p[k], p[k + 1], p[k + 2]) > 225) n++; return n / (p.length / 4); }, b64);
+      if (white > 0.004 && !seen.has(i)) { seen.add(i); bad.push(`eye ${i} at ${t.toFixed(2)} s: ${(white * 100).toFixed(1)}% white left inside a closed lid`); }
+    }
+  }
+  return bad;
+}
 const open = await edges();
 console.log(open.length ? 'EDGE faults:\n  ' + open.join('\n  ') : 'edge check passed');
-const unsafe = (await safezone()).concat(open);
+const blinkBad = await blinks();
+console.log(blinkBad.length ? 'BLINK faults:\n  ' + blinkBad.join('\n  ') : 'blink check passed');
+const unsafe = (await safezone()).concat(open, blinkBad);
 console.log(unsafe.length ? 'SAFE-ZONE faults (0.3 s or more):\n  ' + unsafe.join('\n  ') : 'safe-zone check passed');
 const lowList = await lowres(), bad = lowList.concat(unsafe);
 console.log(lowList.length ? 'LOW-RES pictures (over ' + LIMIT + 'x for 0.3 s or more):\n  ' + lowList.join('\n  ') : 'low-res check passed: no picture over ' + LIMIT + 'x');

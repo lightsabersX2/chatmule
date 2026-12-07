@@ -13,14 +13,14 @@ rows += [dict(r, line=r["line"], file=F1 + r["file"], film="cta") for r in json.
 LEAD = 0.6  # seconds of music before the first word
 # Draft 6 (Adam, 2026-12-01: draft 5 told three problems before the answer at 0:28): one problem, one promise. Seven lines, the
 # short hook first; every other line keeps a take Adam has heard. The same voice track serves version A (the western) and B (the screen).
-ORDER = [("sharing6", 1), ("sharing3", 6), ("sharing3", 7), ("sharing", 8), ("sharing3", 8), ("sharing5", 2), ("cta2", 2)]
+ORDER = [("sharing6", 1), ("sharing3", 6), ("sharing3", 7), ("sharing", 8), ("sharing7", 1), ("sharing5", 2), ("cta2", 2)]
 # Narrow BRISK: draft 5's spread (0.92 to 1.0 by role, pauses 0.43 to 1.33 s) sounded "fast and slow". Speeds now 0.97 to 1.0 and
 # pauses 0.5 to 0.7 s (adam-video craft-voice.md).
 ROLE = {"hook": 1.0, "story": 0.97, "cta": 1.0}
 LINE_ROLE = {1: "hook", 2: "story", 3: "story", 4: "story", 5: "story", 6: "cta", 7: "cta"}
 TEMPO = {n: ROLE[r] for n, r in LINE_ROLE.items()}
 PAUSE = {1: 0.6, 2: 0.6, 3: 0.55, 4: 0.6, 5: 0.7, 6: 0.5, 7: 0.3}
-FORCE = {2: "sharing3-06-seed11.wav", 3: "sharing3-07-seed11.wav", 4: "sharing-08-seed3.wav", 5: "sharing3-08-seed11.wav",
+FORCE = {2: "sharing3-06-seed11.wav", 3: "sharing3-07-seed11.wav", 4: "sharing-08-seed3.wav", 5: "sharing7-01-seed42.wav",
          6: "sharing5-02-seed7.wav", 7: "cta2-02-seed19-cut.wav"}  # 7: Adam's pick for the address, "devvy" with the "y" cut (voice/APPROVED.md)
 TAIL = 0.16  # seconds kept after the last loud frame, so a final "k" (link) is not cut off (Adam heard "lin", 2026-12-01)
 SPLICE = {}

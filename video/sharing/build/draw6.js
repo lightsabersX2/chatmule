@@ -66,20 +66,26 @@ function draw(t) {
     Object.assign($('ring').style, { left: 500 + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 400 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
   } else $('ring').style.opacity = 0;
 
-  // 5. The file: in on "file", flips to PDF on "PDF", back to MD on "or", and flies into the Obsidian note on "Obsidian".
-  const fl = word(4, /file/).start, pdf = word(5, /PDF/).start, orr = word(5, /^or$/).start, ob = word(5, /Obsidian/).start;
-  const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, ob + 0.05, ob + 0.55)), gone = ease(ramp(t, ob + 0.45, ob + 0.6));
-  const flip = t < orr ? ramp(t, pdf - 0.1, pdf + 0.12) : 1 - ramp(t, orr, orr + 0.22), sx = Math.abs(Math.cos(flip * Math.PI));
-  const isPdf = flip > 0.5; $('file').querySelector('.fmt').textContent = isPdf ? 'PDF' : 'MD'; $('file').querySelector('.name').textContent = isPdf ? 'A sample chat.pdf' : 'A sample chat.md';
-  Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)}) scaleX(${Math.max(0.02, sx)})` });
+  // 5. The file: in on "file", cycles through every format on "Pick a format", settles on MD and flies into the Obsidian note on "Obsidian".
+  const fl = word(4, /file/).start, pk = word(5, /Pick/).start, snd = word(5, /send/).start, ob = word(5, /Obsidian/).start;
+  const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, ob + 0.05, ob + 0.55)), gone5 = ease(ramp(t, ob + 0.45, ob + 0.6));
+  const FM = ['md', 'pdf', 'html', 'txt', 'json', 'md'], kf = clamp((t - pk) / (snd - pk)) * (FM.length - 1), sx = t < pk || t >= snd ? 1 : Math.abs(Math.cos(Math.PI * kf)), fm = FM[Math.round(kf)];
+  $('file').querySelector('.fmt').textContent = fm.toUpperCase(); $('file').querySelector('.name').textContent = 'Claudex Chat.' + fm;
+  Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)}) scaleX(${Math.max(0.02, sx)})` });
   vis($('s8'), t, [[T.s8, T.s9]], 0.35);
   const oi = out(ramp(t, ob - 0.05, ob + 0.4)); $('win2').style.opacity = ease(ramp(t, ob - 0.05, ob + 0.25)); $('win2').style.transform = `translateY(${60 * (1 - oi)}px)`;
 
-  // 6-7. The mule on the road into the sunset, one painting: a slow push in towards him, and the light swells as the song lifts.
+  // 6-7. The mule on the road into the sunset, then on the lift he is gone, the sun sinks behind the hills and dusk turns to night.
   vis($('s9'), t, [[T.s9, null]]);
   const cE = ease(ramp(t, T.s9, END));
   $('pJ').style.transformOrigin = '33% 55%'; $('pJ').style.transform = `translateX(${30 - 50 * cE}px) scale(${1 + 0.15 * cE})`;
   $('pJ').style.filter = `brightness(${1 + 0.12 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.9) * Math.PI)}) saturate(${1 + 0.08 * cE})`;
+  const gone = ease(ramp(t, LIFT - 0.1, LIFT + 0.45)), sink = ease(ramp(t, LIFT + 0.2, LIFT + 4.2)), dusk = ease(ramp(t, LIFT + 0.4, LIFT + 4.4)), nightIn = ease(ramp(t, LIFT + 3.2, LIFT + 5.6));
+  $('jfull').style.opacity = 1 - gone;
+  $('jsun').style.transform = `translateY(${480 * sink}px)`;
+  $('jsun').style.filter = `brightness(${1 - 0.15 * dusk}) saturate(${1 + 0.35 * dusk})`;
+  for (const id of ['jsky', 'jland']) $(id).style.filter = `brightness(${1 - 0.45 * dusk}) saturate(${1 - 0.15 * dusk}) hue-rotate(${-22 * dusk}deg)`;
+  $('jnight').style.opacity = nightIn;
   const u = W.find(w => /circuitgarden/.test(w.word)), ug = G.find(g => g.url), ur = out(ramp(t, u.start - 0.12, u.start + 0.25));
   $('url').style.opacity = ease(ramp(t, u.start - 0.12, u.start + 0.05)) * (1 - ease(ramp(t, ug.end - 0.15, ug.end)));
   $('url').style.clipPath = `inset(${100 * (1 - ur)}% -20px -40px -20px)`; $('url').style.transform = `translateY(${36 * (1 - ur)}px)`;

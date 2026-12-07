@@ -53,6 +53,11 @@ FILMS = {
     "sharing6": [
         ("You wanted one brilliant AI idea saved. You got a zip of your whole account.", "E2", 0.5),
     ],
+    # Draft 7 (Adam, 2026-12-07): "PDF or Obsidian" hid the other formats. Two wordings; the first is the recommendation.
+    "sharing7": [
+        ("Pick a format, or send it straight to Obsidian.", "E2", 0.7),
+        ("Pick any format, or send it straight to Obsidian.", "E2", 0.7),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)

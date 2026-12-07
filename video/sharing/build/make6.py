@@ -31,26 +31,32 @@ css += r"""
 
 stage = r"""<div id="stage">
   <div id="calm"></div>
-  <div class="scene" id="s6"><img class="pic" id="pF" src="../art/chatmule-film2-F3-crate-no-mule.png" alt="">
-    <span class="tag" id="ziptag" style="left:640px;top:1020px">.zip</span></div>
+  <div class="scene" id="s6"><div class="pic" id="pF"><img src="../art/chatmule-film2-F4-crate-acme.png" style="width:100%;height:100%" alt="">
+    </div>
+    <span class="tag" id="ziptag" style="left:700px;top:1150px">.zip</span></div>
   <div class="scene" id="sI"><img class="pic" id="pI" src="../art/chatmule-film2-I3-sledgehammer-hand.png" alt=""></div>
   <div class="scene" id="s5"><div class="pic" id="pE"><img src="../art/chatmule-film2-E-stagecoach-stop.png" style="width:100%;height:100%" alt="">
     <img class="sign" src="../art/logo-stamp.png" style="left:760px;top:800px;width:336px" alt=""></div></div>
   <div class="scene" id="s7">
     <img class="pic" id="pE2" src="../art/chatmule-film2-E-stagecoach-stop.png" alt="" style="filter:blur(10px) brightness(.85)">
-    <img class="shot" id="win0" src="../../capture/window-start-cut.png" style="left:36px;top:400px;width:700px" alt="">
-    <img class="shot" id="pop" src="../../capture/pop-start.png" style="left:500px;top:380px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
+    <img class="shot" id="win0" src="../../capture-fun/window-start-cut.png" style="left:36px;top:400px;width:700px" alt="">
+    <img class="shot" id="pop" src="../../capture-fun/pop-start.png" style="left:500px;top:380px;width:520px;box-shadow:0 18px 40px rgba(42,38,34,.35);opacity:0" alt="">
     <div id="ring"></div>
   </div>
   <div class="scene" id="s8">
     <img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="" style="filter:blur(9px) brightness(.85)">
-    <div id="win2"><div class="side"><div class="rib"><i></i><i></i><i></i></div><div class="tree"><span class="v">My vault</span><span class="f">Chat exports</span><span class="n on">A sample chat</span><span class="n">Reading list</span><span class="n">Trip ideas</span></div></div>
-      <div class="note"><div class="tab">A sample chat</div><h4>A sample chat</h4>
+    <div id="win2"><div class="side"><div class="rib"><i></i><i></i><i></i></div><div class="tree"><span class="v">My vault</span><span class="f">Chat exports</span><span class="n on">Claudex Chat</span><span class="n">Reading list</span><span class="n">Old code</span></div></div>
+      <div class="note"><div class="tab">Claudex Chat</div><h4>Claudex Chat</h4>
         <div class="props"><span>source: chat</span><span>messages: 2</span><span>2026-11-30</span></div>
-        <p><b>You</b> Can you help me plan a weekend in Lisbon?</p><p><b>Assistant</b> Here is a relaxed plan for two days. On Saturday you explore Alfama and visit a viewpoint.</p></div></div>
+        <p><b>You</b> Should I rewrite everything from scratch?</p><p><b>Assistant</b> Yes. In six months you will have the same bugs, plus new ones.</p></div></div>
   </div>
-  <!-- The end: picture J as one painting, the mule painted in (Adam, 2026-12-01: a separately moving mule looked "too 2D fake"). -->
-  <div class="scene" id="s9"><img class="pic" id="pJ" src="../art/chatmule-film2-J-sunset.png" alt="">
+  <!-- The end, Adam 2026-12-07: "something must happen". One painting in layers: on the lift the mule is gone, the sun sinks behind the hills and dusk turns to night (J2). -->
+  <div class="scene" id="s9"><div class="pic" id="pJ">
+      <img id="jsky" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">
+      <img id="jsun" src="../art/sun-J.png" style="position:absolute;left:85px;top:461px;width:550px" alt="">
+      <img id="jland" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%;clip-path:inset(46.6% 0 0 0)" alt="">
+      <img id="jnight" src="../art/chatmule-film2-J2-night.png" style="position:absolute;inset:0;width:100%;height:100%;opacity:0" alt="">
+      <img id="jfull" src="../art/chatmule-film2-J-sunset.png" style="position:absolute;inset:0;width:100%;height:100%" alt=""></div>
     <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt=""></div>
   <div class="card" id="chat"><div class="hd"><i></i>AI chat</div><div class="bd">
     <div class="q">Name ideas for my bakery?</div>
@@ -61,7 +67,7 @@ stage = r"""<div id="stage">
   <img id="bigb" src="../../art/badge.png" style="position:absolute;left:390px;top:560px;width:300px;opacity:0;z-index:623" alt="">
   <div id="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"></div><div class="ext"></div><div class="slot"><img id="badge" src="../../art/badge.png" alt=""><div id="pulse"></div></div></div>
   <div id="file"><div class="sheet"></div><div class="ln" style="top:64px;right:140px"></div><div class="ln" style="top:98px;right:120px"></div><div class="ln" style="top:282px"></div><div class="ln" style="top:314px;right:90px"></div>
-    <div class="fmt">MD</div><div class="name">A sample chat.md</div></div>
+    <div class="fmt">MD</div><div class="name">Claudex Chat.md</div></div>
   <div id="stamp"><span>Free Chrome plugin</span></div>
   <div id="fine"><span>Independent project. Not affiliated with OpenAI, Anthropic, Google, xAI or Obsidian. The code is released under the MIT licence.</span></div>
   <div id="url"><span class="pill"><b>circuitgarden</b><b>.dev</b><b>/tools</b></span></div>
@@ -71,7 +77,7 @@ css = css.replace("#mail .env", ".card .env").replace("#mail b{", ".card b{").re
 
 # Timeline: one problem (lines 1-2), one promise (lines 3-5), the call to action (6-7).
 helpers = re.sub(r"T = \{ rew:.*?\};", "T = { sI: first(2) - 0.3, s5: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(6) - 0.36 };", helpers, flags=re.S)
-helpers = re.sub(r"const EYES = \{.*?\};", "const EYES = { pE: [[435, 895, 38, 30, '#e19646']] };", helpers, flags=re.S)
+helpers = re.sub(r"const EYES = \{.*?\};", "const EYES = { pE: [[435, 902, 52, 33, '#e19646']] };", helpers, flags=re.S)
 helpers = re.sub(r"const SUBJECTS = \{.*?\n  \};", """const SUBJECTS = {
   pF: [[0.39, 0.28, 0.84, 0.62, 'crate of chats']],
   pI: [[0.04, 0.19, 0.19, 0.30, 'hammer head'], [0.62, 0.51, 0.71, 0.56, 'walnut on stump']],
