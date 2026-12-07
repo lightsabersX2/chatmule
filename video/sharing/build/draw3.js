@@ -1,4 +1,12 @@
-// Film 3 (the share link): a paper plane, a board that multiplies, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
+// Film 3 (the share link): a paper plane, a board that multiplies, an empty drawer, the popup, a swinging sign, and film 2's sunset-to-night ending.
+// The sign swings away from the viewer on its chains until it is edge-on, comes back with new words and settles. '' means the Chatmule mark.
+function swing(pic, t, at, before, after) {
+  const hang = pic.querySelector('.hang'), b = hang.querySelector('b'), txt = t < at ? before : after, d = t - at - 0.2;
+  const a = t < at ? 88 * inq(ramp(t, at - 0.18, at)) : d < 0 ? 88 * (1 - out(ramp(t, at, at + 0.2))) : 16 * Math.abs(Math.sin(d * 9)) * Math.exp(-d * 4);
+  if (b.dataset.v !== txt) { b.dataset.v = txt; b.innerHTML = txt; b.style.fontSize = txt === 'Free' ? '132px' : '72px'; }
+  hang.querySelector('.lg').style.opacity = txt ? 0 : 1;
+  hang.style.transform = `perspective(900px) rotateX(${-a}deg)`;
+}
 function draw(t) {
   const an = word(2, /anyone/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
   // 1. "You sent someone a link": a boy on the roof throws it as a paper plane, a man in the street catches it.
@@ -46,13 +54,14 @@ function draw(t) {
   Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)}) scaleX(${Math.max(0.02, sx)})` });
   const oi = out(ramp(t, ob - 0.05, ob + 0.4)); $('win2').style.opacity = ease(ramp(t, ob - 0.05, ob + 0.25)); $('win2').style.transform = `translateY(${60 * (1 - oi)}px)`;
 
-  // 5. The plain-words card over a blurred painting: the first claim was said in line 4; the others tick on "public" and "free".
-  vis($('s8'), t, [[T.s8, T.s9]], 0.35); pan('pG', t, T.s8, T.s9 + 0.4, 20, -20);
-  card($('trust'), t, T.s8 + 0.05, T.s9 - 0.2);
-  [T.s8 + 0.55, word(5, /public/).start, word(6, /^free/).start].forEach((at, k) => {
-    const p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
-    row.style.opacity = 0.35 + 0.65 * p; tk.style.background = `rgb(${lerp(244, 70, p)},${lerp(230, 99, p)},${lerp(200, 91, p)})`; tk.style.transform = `scale(${1 + 0.18 * Math.sin(pop * Math.PI)})`; tk.firstChild.style.opacity = p;
-  });
+  // 5-6. Three shots: the sign swings round to "Public code", the mule delivers, and close on the sign it swings round to "Free".
+  const pub = word(5, /public/).start, free = word(6, /^free/).start;
+  vis($('sA'), t, [[T.s8, T.sG]], 0.3); pan('pS', t, T.s8, T.sG + 0.3, 12, -12, 0.05); blink('pS', t, T.s8 + 0.5);
+  swing($('pS'), t, pub, '', 'Public<br>code');
+  vis($('s8'), t, [[T.sG, T.sC]], 0.3); pan('pG', t, T.sG, T.sC + 0.3, 0, -25, 0.07);
+  vis($('sC'), t, [[T.sC, T.s9]], 0.3); blink('pS2', t, T.sC + 0.4);
+  $('pS2').style.transformOrigin = '929px 862px'; $('pS2').style.transform = `translate(-148px, -60px) scale(${1.15 + 0.04 * ramp(t, T.sC, T.s9 + 0.4)})`;
+  swing($('pS2'), t, free, 'Public<br>code', 'Free');
 
   // 6-7. The mule on the road into the sunset, then on the lift he is gone, the sun sinks behind the hills and dusk turns to night.
   vis($('s9'), t, [[T.s9, null]]);

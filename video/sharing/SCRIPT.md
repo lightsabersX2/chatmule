@@ -126,3 +126,5 @@ Adam on draft 5: too much going on, the hook too long, the tempo fast and slow, 
 7. Visit circuitgarden.dev/tools to learn more.
 
 Build: `build/make3.py` + `draw3.js` -> `film3.html`; voice `voice/join3.py`; sound `build/mix3.py`; render with `FILM=film3.html CUES=audio/cues-3.json VOICE=voice/takes/adam/film3`. Takes for lines 1, 2, 3 and 5 are provisional until Adam picks (review page in `review3/`). The film does not mention the Chrome Web Store.
+
+Sign section (lines 5 and 6, Adam 2026-12-07): the checklist card is gone. The sign at the stop swings to "Public code", the mule delivers the letter, and close on the sign it swings to "Free". Run `build/sign3.mjs` once to cut the sign layer into `art/` (not in git). Adam approved the take of line 5 with seed 5.

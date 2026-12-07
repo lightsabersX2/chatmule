@@ -112,8 +112,10 @@ pk = first_w(4, "file") + 0.35
 cue("mouse", pk - 0.1, -13, fade(sfx("mouse", dur=0.25), 0, 0.05))
 cue("whoosh", pk + 1.3, -18, fade(sfx("whoosh", dur=0.6), 0, 0.2))
 cue("bell", pk + 1.8, -16, fade(sfx("bell", dur=1.4), 0, 0.8))
-# 5-6. Three ticks appear on the card.
-for at in (start_of(5) + 0.55, first_w(5, "public"), first_w(6, "free")): cue("pop", at + 0.02, -19, fade(sfx("pop", dur=0.3), 0, 0.08))
+# 5-6. The sign swings round twice.
+for at in (first_w(5, "public"), first_w(6, "free")):
+    cue("swing", at - 0.2, -17, fade(sfx("swing", dur=0.45), 0, 0.15))
+    cue("creak", at + 0.15, -21, fade(sfx("creak", dur=0.7), 0, 0.3))
 # The stamp lands as the song lifts, and the mule answers.
 cue("stamp", LIFT - 0.03, -7, fade(sfx("stamp", dur=0.7), 0, 0.2))
 cue("mule", LIFT + 0.55, -4, fade(sfx("mule"), 0, 0.15))

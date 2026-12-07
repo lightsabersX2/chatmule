@@ -95,13 +95,11 @@
   #sheets{position:absolute;inset:0}
   #sheets div{position:absolute;filter:drop-shadow(5px 7px 0 rgba(42,38,34,.45));opacity:0}
   #sheets i{display:block;width:100%;height:100%;background:url(../art/chatmule-film2-B-notice-board-link.png) no-repeat;clip-path:polygon(7.6% 5.9%,99% 0,97% 99.4%,0 96.9%)}
-  /* The plain-words card: three claims, each ticked on the word that says it. */
-  #trust{top:560px;padding:30px 40px}
-  #trust .row{display:flex;align-items:center;gap:30px;padding:28px 0;border-top:3px solid rgba(42,38,34,.18);opacity:.35}
-  #trust .row:first-child{border-top:0}
-  #trust .tk{flex:none;width:76px;height:76px;border-radius:50%;border:5px solid var(--ink);background:var(--paper);position:relative}
-  #trust .tk i{position:absolute;left:25px;top:9px;width:20px;height:38px;border:solid var(--paper);border-width:0 9px 9px 0;transform:rotate(45deg);opacity:0}
-  #trust b{font:800 46px/1.15 var(--sans);color:var(--green)}
+  /* The sign at the stop hangs as its own layer, swings from its chains and changes its words. */
+  .hang{position:absolute;left:720px;top:731px;width:415px;height:256px;transform-origin:50% 2px}
+  .hang>img{position:absolute;inset:0;width:100%;height:100%}
+  .hang>img.lg{inset:auto;left:40px;top:69px;width:336px;height:auto}
+  .hang b{position:absolute;left:24px;top:66px;width:377px;height:171px;display:flex;align-items:center;justify-content:center;text-align:center;font:800 72px/1 var(--sans);text-transform:uppercase;letter-spacing:.02em;color:#2a1708}
   /* "Visit" stays above the address pill instead of flashing as its own caption (Adam, 2026-12-07). */
   #visit{position:absolute;left:0;right:0;top:1118px;text-align:center;font:800 62px/1 var(--sans);color:var(--paper);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;z-index:641;opacity:0;letter-spacing:.01em}
 </style>
@@ -120,7 +118,9 @@
         <div class="props"><span>source: chat</span><span>messages: 2</span><span>2026-12-07</span></div>
         <p><b>You</b> How many browser tabs is too many?</p><p><b>Assistant</b> You have 47. We should talk.</p></div></div>
   </div>
-  <div class="scene" id="s8"><img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt="" style="filter:blur(10px) brightness(.8)"></div>
+  <div class="scene" id="sA"><div class="pic" id="pS"><img src="../art/sign-E-plate.png" style="width:100%;height:100%" alt=""><div class="hang"><img src="../art/sign-E-hang.png" alt=""><img class="sign lg" src="../art/logo-stamp.png" alt=""><b></b></div></div></div>
+  <div class="scene" id="s8"><img class="pic" id="pG" src="../art/chatmule-film2-G-delivered.png" alt=""></div>
+  <div class="scene" id="sC"><div class="pic" id="pS2"><img src="../art/sign-E-plate.png" style="width:100%;height:100%" alt=""><div class="hang"><img src="../art/sign-E-hang.png" alt=""><img class="sign lg" src="../art/logo-stamp.png" alt=""><b></b></div></div></div>
   <div class="scene" id="s9"><div class="pic" id="pJ">
       <img id="jsky" src="../art/chatmule-film2-J-plate.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">
       <img id="jsun" src="../art/sun-J.png" style="position:absolute;left:85px;top:461px;width:550px" alt="">
@@ -128,10 +128,6 @@
       <img id="jnight" src="../art/chatmule-film2-J2-night.png" style="position:absolute;inset:0;width:100%;height:100%;opacity:0" alt="">
       <img id="jfull" src="../art/chatmule-film2-J-sunset.png" style="position:absolute;inset:0;width:100%;height:100%" alt=""></div>
     <img id="mark" src="../../art/wordmark.png" style="position:absolute;left:90px;top:270px;width:900px" alt=""></div>
-  <div class="card" id="trust">
-    <div class="row"><span class="tk"><i></i></span><b>Reads only your open chat, and only when you click</b></div>
-    <div class="row"><span class="tk"><i></i></span><b>The code is public.<br>Anyone can read the code</b></div>
-    <div class="row"><span class="tk"><i></i></span><b>Free to use.<br>The code is free to copy</b></div></div>
   <div id="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url"></div><div class="ext"></div><div class="slot"><img id="badge" src="../../art/badge.png" alt=""><div id="pulse"></div></div></div>
   <div id="file"><div class="sheet"></div><div class="ln" style="top:64px;right:140px"></div><div class="ln" style="top:98px;right:120px"></div><div class="ln" style="top:282px"></div><div class="ln" style="top:314px;right:90px"></div>
     <div class="fmt">MD</div><div class="name">Claudex Chat.md</div></div>
@@ -156,7 +152,7 @@ const first = n => W.find(w => w.line === n).start;
 function setup(words, lines, end, lift) {
   W = words; END = end; LIFT = lift; lines.lines.forEach(l => L[l.line] = l); eyes(); subjects();
   // When each picture arrives. The stop (E) and the crate (F) are seen twice.
-  T = { sB: first(2) - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, s9: first(7) - 0.36 };
+  T = { sB: first(2) - 0.3, s4: first(3) - 0.3, s7: first(4) - 0.3, s8: first(5) - 0.3, sG: word(5, /^what/).start - 0.05, sC: first(6) - 0.25, s9: first(7) - 0.36 };
   for (const n of Object.keys(L).map(Number)) {
     let seg = [];
     const flush = () => {
@@ -188,7 +184,7 @@ function setup(words, lines, end, lift) {
 
 // Eyes in the 1024 x 1536 ChatGPT pictures: centre x, centre y, width, height, and the fur colour just above. F re-measured 2026-12-01:
 // the old F lid sat on the bridge of the nose and drew a black line there (Adam's note at 0:18).
-const EYES = { pE: [[435, 902, 52, 33, '#e19646']] };
+const E_EYE = [[435, 902, 52, 33, '#e19646']], EYES = { pE: E_EYE, pS: E_EYE, pS2: E_EYE };
 function eyes() {
   for (const [id, list] of Object.entries(EYES)) {
     const el = wrap(id);
@@ -204,6 +200,9 @@ const SUBJECTS = {
   // H4: Adam's own ChatGPT edit of the boy and the man; the man's legs may sit under the caption, his face and raised hand may not.
   pH: [[0.14, 0.15, 0.36, 0.25, 'boy'], [0.53, 0.28, 0.68, 0.41, 'paper plane'], [0.57, 0.41, 0.84, 0.62, 'man catching']],
   pE: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.56, 0.40, 0.88, 0.50, 'Chatmule sign']],
+  pS: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.57, 0.41, 0.87, 0.51, 'sign']],
+  pG: [[0.27, 0.40, 0.58, 0.57, 'mule face'], [0.50, 0.52, 0.82, 0.62, 'letter and hand']],
+  pS2: [[0.30, 0.50, 0.55, 0.65, 'mule face'], [0.57, 0.41, 0.87, 0.51, 'sign']],
   pJ: [[0.29, 0.51, 0.38, 0.58, 'mule on the road']],
   };
 // A subject with a sixth field is only due inside that window, for shots where the camera moves from one subject to the next.
@@ -281,7 +280,15 @@ SHEETS.forEach(([x, y, w, r]) => {
   Object.assign(i.style, { backgroundSize: 1024 * k * 1.25 + 'px auto', backgroundPosition: `${-483 * k * 1.25}px ${-727 * k * 1.25}px` });
   d.appendChild(i); $('sheets').appendChild(d);
 });
-// Film 3 (the share link): a paper plane, a board that multiplies, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
+// Film 3 (the share link): a paper plane, a board that multiplies, an empty drawer, the popup, a swinging sign, and film 2's sunset-to-night ending.
+// The sign swings away from the viewer on its chains until it is edge-on, comes back with new words and settles. '' means the Chatmule mark.
+function swing(pic, t, at, before, after) {
+  const hang = pic.querySelector('.hang'), b = hang.querySelector('b'), txt = t < at ? before : after, d = t - at - 0.2;
+  const a = t < at ? 88 * inq(ramp(t, at - 0.18, at)) : d < 0 ? 88 * (1 - out(ramp(t, at, at + 0.2))) : 16 * Math.abs(Math.sin(d * 9)) * Math.exp(-d * 4);
+  if (b.dataset.v !== txt) { b.dataset.v = txt; b.innerHTML = txt; b.style.fontSize = txt === 'Free' ? '132px' : '72px'; }
+  hang.querySelector('.lg').style.opacity = txt ? 0 : 1;
+  hang.style.transform = `perspective(900px) rotateX(${-a}deg)`;
+}
 function draw(t) {
   const an = word(2, /anyone/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
   // 1. "You sent someone a link": a boy on the roof throws it as a paper plane, a man in the street catches it.
@@ -329,13 +336,14 @@ function draw(t) {
   Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)}) scaleX(${Math.max(0.02, sx)})` });
   const oi = out(ramp(t, ob - 0.05, ob + 0.4)); $('win2').style.opacity = ease(ramp(t, ob - 0.05, ob + 0.25)); $('win2').style.transform = `translateY(${60 * (1 - oi)}px)`;
 
-  // 5. The plain-words card over a blurred painting: the first claim was said in line 4; the others tick on "public" and "free".
-  vis($('s8'), t, [[T.s8, T.s9]], 0.35); pan('pG', t, T.s8, T.s9 + 0.4, 20, -20);
-  card($('trust'), t, T.s8 + 0.05, T.s9 - 0.2);
-  [T.s8 + 0.55, word(5, /public/).start, word(6, /^free/).start].forEach((at, k) => {
-    const p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
-    row.style.opacity = 0.35 + 0.65 * p; tk.style.background = `rgb(${lerp(244, 70, p)},${lerp(230, 99, p)},${lerp(200, 91, p)})`; tk.style.transform = `scale(${1 + 0.18 * Math.sin(pop * Math.PI)})`; tk.firstChild.style.opacity = p;
-  });
+  // 5-6. Three shots: the sign swings round to "Public code", the mule delivers, and close on the sign it swings round to "Free".
+  const pub = word(5, /public/).start, free = word(6, /^free/).start;
+  vis($('sA'), t, [[T.s8, T.sG]], 0.3); pan('pS', t, T.s8, T.sG + 0.3, 12, -12, 0.05); blink('pS', t, T.s8 + 0.5);
+  swing($('pS'), t, pub, '', 'Public<br>code');
+  vis($('s8'), t, [[T.sG, T.sC]], 0.3); pan('pG', t, T.sG, T.sC + 0.3, 0, -25, 0.07);
+  vis($('sC'), t, [[T.sC, T.s9]], 0.3); blink('pS2', t, T.sC + 0.4);
+  $('pS2').style.transformOrigin = '929px 862px'; $('pS2').style.transform = `translate(-148px, -60px) scale(${1.15 + 0.04 * ramp(t, T.sC, T.s9 + 0.4)})`;
+  swing($('pS2'), t, free, 'Public<br>code', 'Free');
 
   // 6-7. The mule on the road into the sunset, then on the lift he is gone, the sun sinks behind the hills and dusk turns to night.
   vis($('s9'), t, [[T.s9, null]]);
