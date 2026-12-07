@@ -11,7 +11,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, '..');  
 const pw = process.env.PLAYWRIGHT || 'playwright'  // set PLAYWRIGHT to a Playwright install if it is not in node_modules;
 const { chromium } = createRequire(import.meta.url)(pw);
 const cues = JSON.parse(readFileSync(join(ROOT, process.env.CUES || 'audio/cues.json'), 'utf8')), FPS = 30, END = cues.end, LIFT = cues.lift;  // from sharing/build/mix.py
-const V = join(ROOT, 'voice/takes/adam');
+const V = join(ROOT, process.env.VOICE || 'voice/takes/adam');  // VOICE=voice/takes/adam/film3 renders film 3
 const words = JSON.parse(readFileSync(join(V, 'words.json'), 'utf8')), lines = JSON.parse(readFileSync(join(V, 'lines.json'), 'utf8'));
 const i = process.argv.indexOf('--stills'), stills = i > 0 ? process.argv[i + 1].split(',').map(Number) : null;
 const browser = await chromium.launch();

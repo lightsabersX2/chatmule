@@ -58,6 +58,16 @@ FILMS = {
         ("Pick a format, or send it straight to Obsidian.", "E2", 0.7),
         ("Pick any format, or send it straight to Obsidian.", "E2", 0.7),
     ],
+    # Film 3 (the share link, 2026-12-07): three new lines; the file line, the Chatmule line, the free line and the address reuse film 2's takes.
+    "sharing8": [
+        ("You shared one AI chat with a link.", "E2", 0.5),
+        ("Now anyone who has it can read it, and pass it on.", "E2", 0.6),
+        ("It is open source on GitHub, so anyone can check what it does.", "E2", 0.6),
+    ],
+    # Film 3 line 1 (Adam, 2026-12-07: the first wording was clumsy; he chose this one).
+    "sharing10": [
+        ("Maybe you sent a link to your AI chat.", "E2", 0.5),
+    ],
 }  # lines 10 and 11, the call to action, reuse film 1's takes (chatmule-10-seed7, chatmule-11-seed47)
 ENERGY = {"E1": dict(emotion="高兴", speed="快速"), "E2": dict(emotion="高兴", speed="快速", volume="高")}
 SEEDS = (7, 42, 11)

@@ -1,0 +1,80 @@
+// Film 3 (the share link): a board, a paper plane, a crowd, an empty drawer, the popup, a plain-words card, and film 2's sunset-to-night ending.
+function draw(t) {
+  const lk = word(1, /link/).start, asf = word(4, /^as$/).start, fl = word(4, /file/).start, nm = word(4, /Chatmule/).start;
+  // 1. The empty notice board; on "link" the sheet with the link symbol is nailed up with two knocks.
+  vis($('s2'), t, [[-1, T.sH]], 0.3);
+  const [hx, hy] = shake(t, lk - 0.05, 16, 0.35);
+  for (const id of ['pBe', 'pBl']) { pan(id, t, 0, T.sH + 0.3, 30, -30, 0.03, -110, 1.13); $(id).style.transform += ` translate(${hx}px, ${hy}px)`; }
+  $('pBl').style.opacity = ease(ramp(t, lk - 0.07, lk + 0.01));
+  // 2. A boy on the roof throws the link as a paper plane, a man in the street catches it; then the crowd at the board passes it on.
+  vis($('sH'), t, [[T.sH, T.s3]], 0.3); pan('pH', t, T.sH, T.s3 + 0.3, 25, 20, 0.03, -30, 1.04, -30);
+  vis($('s3'), t, [[T.s3, T.s4]], 0.4); pan('pC', t, T.s3, T.s4 + 0.4, 30, -30, 0.03, -110, 1.13);
+  // 3. The empty drawer: the one still moment.
+  vis($('s4'), t, [[T.s4, T.s7]], 0.35); pan('pD', t, T.s4, T.s7 + 0.5, -20, 20);
+
+  // 4. The mule arrives at the stop with the answer; a bar drops in, the badge pops, a click opens the popup, the ring visits the formats and the chat folds into one file.
+  vis($('s7'), t, [[T.s7, T.s8]], 0.35); pan('pE', t, T.s7, T.s8 + 0.5, 10, -20, 0.05); blink('pE', t, T.s7 + 0.35);
+  const ui = ease(ramp(t, T.s7 + 0.15, T.s7 + 0.6));
+  $('pE').style.filter = `blur(${9 * ui}px) brightness(${1 - 0.15 * ui})`;
+  const barIn = out(ramp(t, T.s7, T.s7 + 0.3)), barOut = ease(ramp(t, asf, asf + 0.35));
+  Object.assign($('bar').style, { opacity: Math.min(barIn, 1 - barOut), top: '240px', transform: `translateY(${-50 * (1 - barIn)}px) scale(${1 - 0.6 * barOut})` });
+  const bd = ramp(t, T.s7 + 0.1, T.s7 + 0.4); $('badge').style.opacity = ease(ramp(t, T.s7 + 0.1, T.s7 + 0.17)); $('badge').style.transform = `translateY(${-70 * (1 - out(bd))}px) scale(${1.35 - 0.35 * out(bd)})`;
+  const pu = ramp(t, nm - 0.1, nm + 0.45); $('pulse').style.opacity = pu > 0 && pu < 1 ? 1 - pu : 0; $('pulse').style.transform = `scale(${1 + 0.6 * pu})`;
+  const n11 = nm - 0.1, pp = out(ramp(t, n11, n11 + 0.3));
+  Object.assign($('pop').style, { opacity: ease(ramp(t, n11, n11 + 0.12)), transformOrigin: '92% 0%', transform: `scale(${0.4 + 0.6 * pp})` });
+  const fold = ease(ramp(t, asf, asf + 0.4));
+  $('win0').style.transform = `translateY(${40 * (1 - out(ramp(t, T.s7, T.s7 + 0.6))) + 300 * fold}px) scale(${1 - 0.7 * fold})`; $('win0').style.opacity = 1 - fold;
+  $('pop').style.transform += ` translate(${-200 * fold}px, ${500 * fold}px) scale(${1 - 0.7 * fold})`; if (fold > 0) $('pop').style.opacity = 1 - fold;
+  const a8 = word(4, /saves/).start, kk = 485 / 680;
+  const BOX = [[36, 420], [244, 420], [452, 420], [36, 560], [244, 560]], step = (asf - a8) / BOX.length, f = Math.floor((t - a8) / step);
+  if (t >= a8 && t < asf && f >= 0 && f < BOX.length) {
+    const [x, y] = BOX[f], p = ramp(t, a8 + f * step, a8 + (f + 1) * step);
+    Object.assign($('ring').style, { left: 535 + x * kk - 8 + 'px', top: 380 + y * kk - 8 + 'px', width: 192 * kk + 16 + 'px', height: (y > 480 ? 136 : 122) * kk + 16 + 'px', opacity: Math.min(1, Math.sin(p * Math.PI) * 1.6) });
+  } else $('ring').style.opacity = 0;
+  // The file: in on "file", flies up and away as the plain-words card arrives.
+  const fin = out(ramp(t, asf + 0.15, fl + 0.25)), fly = inq(ramp(t, T.s8 - 0.1, T.s8 + 0.3)), gone5 = ease(ramp(t, T.s8 + 0.15, T.s8 + 0.35));
+  Object.assign($('file').style, { opacity: Math.min(fin, 1 - gone5), transform: `translate(${-20 * fly}px, ${(60 * (1 - fin)) - 220 * fly}px) scale(${(0.7 + 0.3 * fin) * (1 - 0.75 * fly)})` });
+
+  // 5. Plain words on a calm surface: each claim is ticked on the word that says it ("open", "GitHub", "check").
+  vis($('s8'), t, [[T.s8, T.s9]], 0.35);
+  card($('trust'), t, T.s8 + 0.05, T.s9 - 0.2);
+  [/^open$/, /GitHub/, /check/].forEach((rx, k) => {
+    const at = word(5, rx).start, p = ease(ramp(t, at - 0.05, at + 0.2)), pop = out(ramp(t, at - 0.05, at + 0.25)), row = $('trust').children[k], tk = row.firstChild;
+    row.style.opacity = 0.35 + 0.65 * p; tk.style.background = `rgb(${lerp(244, 70, p)},${lerp(230, 99, p)},${lerp(200, 91, p)})`; tk.style.transform = `scale(${1 + 0.18 * Math.sin(pop * Math.PI)})`; tk.firstChild.style.opacity = p;
+  });
+
+  // 6-7. The mule on the road into the sunset, then on the lift he is gone, the sun sinks behind the hills and dusk turns to night.
+  vis($('s9'), t, [[T.s9, null]]);
+  const cE = ease(ramp(t, T.s9, END));
+  $('pJ').style.transformOrigin = '33% 55%'; $('pJ').style.transform = `translateX(${30 - 50 * cE}px) scale(${1 + 0.15 * cE})`;
+  $('pJ').style.filter = `brightness(${1 + 0.12 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.9) * Math.PI)}) saturate(${1 + 0.08 * cE})`;
+  const gone = ease(ramp(t, LIFT - 0.1, LIFT + 0.45)), sink = ease(ramp(t, LIFT + 0.2, LIFT + 4.2)), dusk = ease(ramp(t, LIFT + 0.4, LIFT + 4.4)), nightIn = ease(ramp(t, LIFT + 3.2, LIFT + 5.6));
+  $('jfull').style.opacity = 1 - gone;
+  $('jsun').style.transform = `translateY(${480 * sink}px)`;
+  $('jsun').style.filter = `brightness(${1 - 0.15 * dusk}) saturate(${1 + 0.35 * dusk})`;
+  for (const id of ['jsky', 'jland']) $(id).style.filter = `brightness(${1 - 0.45 * dusk}) saturate(${1 - 0.15 * dusk}) hue-rotate(${-22 * dusk}deg)`;
+  $('jnight').style.opacity = nightIn;
+  const u = W.find(w => /circuitgarden/.test(w.word)), ug = G.find(g => g.url), ur = out(ramp(t, u.start - 0.12, u.start + 0.25));
+  $('url').style.opacity = ease(ramp(t, u.start - 0.12, u.start + 0.05)) * (1 - ease(ramp(t, ug.end - 0.15, ug.end)));
+  $('url').style.clipPath = `inset(${100 * (1 - ur)}% -20px -40px -20px)`; $('url').style.transform = `translateY(${36 * (1 - ur)}px)`;
+  [...$('url').firstChild.children].forEach((b, i) => { const p = u.parts[i], g = ramp(t, p.start - 0.05, p.start + 0.2);
+    b.style.opacity = 0.55 + 0.45 * ease(g); b.style.color = `rgb(${lerp(244, 255, g)},${lerp(230, 210, g)},${lerp(200, 74, g)})`; });
+  const vs = word(7, /Visit/).start, vo = ease(ramp(t, vs - 0.05, vs + 0.15)), ve = ease(ramp(t, ug.end - 0.15, ug.end));
+  $('visit').style.opacity = vo * (1 - ve); $('visit').style.transform = `translateY(${16 * (1 - out(ramp(t, vs - 0.05, vs + 0.25)))}px)`;
+  $('fine').style.opacity = ease(ramp(t, LIFT + 2.3, LIFT + 3.1));
+  const mk = out(ramp(t, T.s9 + 0.1, T.s9 + 0.7)), cm = word(6, /Chatmule/).start, pr2 = Math.sin(ramp(t, cm - 0.02, cm + 0.28) * Math.PI);
+  $('mark').style.opacity = ease(ramp(t, T.s9 + 0.1, T.s9 + 0.35));
+  $('mark').style.transform = `translateY(${-60 * (1 - mk)}px) rotate(${-2.5 * (1 - mk)}deg) scale(${(0.92 + 0.08 * mk) * (1 + 0.035 * pr2)})`;
+  $('mark').style.filter = `brightness(${1 + 0.22 * Math.sin(ramp(t, LIFT - 0.05, LIFT + 0.5) * Math.PI)})`;
+  $('stamp').style.opacity = clamp(ramp(t, LIFT - 0.2, LIFT - 0.08)); $('stamp').style.transform = `rotate(-4deg) scale(${1.5 - 0.5 * out(ramp(t, LIFT - 0.2, LIFT))})`;
+
+  // Captions: the plate rises in from 96 % and each word follows 35 ms after the last; the plate lifts out in its last 90 ms. "Visit" has no caption of its own.
+  const cap = $('cap'), gr = G.find(x => t >= x.start && t < x.end);
+  if (!gr || gr.url || /^visit$/i.test(gr.words.map(w => w.word).join(''))) { cap.innerHTML = ''; cap.g = null; return; }
+  if (cap.g !== gr) { cap.g = gr; cap.innerHTML = '<span class="plate">' + gr.words.map(w => `<span class="w">${w.word}</span>`).join(' ') + '</span>'; }
+  const spans = [...cap.firstChild.querySelectorAll('.w')];
+  lit(cap.firstChild, spans, gr.words, gr.end, t);
+  spans.forEach((sp, i) => { const r = out(ramp(t, gr.start + 0.035 * i, gr.start + 0.035 * i + 0.2)); sp.style.transform = `translateY(${14 * (1 - r)}px)`; });
+  const e = out(ramp(t, gr.start, gr.start + 0.22)), x = ease(ramp(t, gr.end - 0.09, gr.end));
+  cap.style.opacity = Math.min(ease(ramp(t, gr.start, gr.start + 0.15)), 1 - x); cap.style.transform = `translateY(${18 * (1 - e) - 10 * x}px) scale(${0.96 + 0.04 * e})`;
+}
