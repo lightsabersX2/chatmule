@@ -3,3 +3,5 @@ dist/
 .DS_Store
 # an older design proposal in another style, kept locally only
 design/
+# film review pages and voice takes, kept locally only
+video/sharing/review3/
