@@ -6,6 +6,10 @@ Versions in the Chrome Web Store are listed as released. Newer code on `main` an
 
 The next release is being prepared. Its notes are added here when the release is approved.
 
+## 0.9.2, waiting for upload to the Chrome Web Store
+
+- A chart that ChatGPT draws in dark mode keeps its dark background in the export. Before, its light text sat on a white card and could barely be read.
+
 ## 0.9.1, released 2 December 2026
 
 - On ChatGPT, opening the popup reads the whole chat at once. A moving bar, a seconds counter and a status line show what the page is doing, and after 20 seconds without new messages the popup says so and offers Stop or a reload.
