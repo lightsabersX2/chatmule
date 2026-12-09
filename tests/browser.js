@@ -140,6 +140,7 @@ const co = results[9].model, cmd = F.markdown(co), chtml = F.html(co);
 const fig = co.turns[1].blocks.map(function find(b) { return b.t === 'figure' ? b : b.c && b.c.map ? b.c.map(find).find(Boolean) : null; }).find(Boolean);
 const svgOut = fig ? Buffer.from(fig.src.split(',')[1], 'base64').toString('utf8') : '';
 check('components: chart kept as a cleaned SVG picture', !!fig && /^data:image\/svg\+xml;base64,/.test(fig.src) && /<rect/.test(svgOut) && /Planning/.test(svgOut));
+check('components: chart keeps the dark ground it was drawn on, sized to its viewBox', /^<svg[^>]*><rect x="0" y="0" width="200" height="100" fill="rgb\(33, 33, 33\)"\/>/.test(svgOut));
 check('components: chart cleaned (no script, handler or outside link)', !/<script|onload|chatgpt\.com/.test(svgOut));
 check('components: words in the chart listed in Markdown', /\\\[Chart\. Text in the chart: Planning, Building, Åäö & more\\\]/.test(cmd));
 check('components: chart shown in the web page from inside the file', /<img alt="[^"]*" src="data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+"/.test(chtml) && /img-src data:/.test(chtml) && !/src="https?:/.test(chtml));
