@@ -169,7 +169,9 @@
   // A chart drawn as an SVG inside a data: address. Returns the cleaned SVG as a new
   // data: address plus the words written in it, or null when it is not a usable SVG.
   // Nothing is fetched: the picture is already in the page.
-  function chartOf(src, doc) {
+  // bg: the colour the chart was drawn on. ChatGPT draws charts with see-through boxes and
+  // text in the page's text colour, so a dark-mode chart needs its dark ground to stay readable.
+  function chartOf(src, doc, bg) {
     var m = /^data:image\/svg\+xml((?:;[^,]*)?),([\s\S]*)$/i.exec(src || '');
     if (!m || m[2].length > MAX_SVG * 2) return null;
     var text;
@@ -196,6 +198,16 @@
       var w = collapse(t.textContent || '').trim().slice(0, 80);
       if (w && !seen[w] && labels.length < 60) { seen[w] = true; labels.push(w); }
     });
+    if (bg && cssOk(bg)) {
+      var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      var ground = svgDoc.createElementNS(svg.namespaceURI, 'rect');
+      if (vb.length === 4 && vb.every(isFinite)) {
+        ground.setAttribute('x', vb[0]); ground.setAttribute('y', vb[1]);
+        ground.setAttribute('width', vb[2]); ground.setAttribute('height', vb[3]);
+      } else { ground.setAttribute('width', '100%'); ground.setAttribute('height', '100%'); }
+      ground.setAttribute('fill', bg);
+      svg.insertBefore(ground, svg.firstChild);
+    }
     var Serializer = (doc.defaultView && doc.defaultView.XMLSerializer) || XMLSerializer;
     var out = new Serializer().serializeToString(svg);
     return { src: 'data:image/svg+xml;base64,' + utf8ToBase64(out), labels: labels };
@@ -410,6 +422,18 @@
       opaque(win.getComputedStyle(el).backgroundColor);
   }
 
+  // The first opaque background behind el, else the page's, else white.
+  function groundOf(el, doc) {
+    var win = doc.defaultView;
+    try {
+      for (var node = el.parentElement; node && node.nodeType === 1; node = node.parentElement) {
+        var c = win.getComputedStyle(node).backgroundColor;
+        if (opaque(c)) return c;
+      }
+    } catch (e) { return ''; }
+    return '';
+  }
+
   // Marks charts, sliders and bars in the clone. Sizes and slider values are read from the
   // live elements, because a clone has no layout. Both trees have the same shape at this point.
   function markComponents(live, clone, doc) {
@@ -425,7 +449,7 @@
     var cards = pairs(CARD);
 
     charts.forEach(function (p) {
-      var c = chartOf(p[0].getAttribute('src'), doc);
+      var c = chartOf(p[0].getAttribute('src'), doc, groundOf(p[0], doc));
       if (!c) return;
       var d = doc.createElement('div');
       d.setAttribute('data-lce-figure', c.src);
