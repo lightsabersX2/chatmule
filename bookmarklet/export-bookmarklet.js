@@ -637,7 +637,7 @@ var bin = atob(b64), bytes = new Uint8Array(bin.length);
 for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
 return new TextDecoder().decode(bytes);
 }
-function chartOf(src, doc) {
+function chartOf(src, doc, bg) {
 var m = /^data:image\/svg\+xml((?:;[^,]*)?),([\s\S]*)$/i.exec(src || '');
 if (!m || m[2].length > MAX_SVG * 2) return null;
 var text;
@@ -664,6 +664,16 @@ var w = collapse(t.textContent || '').trim().slice(0, 80);
 if (w && !seen[w] && labels.length < 60) { seen[w] = true; labels.push(w); }
 });
 if (!copyPictures) return { src: '', labels: labels };
+if (bg && cssOk(bg)) {
+var vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+var ground = svgDoc.createElementNS(svg.namespaceURI, 'rect');
+if (vb.length === 4 && vb.every(isFinite)) {
+ground.setAttribute('x', vb[0]); ground.setAttribute('y', vb[1]);
+ground.setAttribute('width', vb[2]); ground.setAttribute('height', vb[3]);
+} else { ground.setAttribute('width', '100%'); ground.setAttribute('height', '100%'); }
+ground.setAttribute('fill', bg);
+svg.insertBefore(ground, svg.firstChild);
+}
 var Serializer = (doc.defaultView && doc.defaultView.XMLSerializer) || XMLSerializer;
 var out = new Serializer().serializeToString(svg);
 return { src: 'data:image/svg+xml;base64,' + utf8ToBase64(out), labels: labels };
@@ -858,6 +868,16 @@ function isWidgetRoot(el, win) {
 return el.getAttribute('data-d-component') === 'card' || el.hasAttribute('data-d-has-border') ||
 opaque(win.getComputedStyle(el).backgroundColor);
 }
+function groundOf(el, doc) {
+var win = doc.defaultView;
+try {
+for (var node = el.parentElement; node && node.nodeType === 1; node = node.parentElement) {
+var c = win.getComputedStyle(node).backgroundColor;
+if (opaque(c)) return c;
+}
+} catch (e) { return ''; }
+return '';
+}
 function markComponents(live, clone, doc) {
 function pairs(sel) {
 var a = live.querySelectorAll(sel), b = clone.querySelectorAll(sel), out = [];
@@ -870,7 +890,7 @@ var sliders = pairs('[data-d-component="slider"]');
 var bars = pairs('[data-d-component="box"][data-d-has-width]');
 var cards = pairs(CARD);
 charts.forEach(function (p) {
-var c = chartOf(p[0].getAttribute('src'), doc);
+var c = chartOf(p[0].getAttribute('src'), doc, groundOf(p[0], doc));
 if (!c) return;
 var d = doc.createElement('div');
 d.setAttribute('data-lce-figure', c.src);
