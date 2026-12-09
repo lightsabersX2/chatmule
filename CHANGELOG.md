@@ -12,8 +12,7 @@ The next release is being prepared. Its notes are added here when the release is
 
 ## 0.9.1, released 2 December 2026
 
-- On ChatGPT, opening the popup reads the whole chat at once. A moving bar, a seconds counter and a status line show what the page is doing, and after 20 seconds without new messages the popup says so and offers Stop or a reload.
-- The export buttons are dimmed while the chat is read, and exporting before the read finishes saves only what has been read so far.
+- Opening the popup reads only the messages the page has loaded; it does not scroll or resize the page. On a long ChatGPT chat, **Load older messages** reads the earlier ones and shows how many it has found. **Stop** keeps the messages already shown.
 - A new toolbar icon, a mustard tile with the mule, is easy to see on light and dark toolbars. The popup and Settings use the new teal, and the popup buttons have an ink outline.
 - The popup's top-left corner always says Chatmule.
 - Markdown and Obsidian exports keep punctuation next to links as plain text, and opening an exported file makes no image requests.

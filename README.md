@@ -14,7 +14,7 @@ The website is [lightsabersx2.github.io/chatmule](https://lightsabersx2.github.i
 - Chatmule saves a chat as Markdown, PDF, a web page, plain text or JSON.
 - One button, **Save to Obsidian**, puts the chat in your Obsidian vault as a note. Obsidian must be installed and needs no plugin, and you set the vault name and the folder in Chatmule's Settings.
 - Tables, code, formulas and the cards and charts that ChatGPT draws are kept. In Markdown and plain text, cards and charts become quote blocks, tables and lists.
-- On ChatGPT, **Load the whole chat** collects a long chat, not only the messages on screen.
+- On ChatGPT, **Load older messages** collects a long chat, not only the messages on screen.
 - You can choose which messages to export.
 
 ## Install
@@ -42,7 +42,7 @@ For PDF, Chatmule opens a print page and you choose **Save as PDF** in the print
 
 - The extension makes no network requests of its own. It has no server, no account and no analytics.
 - The extension reads a page only when you click its button, and only the chat that is open in that tab.
-- When you load a whole chat on ChatGPT, the chat site fetches the older messages from its own server, as it does when you scroll up.
+- When you load older messages on ChatGPT, the chat site fetches the older messages from its own server, as it does when you scroll up.
 - **Save to Obsidian** copies the note to your clipboard and opens an `obsidian://new` link, so whatever you had copied is replaced.
 - Settings are stored in the browser on your computer.
 
