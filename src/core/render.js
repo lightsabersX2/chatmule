@@ -24,12 +24,15 @@
   /* Markdown                                                            */
   /* ------------------------------------------------------------------ */
 
+  // Text and markup are emitted separately. A literal ! must stay text
+  // even when a following inline node emits the opening bracket of a link.
   function mdEscape(s) {
     return s
       .replace(/\\/g, '\\\\')
-      .replace(/([`*\[\]$])/g, '\\$1')
+      .replace(/([!`*\[\]$~])/g, '\\$1')
       .replace(/(^|[^A-Za-z0-9])_|_(?![A-Za-z0-9])/g, function (m) { return m.replace('_', '\\_'); })
-      .replace(/<(?=[A-Za-z\/!])/g, '\\<');
+      .replace(/%{2,}/g, function (run) { return run.replace(/%/g, '\\%'); })
+      .replace(/</g, '\\<');
   }
 
   function escapeLineStart(line) {
@@ -42,7 +45,7 @@
   }
 
   function mdUrl(u) {
-    return String(u).replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
+    return String(u).replace(/[\s()<>\\]/g, function (ch) { return '%' + ch.charCodeAt(0).toString(16).padStart(2, '0'); });
   }
 
   function codeSpan(s) {
@@ -62,6 +65,12 @@
     return m[1] + mark + m[2] + mark + m[3];
   }
 
+  function mathIsPassive(tex) {
+    var safe = /^(?:frac|tfrac|dfrac|sqrt|log|ln|sin|cos|tan|sum|prod|int|lim|cdot|times|div|pm|mp|infty|le|ge|neq|approx|to|left|right|text|mathrm|mathbf|alpha|beta|gamma|delta|epsilon|theta|lambda|mu|pi|rho|sigma|phi|omega)$/;
+    var commands = tex.match(/\\[A-Za-z]+/g) || [];
+    return !/[$<>\r\n%]/.test(tex) && commands.every(function (command) { return safe.test(command.slice(1)); });
+  }
+
   function mdInlineNode(n) {
     switch (n.t) {
       case 'text': return mdEscape(n.s);
@@ -69,10 +78,13 @@
       case 'i': return wrapMd('*', n.c);
       case 's': return wrapMd('~~', n.c);
       case 'code': return codeSpan(n.s);
-      case 'a': return '[' + mdInline(n.c) + '](' + mdUrl(n.href) + ')';
-      case 'img': return n.src ? '![' + mdEscape(n.alt || '') + '](' + mdUrl(n.src) + ')' : mdEscape('[image' + (n.alt ? ': ' + n.alt : '') + ']');
+      case 'a': return SAFE_LINK.test(n.href || '') ? '[' + mdInline(n.c) + '](' + mdUrl(n.href) + ')' : mdInline(n.c);
+      case 'img': {
+        var alt = n.alt ? ': ' + mdEscape(n.alt.replace(/\s+/g, ' ')) : '';
+        return /^https?:/i.test(n.src || '') ? '[Image' + alt + '](' + mdUrl(n.src) + ')' : '\\[image' + alt + '\\]';
+      }
       case 'br': return '  \n';
-      case 'math': return '$' + n.tex + '$';
+      case 'math': return mathIsPassive(n.tex) ? '$' + n.tex + '$' : codeSpan(n.tex);
       case 'sup': return '<sup>' + mdInline(n.c) + '</sup>';
       case 'sub': return '<sub>' + mdInline(n.c) + '</sub>';
       default: return '';
@@ -142,7 +154,7 @@
           mdInline(b.c).replace(/\s*\n\s*/g, ' ').trim();
       case 'code':
         var f = fenceFor(b.text);
-        return f + (b.lang || '') + '\n' + b.text + '\n' + f;
+        return f + (/^[\w+#.\-]+$/.test(b.lang || '') ? b.lang : '') + '\n' + b.text + '\n' + f;
       case 'ul':
       case 'ol':
         var items = b.items.map(function (item, i) {
@@ -159,9 +171,9 @@
       case 'hr':
         return '---';
       case 'math':
-        return '$$\n' + b.tex + '\n$$';
+        return mathIsPassive(b.tex) ? '$$\n' + b.tex + '\n$$' : fenceFor(b.tex) + '\n' + b.tex + '\n' + fenceFor(b.tex);
       case 'raw':
-        return b.s;
+        return b.s.split('\n').map(function (line) { return escapeLineStart(mdEscape(line)); }).join('\n');
       case 'widget': return mdBlocks(b.c, o);
       case 'doc': return (b.label ? '*' + mdEscape(b.label) + '*\n\n' : '') + mdBlocks(b.c, o);
       case 'figure':
@@ -299,7 +311,7 @@
       case 'raw': return '<p class="user-text">' + esc(b.s) + '</p>';
       case 'figure':
         // The picture travels inside the file as a data: address, so opening the export loads nothing.
-        return /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(b.src || '')
+        return PIC_OK && /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(b.src || '')
           ? '<figure class="chart"><img alt="' + esc(figureText(b)) + '" src="' + b.src + '"></figure>'
           : '<p><em>' + esc(figureText(b)) + '</em></p>';
       case 'widget':
@@ -422,14 +434,27 @@
       (o.messageCount ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
   }
 
+  function coverage(model) {
+    var labels = {
+      visible: 'Page messages only, history may be incomplete',
+      uncertain: 'History checked, completeness is uncertain',
+      stopped: 'Reading stopped, history may be incomplete',
+      limited: 'Local size or time limit reached, export is incomplete',
+      complete: 'Complete conversation'
+    };
+    var label = labels[model.coverage] || (model.partial ? 'Partial conversation' : 'Coverage is uncertain');
+    return model.selected ? 'Selected messages only. ' + label : label;
+  }
+
   function toMarkdown(model, opts) {
     var o = options(opts);
-    var head = '# ' + String(model.title || 'Chat').replace(/\s+/g, ' ') + '\n\n' +
+    var head = '# ' + mdEscape(String(model.title || 'Chat').replace(/\s+/g, ' ')) + '\n\n' +
       '*' + exportedLine(model, o) + (o.sourceUrl && model.url ? '. Source: ' + cleanUrl(model.url) : '') + '*';
     var parts = [head];
+    if (model.coverage || model.partial) parts.push('Coverage: ' + coverage(model) + '.');
     model.turns.forEach(function (t) {
       parts.push('---');
-      parts.push('## ' + speaker(model, t, o) + '\n\n' + mdBlocks(t.blocks, { headingOffset: 2 }));
+      parts.push('## ' + mdEscape(speaker(model, t, o).replace(/\s+/g, ' ')) + '\n\n' + mdBlocks(t.blocks, { headingOffset: 2 }));
     });
     return parts.join('\n\n') + '\n';
   }
@@ -454,12 +479,14 @@
     var lines = ['---', 'type: chat-export'];
     if (LLM_SITES[model.siteId]) lines.push('llm: ' + yamlText(model.siteName));
     lines.push('source: ' + yamlText(model.siteName));
-    if (model.url) lines.push('source-url: ' + yamlText(cleanUrl(model.url)));
+    if (o.sourceUrl && model.url) lines.push('source-url: ' + yamlText(cleanUrl(model.url)));
     lines.push('chat-title: ' + yamlText(model.title || 'Chat'));
-    lines.push('messages: ' + n);
+    if (o.messageCount) lines.push('messages: ' + n);
     if (model.partial) lines.push('partial: true');
+    if (model.coverage) lines.push('coverage: ' + yamlText(model.coverage));
+    if (model.selected) lines.push('selection: selected');
     var d = new Date(model.exportedAt), p2 = function (x) { return (x < 10 ? '0' : '') + x; };
-    if (!isNaN(d)) {
+    if (o.exportDate && !isNaN(d)) {
       var when = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
       lines.push('created: ' + when, 'modified: ' + when);
     }
@@ -473,6 +500,7 @@
   function toText(model, opts) {
     var o = options(opts);
     var parts = [String(model.title || 'Chat'), exportedLine(model, o)];
+    if (model.coverage || model.partial) parts.push('Coverage: ' + coverage(model) + '.');
     model.turns.forEach(function (t) {
       parts.push('==== ' + speaker(model, t, o) + ' ====\n\n' + txtBlocks(t.blocks));
     });
@@ -487,8 +515,10 @@
       siteName: model.siteName,
       title: model.title,
       url: o.sourceUrl ? cleanUrl(model.url) : undefined,
-      exportedAt: model.exportedAt,
+      exportedAt: o.exportDate ? model.exportedAt : undefined,
       partial: model.partial ? true : undefined,
+      coverage: model.coverage,
+      selection: model.selected ? 'selected' : undefined,
       turns: model.turns.map(function (t) {
         return {
           role: t.role,
@@ -512,6 +542,7 @@
     var out = '<h1 class="title">' + esc(model.title || 'Chat') + '</h1>\n' +
       '<p class="meta">' + esc(exportedLine(model, o)) +
       (o.sourceUrl && model.url ? '. Source: ' + esc(cleanUrl(model.url)) : '') + '</p>\n';
+    if (model.coverage || model.partial) out += '<p class="meta">Coverage: ' + esc(coverage(model)) + '.</p>\n';
     if (o.contents) {
       var items = '';
       model.turns.forEach(function (t, i) {
@@ -567,7 +598,7 @@
     var out = {}, k;
     for (k in model) out[k] = model[k];
     out.turns = model.turns.filter(function (t, i) { return indexes.indexOf(i) !== -1; });
-    if (out.turns.length !== model.turns.length) out.partial = true;
+    if (out.turns.length !== model.turns.length) { out.partial = true; out.selected = true; }
     return out;
   }
 
@@ -575,7 +606,7 @@
     mdBlocks: mdBlocks, txtBlocks: txtBlocks, htmlBlocks: htmlBlocks, mdInline: mdInline,
     mdEscape: mdEscape, codeSpan: codeSpan
   };
-  CE.format = {
+  CE.format = { coverage: coverage,
     markdown: toMarkdown, obsidian: toObsidian, obsidianName: obsidianName, text: toText, json: toJson, html: toHtml,
     htmlBody: htmlBody, css: CSS, cssFor: cssFor, filename: filename,
     defaults: DEFAULTS, options: options, pick: pick, preview: preview

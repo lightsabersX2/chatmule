@@ -2,11 +2,13 @@
 
 *Exported from Claude on 2026-01-01. Source: https://claude.ai/chat/test-0001*
 
+Coverage: Page messages only, history may be incomplete.
+
 ---
 
 ## You
 
-Why does ^a.*b$ match too much?
+Why does ^a.\*b\$ match too much?
 
 ---
 

@@ -65,6 +65,8 @@ Chatmule is an independent tool. It has no connection to, and is not approved or
 
 ## Pictures
 
+Follow the [store media release check](store-media-release-check.md) before uploading listing images.
+
 - Store icon, 128 x 128: `icons/icon128.png`
 - Screenshots, 1280 x 800: `store/screenshot-1.png` to `store/screenshot-3.png`. These show the website demo, not the extension, and the old icon. Replace them with captures of the 0.9.0 popup before the 0.9.0 submission.
 - Small promo tile, 440 x 280: `store/promo-small.png`

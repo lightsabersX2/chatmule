@@ -31,6 +31,13 @@ const mf = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
 // <all_urls> stands in for the activeTab grant a real click gives (captureVisibleTab needs one of the two)
 mf.host_permissions = ['https://chatgpt.com/*', 'https://claude.ai/*', '<all_urls>'];
 fs.writeFileSync(path.join(ext, 'manifest.json'), JSON.stringify(mf));
+// Unlike the separate real-toolbar test, this suite opens popup documents as
+// tabs. Add the controlled fixture tab selector to this throwaway copy only.
+const popupFile = path.join(ext, 'popup', 'popup.js');
+const popupSource = fs.readFileSync(popupFile, 'utf8');
+if (popupSource.split('tabId = tab.id;').length !== 2) throw new Error('Fixture tab selector needs updating');
+fs.writeFileSync(popupFile, popupSource.replace('tabId = tab.id;',
+  "tabId = Number(new URLSearchParams(location.search).get('tab')) || tab.id;"));
 const extId = crypto.createHash('sha256').update(ext).digest('hex').slice(0, 32).replace(/[0-9a-f]/g, (c) => 'abcdefghijklmnop'[parseInt(c, 16)]);
 
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(tmp, 'k.pem'), '-out', path.join(tmp, 'c.pem'),
@@ -50,16 +57,16 @@ const png = (() => {
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 2;
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 })();
-let serverPort = 0;
+let serverPort = 0, imageRequests = 0;
 const server = https.createServer({ key: fs.readFileSync(path.join(tmp, 'k.pem')), cert: fs.readFileSync(path.join(tmp, 'c.pem')) }, (req, res) => {
-  if (req.headers.host.startsWith('images.test')) { res.writeHead(200, { 'content-type': 'image/png' }); res.end(png); return; } // no CORS headers on purpose
+  if (req.headers.host.startsWith('images.test')) { imageRequests++; res.writeHead(200, { 'content-type': 'image/png' }); res.end(png); return; } // no CORS headers on purpose
   if (req.url.startsWith('/shot')) {
     res.writeHead(200, { 'content-type': 'text/html' });
     res.end(fs.readFileSync(path.join(__dirname, 'fixtures', 'chatgpt-shot.html'), 'utf8').replace('__IMG__', 'https://images.test:' + serverPort + '/p.png'));
     return;
   }
-  const f = path.join(__dirname, 'fixtures', req.url.startsWith('/virtual') ? 'chatgpt-virtual.html' : req.url.startsWith('/components') ? 'chatgpt-components.html' : req.url.startsWith('/cards') ? 'chatgpt-cards.html' :
-    req.headers.host.startsWith('claude') ? 'claude.html' : 'chatgpt.html');
+  const f = path.join(__dirname, 'fixtures', req.url.startsWith('/mounted') ? 'chatgpt-mounted-history.html' : req.url.startsWith('/virtual') ? 'chatgpt-virtual.html' : req.url.startsWith('/components') ? 'chatgpt-components.html' : req.url.startsWith('/cards') ? 'chatgpt-cards.html' :
+    req.headers.host.startsWith('gemini.google.com') ? 'gemini.html' : req.headers.host.startsWith('www.google.com') ? 'google-ai.html' : req.headers.host.startsWith('claude') ? 'claude.html' : 'chatgpt.html');
   const h = { 'content-type': 'text/html' };
   if (req.url.startsWith('/csp')) h['content-security-policy'] = "default-src 'none'; script-src 'self'; style-src 'self'; require-trusted-types-for 'script'";
   res.writeHead(200, h);
@@ -77,7 +84,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--user-data-dir=' + path.join(tmp, 'profile'), '--remote-debugging-port=' + DEBUG_PORT,
     '--load-extension=' + ext, '--disable-features=DisableLoadExtensionCommandLineSwitch,HttpsUpgrades',
-    '--ignore-certificate-errors', '--host-resolver-rules=MAP chatgpt.com 127.0.0.1, MAP claude.ai 127.0.0.1, MAP images.test 127.0.0.1', 'about:blank'], { stdio: 'ignore' });
+    '--ignore-certificate-errors', '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP chatgpt.com 127.0.0.1, MAP claude.ai 127.0.0.1, MAP gemini.google.com 127.0.0.1, MAP www.google.com 127.0.0.1, MAP images.test 127.0.0.1, MAP * ~NOTFOUND', 'about:blank'], { stdio: 'ignore' });
   let ws, id = 0;
   const pending = new Map();
   try {
@@ -133,77 +140,155 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         for (const x of targets) await send('Target.closeTarget', { targetId: x.targetId });
       }
     }
-    // A long chat that keeps only nearby turns in the page: nothing scrolls until asked,
-    // closing the popup stops the scrolling, Stop keeps what was read, and a full read gets all 80.
+    // A virtualised chat. Old settings must never cause implicit reads.
     {
       const page = await open('https://chatgpt.com:' + port + '/virtual');
       await sleep(800);
-      const helper = await open('chrome-extension://' + extId + '/popup/popup.html?tab=-1');
-      await sleep(800);
+      const helper = await open('chrome-extension://' + extId + '/options/options.html');
       const tabId = await ev(helper, "chrome.tabs.query({}).then(t => (t.find(x => (x.url||'').includes('/virtual'))||{}).id)");
-      // the manual path first: with "read the whole chat" off, nothing scrolls until asked
-      await ev(helper, "chrome.storage.local.set({settings:{readWhole:false}}).then(()=>true)");
-      const top = () => ev(page, "document.getElementById('sc').scrollTop");
-      const start = await top();
+      await ev(helper, "chrome.storage.local.set({settings:{readWhole:true}})");
+      const geometry = () => ev(page, "JSON.stringify([document.getElementById('sc').scrollTop, document.getElementById('sc').getAttribute('style')])");
+      const start = await geometry();
       const popUrl = 'chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId;
-      const st = (p) => ev(p, "document.getElementById('status').textContent");
-
-      // the real popup sits on top of the chat tab, so keep that tab in front (background tabs run slow timers)
       const front = () => send('Target.activateTarget', { targetId: page.targetId });
-      let pop = await open(popUrl);
-      await front();
-      await sleep(1500);
-      check('long chat: opening the popup does not scroll the page', (await top()) === start);
-      check('long chat: popup offers the whole chat "' + (await st(pop)) + '"', /so far/.test(await st(pop)) &&
-        (await ev(pop, "!document.getElementById('whole').hidden && !document.getElementById('buttons').hidden")) === true);
-
-      await ev(pop, "document.getElementById('load').click()");
+      const reopen = async () => { const p = await open(popUrl); await front(); await sleep(1200); return p; };
+      const state = p => ev(p, "document.getElementById('status').textContent");
+      const notice = p => ev(p, "document.getElementById('notice').textContent");
+      const click = (p, id) => ev(p, "document.getElementById(" + JSON.stringify(id) + ").click()");
+      const close = p => send('Target.closeTarget', { targetId: p.targetId });
+      const waitRead = async p => {
+        for (let i = 0; i < 130; i++) {
+          if (await ev(p, "document.getElementById('load').textContent === 'Load older messages' || document.getElementById('buttons').hidden")) return;
+          await sleep(500);
+        }
+      };
+      let pop = await reopen();
+      check('long chat: opening with legacy auto-read on does not move or resize the page', await geometry() === start);
+      check('long chat: visible history is reported and explicit loading is offered', /history may be incomplete/.test(await state(pop)) &&
+        await ev(pop, "!document.getElementById('whole').hidden && !document.getElementById('buttons').hidden"));
+      await click(pop, 'load');
       await sleep(700);
-      check('long chat: reading has started scrolling', (await top()) < start);
-      check('long chat: progress bar and timer show while reading', (await ev(pop, "!document.getElementById('progress').hidden && /\\d+ s\\./.test(document.getElementById('elapsed').textContent) && document.getElementById('buttons').classList.contains('reading')")) === true);
-      await send('Target.closeTarget', { targetId: pop.targetId });
-      await sleep(3500); // the page notices within about two seconds
-      const a = await top();
-      await sleep(1200);
-      check('long chat: closing the popup stops the scrolling and puts the page back', (await top()) === a && a === start);
+      check('long chat: progress is visible after explicit reading starts', /Reading older messages/.test(await notice(pop)));
+      await close(pop);
+      await sleep(3200);
+      check('long chat: closing the popup ends the read and restores geometry', await geometry() === start);
 
-      pop = await open(popUrl);
-      await front();
-      await sleep(1500);
-      await ev(pop, "document.getElementById('load').click()");
+      pop = await reopen();
+      await click(pop, 'chooseToggle');
+      await ev(pop, "Array.from(document.querySelectorAll('#list input')).slice(1).forEach(b=>b.checked=false);document.querySelector('#list input').dispatchEvent(new Event('change',{bubbles:true}))");
+      await click(pop, 'load');
+      await sleep(750);
+      await click(pop, 'load');
+      await waitRead(pop);
+      check('long chat: Stop keeps the available read and restores geometry (' + (await state(pop)) + ')', /Reading stopped/.test(await state(pop)) && await geometry() === start);
+      await close(pop);
+      pop = await reopen();
+      check('long chat: reopening stays passive and remembers Stop', /Reading stopped last time/.test(await notice(pop)) && await geometry() === start);
+      check('long chat: selection and open panel survive reopening', await ev(pop, "!picker.hidden && document.querySelectorAll('#list input:checked').length === 1"));
+      await click(pop, 'load');
+      await waitRead(pop);
+      const all = await state(pop);
+      check('long chat: collects all 80 fixture messages but labels completeness uncertain', /80 messages found.*uncertain/.test(all) && await geometry() === start);
+      check('long chat: explicit selection survives adding history', await ev(pop, "document.querySelectorAll('#list input:checked').length === 1"));
+      const geometryCheck = await ev(pop, "list.scrollHeight > list.clientHeight && !moreMessages.hidden && !buttons.hidden && getComputedStyle(list).overflowY === 'auto'");
+      check('popup: long picker has one bounded scroll area and keeps export controls visible', geometryCheck === true);
+      await send('Emulation.setDeviceMetricsOverride', { width: 340, height: 550, deviceScaleFactor: 2, mobile: false }, pop.sid);
+      await send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 }, pop.sid);
+      check('popup: zoomed content fits width and remains within the viewport by scrolling', await ev(pop,
+        "document.documentElement.scrollWidth <= innerWidth && list.clientHeight <= 172 && buttons.getBoundingClientRect().bottom < innerHeight"));
+      await send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 }, pop.sid);
+      await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, pop.sid);
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, pop.sid);
+      check('popup: keyboard focus is visible', await ev(pop, "document.activeElement?.matches(':focus-visible') && getComputedStyle(document.activeElement).outlineStyle !== 'none'"));
+      if (process.env.SHOTS) {
+        const shot = await send('Page.captureScreenshot', { format: 'png' }, pop.sid);
+        fs.writeFileSync(path.join(process.env.SHOTS, 'popup-long-selection.png'), Buffer.from(shot.result.data, 'base64'));
+      }
+      await click(pop, 'all');
+      const saved = await ev(pop, "(async function(){var original=URL.createObjectURL, link=HTMLAnchorElement.prototype.click; var blob = new Promise(resolve=>{URL.createObjectURL=function(b){resolve(b);return original.call(URL,b)};});HTMLAnchorElement.prototype.click=function(){};document.querySelector('[data-action=html]').click();try{return (await Promise.race([blob,new Promise((_,reject)=>setTimeout(()=>reject(new Error('no download')),3000))])).text()}finally{HTMLAnchorElement.prototype.click=link;URL.createObjectURL=original}})()");
+      check('long chat: HTML includes all fixture messages and coverage after collecting history', typeof saved === 'string' && /Question 0/.test(saved) && /Answer 39/.test(saved) && /Coverage:.*uncertain/.test(saved));
+      await ev(pop, "document.querySelector('#list input').click()");
+      await close(pop);
+      pop = await reopen();
+      check('long chat: reopening does not cache or reload full conversation', !/80 messages found/.test(await state(pop)) && await geometry() === start);
+      check('selection: unavailable saved messages are counted and only mounted selections are checked',
+        await ev(pop, "/73 of 79 saved selections could not be restored in this view/.test(selectionStatus.textContent) && document.querySelectorAll('#list input:checked').length === 6"));
+      const stored = await ev(helper, "chrome.storage.session.get(null).then(r=>Object.values(r).every(v=>v && Array.isArray(v.anchor) && !Object.hasOwn(v,'model')))");
+      check('long chat: session state carries identifiers and choices only', stored === true);
+      await close(pop);
+      await ev(page, "window.fixtureBranch = 'Changed message on the same route'");
+      await sleep(100);
+      pop = await reopen();
+      check('same-document changed message never restores previous selection', await ev(pop, "!picker.hidden && chooseToggle.textContent.startsWith('0 of ') && /could not be matched/.test(selectionStatus.textContent)"));
+      await ev(page, "window.fixtureBranch = ''");
+      await close(pop);
+      await ev(page, "history.pushState(null,'','/virtual?other-conversation')");
+      pop = await reopen();
+      check('document route changes do not inherit an older selection or Stop', await ev(pop, "picker.hidden && chooseToggle.textContent === 'Choose messages'") && !/Reading stopped last time/.test(await notice(pop)));
+      await ev(page, "history.pushState(null,'','/virtual?changed-while-open')");
+      await ev(pop, "document.querySelector('[data-action=text]').click()");
       await sleep(600);
-      await ev(pop, "document.getElementById('load').click()"); // now labelled Stop
-      await sleep(1500);
-      check('long chat: Stop keeps what was read "' + (await st(pop)) + '"', /Stopped early/.test(await st(pop)) && (await top()) === start);
-
-      await ev(pop, "document.getElementById('load').click()");
-      let whole = '';
-      for (let i = 0; i < 120 && !/whole chat\.$/.test(whole); i++) { await sleep(500); whole = await st(pop); }
-      check('long chat: full read "' + whole + '"', /80 messages found\. This is the whole chat\./.test(whole) &&
-        (await ev(pop, "document.getElementById('whole').hidden")) === true && (await top()) === start);
-      // saving after a whole read must save the whole chat, and the popup must still hold it afterwards
-      const saved = await ev(pop, "(async function(){var got=null,o=URL.createObjectURL;URL.createObjectURL=function(b){got=b;return o.call(URL,b);};" +
-        "var c=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){};" +
-        "document.querySelector('[data-action=html]').click();HTMLAnchorElement.prototype.click=c;URL.createObjectURL=o;" +
-        "var s=await got.text();return (s.match(/Question \\d+/g)||[]).length+'|'+document.getElementById('status').textContent;})()");
-      check('long chat: web page saved after a whole read holds all 40 exchanges "' + saved + '"', /^(40|80)\|Saved /.test(saved));
-      await send('Target.closeTarget', { targetId: pop.targetId });
-      pop = await open(popUrl);
-      await front();
-      await sleep(1500);
-      check('long chat: reopening the popup keeps the whole chat "' + (await st(pop)) + '"', /^80 messages found\. This is the whole chat, read /.test(await st(pop)));
-      check('long chat: popup corner still says Chatmule', (await ev(pop, "document.getElementById('site').textContent")) === 'Chatmule');
-      await send('Target.closeTarget', { targetId: pop.targetId });
-
-      // the default: the popup reads the whole chat as soon as it opens
-      await ev(helper, "Promise.all([chrome.storage.local.remove('settings'), chrome.storage.session.remove('whole')]).then(()=>true)");
-      pop = await open(popUrl);
-      await front();
-      whole = '';
-      for (let i = 0; i < 120 && !/whole chat\.$/.test(whole); i++) { await sleep(500); whole = await st(pop); }
-      check('long chat: opening the popup reads the whole chat by itself "' + whole + '"', /80 messages found\. This is the whole chat\./.test(whole) &&
-        (await ev(pop, "document.getElementById('progress').hidden && !document.getElementById('buttons').classList.contains('reading')")) === true);
-      await send('Target.closeTarget', { targetId: pop.targetId });
+      check('export rejects a document whose route changed after reading', /conversation changed/.test(await state(pop)));
+      await close(pop);
+    }
+    {
+      const helper = await open('chrome-extension://' + extId + '/options/options.html');
+      const mounted = async mode => {
+        const fixture = 'https://chatgpt.com:' + port + '/mounted?mode=' + mode;
+        const page = await open(fixture);
+        await sleep(600);
+        const tabId = await ev(helper, 'chrome.tabs.query({}).then(t => t.find(tab => tab.url === ' + JSON.stringify(fixture) + ').id)');
+        const popup = await open('chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId);
+        await send('Target.activateTarget', { targetId: page.targetId });
+        await sleep(700);
+        const click = id => ev(popup, 'document.getElementById(' + JSON.stringify(id) + ').click()');
+        if (mode === 'grow') {
+          await click('chooseToggle');
+          await ev(popup, "Array.from(document.querySelectorAll('#list input')).slice(1).forEach(b=>b.checked=false);document.querySelector('#list input').dispatchEvent(new Event('change',{bubbles:true}))");
+        }
+        await click('load');
+        return { page, popup };
+      };
+      // Run the fixture variants together so the site's settle delay is shared.
+      const fixtures = new Map();
+      for (const mode of ['grow', 'edit', 'branch', 'duplicate', 'navigate']) fixtures.set(mode, await mounted(mode));
+      for (const [mode, { page, popup }] of fixtures) {
+        const state = () => ev(popup, "({status: document.getElementById('status').textContent, busy: load.textContent === 'Stop' && !buttons.hidden})");
+        let value;
+        for (let i = 0; i < 80; i++) {
+          value = await state();
+          if (value && !value.busy) break;
+          await sleep(250);
+        }
+        if (mode === 'grow') {
+          check('mounted history: the original four messages remain and four older messages are accepted', /8 messages found/.test(value?.status) &&
+            await ev(page, "document.querySelectorAll('[data-content-search-turn-key]').length") === 4);
+          check('mounted history: selection survives prepending older messages',
+            await ev(popup, "document.querySelectorAll('#list input:checked').length === 1 && document.querySelector('#list input:checked').parentNode.textContent.includes('Synthetic question 3')"));
+          await ev(popup, "document.querySelector('[data-action=markdown]').click()");
+          await sleep(600);
+          check('mounted history: refreshed witness permits export of the selected message', /Download requested/.test(await ev(popup, "notice.textContent")));
+        } else {
+          check('mounted history: rejects ' + mode, /conversation changed/i.test(value?.status));
+        }
+        await send('Target.closeTarget', { targetId: popup.targetId });
+        await send('Target.closeTarget', { targetId: page.targetId });
+      }
+      for (const [label, address] of [
+        ['Gemini', 'https://gemini.google.com:' + port + '/app/fixture'],
+        ['Google AI Mode', 'https://www.google.com:' + port + '/search?q=fixture&udm=50']
+      ]) {
+        const page = await open(address);
+        await sleep(700);
+        const tabId = await ev(helper, 'chrome.tabs.query({}).then(t => t.find(tab => tab.url === ' + JSON.stringify(address) + ').id)');
+        const popup = await open('chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId);
+        await sleep(700);
+        check('selection: ' + label + ' explains that choices are available only in the open popup', await ev(popup,
+          "/while this popup is open/.test(selectionStatus.textContent) && !buttons.hidden"));
+        await send('Target.closeTarget', { targetId: popup.targetId });
+        await send('Target.closeTarget', { targetId: page.targetId });
+      }
+      await send('Target.closeTarget', { targetId: helper.targetId });
     }
     // Settings page, choosing messages, and pictures of the popup and the settings page.
     {
@@ -262,10 +347,36 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await ev(pop, "document.getElementById('none').click()");
       await ev(pop, "document.querySelector('[data-action=text]').click()");
       await sleep(500);
-      check('choose messages: nothing ticked gives a message, not an empty file', /No messages are selected/.test(await ev(pop, "document.getElementById('status').textContent")) &&
+      check('choose messages: nothing ticked gives a message, not an empty file', /Select a message to export/.test(await ev(pop, "document.getElementById('notice').textContent")) &&
+        await ev(pop, "Array.from(document.querySelectorAll('#buttons button')).every(b=>b.disabled)") &&
         !fs.readdirSync(dl).some((f) => f.endsWith('.txt')));
       // back to the defaults for the tests that follow
       await ev(opt, "chrome.storage.local.clear()");
+    }
+    // Two print jobs created by separate popups remain bound to their own viewer.
+    {
+      const first = await open('https://chatgpt.com:' + port + '/?pdf=one');
+      const second = await open('https://claude.ai:' + port + '/?pdf=two');
+      const helper = await open('chrome-extension://' + extId + '/options/options.html');
+      await sleep(1000);
+      const ids = await ev(helper, "chrome.tabs.query({}).then(t => ['one','two'].map(key=>t.find(tab=>(tab.url||'').includes('?pdf='+key)).id))");
+      const popups = await Promise.all(ids.map(id => open('chrome-extension://' + extId + '/popup/popup.html?tab=' + id)));
+      await sleep(1500);
+      const titles = await Promise.all(popups.map(p => ev(p, "document.getElementById('title').textContent")));
+      await Promise.all(popups.map(p => ev(p, "document.querySelector('[data-action=pdf]').click()")));
+      await sleep(2500);
+      const viewers = (await send('Target.getTargets')).result.targetInfos.filter(t => t.url.includes('viewer/viewer.html#'));
+      const printedTitles = [];
+      for (const target of viewers) {
+        const attached = await send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+        printedTitles.push(await ev({ sid: attached.result.sessionId }, "document.querySelector('#page .title')?.textContent"));
+        await send('Target.closeTarget', { targetId: target.targetId });
+      }
+      check('concurrent PDF jobs: separate viewers show exactly the two source titles',
+        new Set(titles).size === 2 && JSON.stringify(printedTitles.sort()) === JSON.stringify(titles.sort()));
+      const stored = await ev(helper, "chrome.storage.session.get(null).then(r=>Object.values(r).every(v=>v && Array.isArray(v.anchor)))");
+      check('concurrent PDF jobs: no print payload remains in session storage', stored === true);
+      for (const target of [...popups, first, second, helper]) await send('Target.closeTarget', { targetId: target.targetId });
     }
     // Charts and bars: the picture must really show on the print page (its policy allows data: pictures only).
     {
@@ -320,33 +431,32 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       check('cards: print page shows the navy card too', !!a && (await ev({ sid: a.result.sessionId }, navy)) === 'rgb(20, 36, 82)|12px');
       for (const x of vt) await send('Target.closeTarget', { targetId: x.targetId });
     }
-    // A picture from another site (no permission headers): cut out of a screenshot of the visible tab.
+    // A loaded cross-origin image stays a passive link in every export.
     {
       const page = await open('https://chatgpt.com:' + port + '/shot');
       await sleep(1200);
-      const helper = await open('chrome-extension://' + extId + '/popup/popup.html?tab=-1');
+      const helper = await open('chrome-extension://' + extId + '/options/options.html');
       await sleep(800);
       const tabId = await ev(helper, "chrome.tabs.query({}).then(t => (t.find(x => (x.url||'').includes('/shot'))||{}).id)");
-      await send('Target.activateTarget', { targetId: page.targetId });
-      await sleep(400);
-      // the real popup floats over the page, so the page stays the active tab: open ours in the background
-      const created = await send('Target.createTarget', { url: 'chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId, background: true });
-      const at = await send('Target.attachToTarget', { targetId: created.result.targetId, flatten: true });
-      const pop = { sid: at.result.sessionId };
-      await sleep(3500);
+      const pop = await open('chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId);
+      await sleep(1300);
       fs.readdirSync(dl).forEach((f) => fs.unlinkSync(path.join(dl, f)));
-      await ev(pop, "document.querySelector('[data-action=html]').click()");
-      await sleep(800);
-      const hf = fs.readdirSync(dl).find((f) => f.endsWith('.html'));
-      const html = hf ? fs.readFileSync(path.join(dl, hf), 'utf8') : '';
-      check('picture from another site: placed in the HTML from a screenshot', /<img class="pic" alt="photo" src="data:image\/jpeg;base64,/.test(html));
-      if (hf) {
-        const saved = await open('file://' + path.join(dl, hf));
-        await sleep(1000);
-        const px = await ev(saved, "(function(){var i=document.querySelector('img.pic');var c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;var g=c.getContext('2d');g.drawImage(i,0,0);var q=function(x,y){return Array.from(g.getImageData(Math.round(x*c.width),Math.round(y*c.height),1,1).data).slice(0,3)};return JSON.stringify([q(.25,.25),q(.75,.75),q(.75,.25)])})()");
-        const [red, green, blue] = JSON.parse(px || '[[0,0,0],[0,0,0],[0,0,0]]');
-        check('picture from another site: crop is the right part (red, green and blue where expected) ' + px, red[0] > 200 && red[1] < 80 && green[1] > 140 && green[0] < 80 && blue[2] > 200 && blue[0] < 80);
+      for (const action of ['markdown', 'html']) {
+        await ev(pop, "document.querySelector('[data-action=" + action + "]').click()");
+        await sleep(800);
       }
+      const htmlName = fs.readdirSync(dl).find((f) => f.endsWith('.html'));
+      const mdName = fs.readdirSync(dl).find((f) => f.endsWith('.md'));
+      const html = htmlName ? fs.readFileSync(path.join(dl, htmlName), 'utf8') : '';
+      const md = mdName ? fs.readFileSync(path.join(dl, mdName), 'utf8') : '';
+      const requestsBeforeOpening = imageRequests;
+      if (htmlName) {
+        await open('file://' + path.join(dl, htmlName));
+        await sleep(600);
+      }
+      check('passive HTML: opening the exported file adds no image request', !!htmlName && requestsBeforeOpening > 0 && imageRequests === requestsBeforeOpening);
+      check('cross-origin picture: HTML links without embedding remote pixels (' + (await ev(pop, "document.getElementById('status').textContent")) + ', ' + html.length + ' bytes)', /<a href="https:\/\/images\.test:/.test(html) && !/<img[^>]+(?:images\.test|data:image\/jpeg)/.test(html));
+      check('cross-origin picture: Markdown links without an automatic image', /\[Image: photo\]\(https:\/\/images\.test:/.test(md) && !/!\[/.test(md));
     }
     // Bookmarklet on a page whose Content Security Policy forbids inline script, inline style and
     // unsafe DOM strings (Trusted Types). The javascript: URL is loaded with Page.navigate.

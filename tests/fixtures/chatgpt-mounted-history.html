@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Mounted history | ChatGPT</title>
+<div id="sc" style="height:140px;overflow:auto"><div id="thread"></div></div>
+<script>
+  const thread = document.getElementById('thread');
+  const sc = document.getElementById('sc');
+  function exchange(number) {
+    const turn = document.createElement('section');
+    turn.style.height = '110px';
+    turn.setAttribute('data-content-search-turn-key', 'mounted-' + number);
+    const user = document.createElement('div');
+    user.setAttribute('data-user-message-bubble', '');
+    user.textContent = 'Synthetic question ' + number;
+    const assistant = document.createElement('div');
+    assistant.setAttribute('data-response-body', '');
+    assistant.textContent = 'Synthetic answer ' + number;
+    turn.append(user, assistant);
+    return turn;
+  }
+  thread.append(exchange(3), exchange(4));
+  sc.scrollTop = sc.scrollHeight;
+  const mode = new URLSearchParams(location.search).get('mode');
+  const loader = new ResizeObserver(() => {
+    if (sc.clientHeight < 1000) return;
+    loader.disconnect();
+    setTimeout(() => {
+      if (mode === 'navigate') history.pushState(null, '', '/mounted?mode=other');
+      if (mode === 'edit') thread.querySelector('[data-response-body]').textContent = 'Edited answer';
+      if (mode === 'branch') thread.firstChild.replaceWith(exchange(30));
+      if (mode === 'duplicate') thread.prepend(exchange(3));
+      else thread.prepend(exchange(1), exchange(2));
+    }, 75);
+  });
+  loader.observe(sc);
+</script>
+</html>

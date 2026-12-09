@@ -2,12 +2,14 @@
 
 *Exported from ChatGPT on 2026-01-01. Source: https://chatgpt.com/c/test-0001*
 
+Coverage: Page messages only, history may be incomplete.
+
 ---
 
 ## You
 
 How do I sort a list of dicts by "age" in Python?
-I want #1 speed and $5 worth of clarity.
+I want #1 speed and \$5 worth of clarity.
 
 ---
 
@@ -47,13 +49,13 @@ $$
 
 ---
 
-Bad link: click and \[image: chart\] and ![diagram](https://chatgpt.com/img/1.png)
+Bad link: click and \[image: chart\] and [Image: diagram](https://chatgpt.com/img/1.png)
 
 ---
 
 ## You
 
-Thanks!
+Thanks\!
 
 ---
 

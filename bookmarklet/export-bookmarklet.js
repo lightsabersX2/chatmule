@@ -13,9 +13,10 @@ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt
 function mdEscape(s) {
 return s
 .replace(/\\/g, '\\\\')
-.replace(/([`*\[\]$])/g, '\\$1')
+.replace(/([!`*\[\]$~])/g, '\\$1')
 .replace(/(^|[^A-Za-z0-9])_|_(?![A-Za-z0-9])/g, function (m) { return m.replace('_', '\\_'); })
-.replace(/<(?=[A-Za-z\/!])/g, '\\<');
+.replace(/%{2,}/g, function (run) { return run.replace(/%/g, '\\%'); })
+.replace(/</g, '\\<');
 }
 function escapeLineStart(line) {
 return line
@@ -26,7 +27,7 @@ return line
 .replace(/^(\s*)(-{3,}|={3,})\s*$/, '$1\\$2');
 }
 function mdUrl(u) {
-return String(u).replace(/ /g, '%20').replace(/\(/g, '%28').replace(/\)/g, '%29');
+return String(u).replace(/[\s()<>\\]/g, function (ch) { return '%' + ch.charCodeAt(0).toString(16).padStart(2, '0'); });
 }
 function codeSpan(s) {
 s = String(s).replace(/\r?\n/g, ' ');
@@ -43,6 +44,11 @@ var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(inner);
 if (!m[2]) return inner;
 return m[1] + mark + m[2] + mark + m[3];
 }
+function mathIsPassive(tex) {
+var safe = /^(?:frac|tfrac|dfrac|sqrt|log|ln|sin|cos|tan|sum|prod|int|lim|cdot|times|div|pm|mp|infty|le|ge|neq|approx|to|left|right|text|mathrm|mathbf|alpha|beta|gamma|delta|epsilon|theta|lambda|mu|pi|rho|sigma|phi|omega)$/;
+var commands = tex.match(/\\[A-Za-z]+/g) || [];
+return !/[$<>\r\n%]/.test(tex) && commands.every(function (command) { return safe.test(command.slice(1)); });
+}
 function mdInlineNode(n) {
 switch (n.t) {
 case 'text': return mdEscape(n.s);
@@ -50,10 +56,13 @@ case 'b': return wrapMd('**', n.c);
 case 'i': return wrapMd('*', n.c);
 case 's': return wrapMd('~~', n.c);
 case 'code': return codeSpan(n.s);
-case 'a': return '[' + mdInline(n.c) + '](' + mdUrl(n.href) + ')';
-case 'img': return n.src ? '![' + mdEscape(n.alt || '') + '](' + mdUrl(n.src) + ')' : mdEscape('[image' + (n.alt ? ': ' + n.alt : '') + ']');
+case 'a': return SAFE_LINK.test(n.href || '') ? '[' + mdInline(n.c) + '](' + mdUrl(n.href) + ')' : mdInline(n.c);
+case 'img': {
+var alt = n.alt ? ': ' + mdEscape(n.alt.replace(/\s+/g, ' ')) : '';
+return /^https?:/i.test(n.src || '') ? '[Image' + alt + '](' + mdUrl(n.src) + ')' : '\\[image' + alt + '\\]';
+}
 case 'br': return '  \n';
-case 'math': return '$' + n.tex + '$';
+case 'math': return mathIsPassive(n.tex) ? '$' + n.tex + '$' : codeSpan(n.tex);
 case 'sup': return '<sup>' + mdInline(n.c) + '</sup>';
 case 'sub': return '<sub>' + mdInline(n.c) + '</sub>';
 default: return '';
@@ -114,7 +123,7 @@ return new Array(Math.min(6, b.l + (o.headingOffset || 0)) + 1).join('#') + ' ' 
 mdInline(b.c).replace(/\s*\n\s*/g, ' ').trim();
 case 'code':
 var f = fenceFor(b.text);
-return f + (b.lang || '') + '\n' + b.text + '\n' + f;
+return f + (/^[\w+#.\-]+$/.test(b.lang || '') ? b.lang : '') + '\n' + b.text + '\n' + f;
 case 'ul':
 case 'ol':
 var items = b.items.map(function (item, i) {
@@ -131,9 +140,9 @@ return mdTable(b, o);
 case 'hr':
 return '---';
 case 'math':
-return '$$\n' + b.tex + '\n$$';
+return mathIsPassive(b.tex) ? '$$\n' + b.tex + '\n$$' : fenceFor(b.tex) + '\n' + b.tex + '\n' + fenceFor(b.tex);
 case 'raw':
-return b.s;
+return b.s.split('\n').map(function (line) { return escapeLineStart(mdEscape(line)); }).join('\n');
 case 'widget': return mdBlocks(b.c, o);
 case 'doc': return (b.label ? '*' + mdEscape(b.label) + '*\n\n' : '') + mdBlocks(b.c, o);
 case 'figure':
@@ -259,7 +268,7 @@ case 'hr': return '<hr>';
 case 'math': return '<div class="math">$$\n' + esc(b.tex) + '\n$$</div>';
 case 'raw': return '<p class="user-text">' + esc(b.s) + '</p>';
 case 'figure':
-return /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(b.src || '')
+return PIC_OK && /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(b.src || '')
 ? '<figure class="chart"><img alt="' + esc(figureText(b)) + '" src="' + b.src + '"></figure>'
 : '<p><em>' + esc(figureText(b)) + '</em></p>';
 case 'widget':
@@ -367,14 +376,26 @@ var n = model.turns.length;
 return 'Exported from ' + (model.siteName || 'a chat site') + (o.exportDate ? ' on ' + day(model) : '') +
 (o.messageCount ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
 }
+function coverage(model) {
+var labels = {
+visible: 'Page messages only, history may be incomplete',
+uncertain: 'History checked, completeness is uncertain',
+stopped: 'Reading stopped, history may be incomplete',
+limited: 'Local size or time limit reached, export is incomplete',
+complete: 'Complete conversation'
+};
+var label = labels[model.coverage] || (model.partial ? 'Partial conversation' : 'Coverage is uncertain');
+return model.selected ? 'Selected messages only. ' + label : label;
+}
 function toMarkdown(model, opts) {
 var o = options(opts);
-var head = '# ' + String(model.title || 'Chat').replace(/\s+/g, ' ') + '\n\n' +
+var head = '# ' + mdEscape(String(model.title || 'Chat').replace(/\s+/g, ' ')) + '\n\n' +
 '*' + exportedLine(model, o) + (o.sourceUrl && model.url ? '. Source: ' + cleanUrl(model.url) : '') + '*';
 var parts = [head];
+if (model.coverage || model.partial) parts.push('Coverage: ' + coverage(model) + '.');
 model.turns.forEach(function (t) {
 parts.push('---');
-parts.push('## ' + speaker(model, t, o) + '\n\n' + mdBlocks(t.blocks, { headingOffset: 2 }));
+parts.push('## ' + mdEscape(speaker(model, t, o).replace(/\s+/g, ' ')) + '\n\n' + mdBlocks(t.blocks, { headingOffset: 2 }));
 });
 return parts.join('\n\n') + '\n';
 }
@@ -393,12 +414,14 @@ var n = model.turns.length;
 var lines = ['---', 'type: chat-export'];
 if (LLM_SITES[model.siteId]) lines.push('llm: ' + yamlText(model.siteName));
 lines.push('source: ' + yamlText(model.siteName));
-if (model.url) lines.push('source-url: ' + yamlText(cleanUrl(model.url)));
+if (o.sourceUrl && model.url) lines.push('source-url: ' + yamlText(cleanUrl(model.url)));
 lines.push('chat-title: ' + yamlText(model.title || 'Chat'));
-lines.push('messages: ' + n);
+if (o.messageCount) lines.push('messages: ' + n);
 if (model.partial) lines.push('partial: true');
+if (model.coverage) lines.push('coverage: ' + yamlText(model.coverage));
+if (model.selected) lines.push('selection: selected');
 var d = new Date(model.exportedAt), p2 = function (x) { return (x < 10 ? '0' : '') + x; };
-if (!isNaN(d)) {
+if (o.exportDate && !isNaN(d)) {
 var when = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
 lines.push('created: ' + when, 'modified: ' + when);
 }
@@ -410,6 +433,7 @@ return lines.join('\n') + '\n' + toMarkdown(model, opts);
 function toText(model, opts) {
 var o = options(opts);
 var parts = [String(model.title || 'Chat'), exportedLine(model, o)];
+if (model.coverage || model.partial) parts.push('Coverage: ' + coverage(model) + '.');
 model.turns.forEach(function (t) {
 parts.push('==== ' + speaker(model, t, o) + ' ====\n\n' + txtBlocks(t.blocks));
 });
@@ -423,8 +447,10 @@ site: model.siteId,
 siteName: model.siteName,
 title: model.title,
 url: o.sourceUrl ? cleanUrl(model.url) : undefined,
-exportedAt: model.exportedAt,
+exportedAt: o.exportDate ? model.exportedAt : undefined,
 partial: model.partial ? true : undefined,
+coverage: model.coverage,
+selection: model.selected ? 'selected' : undefined,
 turns: model.turns.map(function (t) {
 return {
 role: t.role,
@@ -445,6 +471,7 @@ PIC_OK = o.pictures;
 var out = '<h1 class="title">' + esc(model.title || 'Chat') + '</h1>\n' +
 '<p class="meta">' + esc(exportedLine(model, o)) +
 (o.sourceUrl && model.url ? '. Source: ' + esc(cleanUrl(model.url)) : '') + '</p>\n';
+if (model.coverage || model.partial) out += '<p class="meta">Coverage: ' + esc(coverage(model)) + '.</p>\n';
 if (o.contents) {
 var items = '';
 model.turns.forEach(function (t, i) {
@@ -493,14 +520,14 @@ function pick(model, indexes) {
 var out = {}, k;
 for (k in model) out[k] = model[k];
 out.turns = model.turns.filter(function (t, i) { return indexes.indexOf(i) !== -1; });
-if (out.turns.length !== model.turns.length) out.partial = true;
+if (out.turns.length !== model.turns.length) { out.partial = true; out.selected = true; }
 return out;
 }
 CE.render = {
 mdBlocks: mdBlocks, txtBlocks: txtBlocks, htmlBlocks: htmlBlocks, mdInline: mdInline,
 mdEscape: mdEscape, codeSpan: codeSpan
 };
-CE.format = {
+CE.format = { coverage: coverage,
 markdown: toMarkdown, obsidian: toObsidian, obsidianName: obsidianName, text: toText, json: toJson, html: toHtml,
 htmlBody: htmlBody, css: CSS, cssFor: cssFor, filename: filename,
 defaults: DEFAULTS, options: options, pick: pick, preview: preview
@@ -521,14 +548,14 @@ function collapse(s) {
 return s.replace(/[ \t\r\n\f]+/g, ' ');
 }
 /* ------------------------ pictures already on the page ---------------- */
-var PIC_MIN = 64, PIC_SIDE = 1600, PIC_BUDGET = 24000000;
-var pics = {}, picBytes = 0;
+var PIC_MIN = 64, PIC_SIDE = 1600, PIC_BUDGET = 3000000;
+var pics = Object.create(null), picBytes = 0, copyPictures = true;
 var widgets = [];
-function resetPictures() { pics = {}; picBytes = 0; widgets = []; }
+function resetPictures(copy) { pics = Object.create(null); picBytes = 0; widgets = []; copyPictures = copy !== false; }
 function grabPicture(img) {
 try {
 var w = img.naturalWidth, h = img.naturalHeight;
-if (w < PIC_MIN || h < PIC_MIN || picBytes > PIC_BUDGET) return null;
+if (w < PIC_MIN || h < PIC_MIN || picBytes >= PIC_BUDGET) return null;
 var k = Math.min(1, PIC_SIDE / Math.max(w, h));
 var c = img.ownerDocument.createElement('canvas');
 c.width = Math.max(1, Math.round(w * k));
@@ -539,6 +566,7 @@ g.fillRect(0, 0, c.width, c.height);
 g.drawImage(img, 0, 0, c.width, c.height);
 var url = c.toDataURL('image/jpeg', 0.88);
 if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(url)) return null;
+if (url.length > PIC_BUDGET - picBytes) return null;
 picBytes += url.length;
 return url;
 } catch (e) {
@@ -547,6 +575,7 @@ return null;
 }
 var PIC_SCHEMES = ['http:', 'https:', 'blob:', 'data:'];
 function collectPictures(el, base) {
+if (!copyPictures) return;
 Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
 var src = safeUrl(img.getAttribute('src'), base, PIC_SCHEMES);
 if (src && /^data:(?!image\/(png|jpeg|webp|gif))/i.test(src)) return;
@@ -561,26 +590,6 @@ var data = any && pics[any];
 if (web) { var n = { t: 'img', src: web, alt: alt }; if (data) n.data = data; return n; }
 if (data) return { t: 'img', src: '', alt: alt, data: data };
 return { t: 'text', s: '[image' + (alt ? ': ' + alt : '') + ']' };
-}
-function pendingPictures(els) {
-var out = [], seen = {};
-els.forEach(function (el) {
-var base = el.ownerDocument.baseURI;
-collectPictures(el, base);
-Array.prototype.forEach.call(el.querySelectorAll('img'), function (img) {
-var src = safeUrl(img.getAttribute('src'), base, ['http:', 'https:']);
-if (!src || pics[src] !== null || seen[src] || !img.complete) return;
-if (img.naturalWidth < PIC_MIN || img.naturalHeight < PIC_MIN || picBytes > PIC_BUDGET) return;
-seen[src] = true;
-out.push({ src: src, img: img });
-});
-});
-return out;
-}
-function storePicture(src, url) {
-if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(url || '') || picBytes > PIC_BUDGET) return;
-pics[src] = url;
-picBytes += url.length;
 }
 function safeUrl(href, base, schemes) {
 if (!href) return null;
@@ -639,7 +648,8 @@ var svgDoc;
 try { svgDoc = new Parser().parseFromString(text, 'image/svg+xml'); } catch (e) { return null; }
 var svg = svgDoc && svgDoc.documentElement;
 if (!svg || svg.nodeName.toLowerCase() !== 'svg' || svgDoc.getElementsByTagName('parsererror').length) return null;
-Array.prototype.forEach.call(svgDoc.querySelectorAll('script,foreignObject,iframe,image'), function (n) { n.remove(); });
+Array.prototype.forEach.call(svgDoc.querySelectorAll('script,style,foreignObject,iframe,image,animate,animateMotion,animateTransform,set,use'), function (n) { n.remove(); });
+Array.prototype.forEach.call(svgDoc.querySelectorAll('a'), function (el) { el.replaceWith.apply(el, Array.from(el.childNodes)); });
 Array.prototype.forEach.call(svgDoc.querySelectorAll('*'), function (el) {
 Array.prototype.slice.call(el.attributes).forEach(function (at) {
 var name = at.name.toLowerCase();
@@ -653,6 +663,7 @@ Array.prototype.forEach.call(svgDoc.querySelectorAll('title,desc,text'), functio
 var w = collapse(t.textContent || '').trim().slice(0, 80);
 if (w && !seen[w] && labels.length < 60) { seen[w] = true; labels.push(w); }
 });
+if (!copyPictures) return { src: '', labels: labels };
 var Serializer = (doc.defaultView && doc.defaultView.XMLSerializer) || XMLSerializer;
 var out = new Serializer().serializeToString(svg);
 return { src: 'data:image/svg+xml;base64,' + utf8ToBase64(out), labels: labels };
@@ -802,6 +813,8 @@ return web ? '<a href="' + escAttr(web) + '" rel="noreferrer noopener"' + box + 
 return src ? '<img alt="' + escAttr(alt) + '" src="' + src + '"' + (style ? ' style="' + escAttr(style) + '"' : '') + '>' : '';
 }
 if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+var type = (el.getAttribute('type') || '').toLowerCase();
+if (type === 'hidden' || type === 'password') return '';
 var shownText = el.value || el.getAttribute('placeholder') || '';
 return open('span') + escText(shownText) + '</span>';
 }
@@ -879,6 +892,7 @@ var win = doc.defaultView;
 var taken = [];
 function inside(el) { return taken.some(function (r) { return r !== el && r.contains(el); }); }
 function take(p) {
+if (!copyPictures) return;
 var w = snapshotWidget(p[0], doc);
 if (!w) return;
 taken.push(p[0]);
@@ -1237,7 +1251,25 @@ var text = String(el.innerText != null ? el.innerText : el.textContent).replace(
 if (text) blocks.push({ t: 'raw', s: text });
 return blocks;
 }
-CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, pendingPictures: pendingPictures, storePicture: storePicture };
+function fitsMessage(el) {
+var count = 0, text = 0, attributes = 0, depth = 0, node = el;
+while (node) {
+if (++count > 12000 || depth > 80) return false;
+if (node.nodeType === 3 && (text += node.length) > 400000) return false;
+if (node.attributes) {
+for (var i = 0; i < node.attributes.length; i++) {
+attributes += node.attributes[i].value.length;
+if (attributes > 4000000) return false;
+}
+}
+if (node.firstChild) { node = node.firstChild; depth++; continue; }
+while (node !== el && !node.nextSibling) { node = node.parentNode; depth--; }
+if (node === el) return true;
+node = node.nextSibling;
+}
+return true;
+}
+CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, fitsMessage: fitsMessage };
 })(globalThis);
 (function (root) {
 'use strict';
@@ -1425,110 +1457,75 @@ return s.length > 60 ? s.slice(0, 57).trim() + '...' : s;
 function noSite() {
 return { ok: false, error: 'Open either ChatGPT, Claude, Gemini, Grok or Google AI Mode.' };
 }
+var MAX_ITEMS = 2000, MAX_MODEL = 6000000;
+function changed() {
+return { ok: false, error: 'The conversation changed. Reopen Chatmule to read it again.' };
+}
 function finish(site, found, items, doc, loc, extra) {
 var turns = [];
-items.forEach(function (it) {
-var blocks = it.blocks || (it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc));
-if (!blocks.length) return;
+var bytes = 0, limited = !!(extra && extra.limited);
+for (var i = 0; i < items.length && i < MAX_ITEMS; i++) {
+var it = items[i];
+var blocks = readBlocks(it, doc);
+if (blocks === null) { limited = true; break; }
+bytes += JSON.stringify(blocks).length;
+if (bytes > MAX_MODEL) { limited = true; break; }
+if (!blocks.length) continue;
 var last = turns[turns.length - 1];
-if (last && last.role === it.role && !it.separate) Array.prototype.push.apply(last.blocks, blocks);
+if (last && last.role === it.role && !it.separate) {
+Array.prototype.push.apply(last.blocks, blocks);
+if (last.keys && it.key) last.keys.push(it.key);
+else delete last.keys;
+}
 else {
 var turn = { role: it.role, blocks: blocks };
 if (it.time) turn.time = it.time;
+if (it.key) turn.keys = [it.key];
 turns.push(turn);
 }
-});
+}
+limited = limited || items.length > MAX_ITEMS;
 if (!turns.length) {
 return {
 ok: false,
-error: 'No messages were found on this page. Open a conversation and scroll through it once, then try again.'
+error: limited ? 'This conversation exceeds the local export size limit.' : 'No messages were found on this page. Open a conversation and scroll through it once, then try again.'
 };
 }
-var title = found.title || firstWords(turns[0].blocks) || 'Chat';
+var title = String(found.title || firstWords(turns[0].blocks) || 'Chat').slice(0, 240);
 var model = {
 schema: 'chatmule/1',
 siteId: site.id,
 siteName: site.name,
 title: title,
 url: loc.href || '',
+coverage: limited ? 'limited' : extra && extra.stopped ? 'stopped' : extra && extra.history ? 'uncertain' : 'visible',
 exportedAt: new Date().toISOString(),
 turns: turns
 };
 if (found.partyName) model.partyName = found.partyName;
-if (extra && extra.partial) model.partial = true;
+model.partial = true;
 return { ok: true, model: model };
 }
-CE.extractConversation = function (doc, loc, keepPictures) {
-if (!keepPictures) CE.dom.resetPictures();
+function readBlocks(it, doc) {
+if (it.blocks) return it.blocks;
+if (!it.el || !CE.dom.fitsMessage(it.el)) return null;
+return it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc);
+}
+CE.extractConversation = function (doc, loc, pictures) {
+CE.dom.resetPictures(pictures !== false);
+try {
 var site = CE.findSite(loc.hostname, loc);
 if (!site) return noSite();
 var found = site.extract(doc);
 var res = finish(site, found, found.items, doc, loc);
 res.canLoadMore = !!(site.scroller && site.scroller(doc));
 return res;
+} finally { CE.dom.resetPictures(); }
 };
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-function pause(base) { return sleep(Math.round(base * (0.7 + Math.random() * 0.9) + (Math.random() < 0.12 ? 300 + Math.random() * 600 : 0))); }
-function stepSize(h) { return Math.max(240, Math.round(h * (0.55 + Math.random() * 0.3))); }
-var lastShot = 0;
-function shotBlob(url) {
-var m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(url || '');
-if (!m) return null;
-var bin = atob(m[1]), bytes = new Uint8Array(bin.length);
-for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-return new Blob([bytes], { type: 'image/jpeg' });
-}
-function shown(doc, img) {
-var win = doc.defaultView, r = img.getBoundingClientRect();
-if (r.width < 64 || r.height < 64 || r.height > win.innerHeight - 40) return null;
-if (r.top < 0 || r.left < 0 || r.bottom > win.innerHeight || r.right > win.innerWidth) return null;
-var mid = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-if (mid && mid !== img && !img.contains(mid) && !mid.contains(img)) return null; // something covers it
-return { x: r.left, y: r.top, w: r.width, h: r.height };
-}
-CE.capturePictures = async function (doc, els, capture, sc, cancelled) {
-if (!capture || !els.length) return;
-var win = doc.defaultView;
-var list = CE.dom.pendingPictures(els);
-if (!list.length) return;
-for (var i = 0; i < list.length && sc; i++) {
-var r0 = list[i].img.getBoundingClientRect();
-if (r0.bottom <= 0 || r0.top >= win.innerHeight || r0.height > win.innerHeight - 40) continue;
-if (r0.top < 8 || r0.bottom > win.innerHeight - 8) {
-sc.scrollBy(0, r0.top < 8 ? r0.top - 24 : r0.bottom - win.innerHeight + 24);
-await sleep(220);
-break;
-}
-}
-var before = list.map(function (p) { return { p: p, at: shown(doc, p.img) }; }).filter(function (x) { return x.at; });
-if (!before.length || (cancelled && cancelled())) return;
-var wait = 650 - (Date.now() - lastShot); // the browser allows two screenshots a second
-if (wait > 0) await sleep(wait);
-var url = await capture();
-lastShot = Date.now();
-var blob = shotBlob(url);
-if (!blob) return;
-var bmp;
-try { bmp = await createImageBitmap(blob); } catch (e) { return; }
-var k = bmp.width / win.innerWidth;
-before.forEach(function (x) {
-var now = shown(doc, x.p.img);
-if (!now || Math.abs(now.x - x.at.x) > 2 || Math.abs(now.y - x.at.y) > 2) return; // it moved while the shot was taken
-var scale = Math.min(1, 1600 / Math.max(now.w * k, now.h * k));
-var c = doc.createElement('canvas');
-c.width = Math.max(1, Math.round(now.w * k * scale));
-c.height = Math.max(1, Math.round(now.h * k * scale));
-var g = c.getContext('2d');
-g.fillStyle = '#fff';
-g.fillRect(0, 0, c.width, c.height);
-g.drawImage(bmp, now.x * k, now.y * k, now.w * k, now.h * k, 0, 0, c.width, c.height);
-try { CE.dom.storePicture(x.p.src, c.toDataURL('image/jpeg', 0.9)); } catch (e) { /* refused */ }
-});
-if (bmp.close) bmp.close();
-};
+function stepSize(h) { return Math.max(240, Math.round(h * 0.7)); }
 CE.extractConversationAsync = function (doc, loc, opts) {
 opts = opts || {};
-CE.dom.resetPictures();
 var site = CE.findSite(loc.hostname, loc);
 if (!site) return Promise.resolve(noSite());
 CE.runs = CE.runs || new WeakMap();
@@ -1539,8 +1536,15 @@ var again = function () { return CE.extractConversationAsync(doc, loc, opts); };
 running.state.cancelled = true;
 return running.promise.then(again, again);
 }
+CE.dom.resetPictures(opts.pictures !== false);
+var href = loc.href;
+var view = doc.defaultView;
+var liveHref = view && view.location.href;
+function sameConversation() {
+return loc.href === href && (!view || view.location.href === liveHref);
+}
 var state = { cancelled: false, byUser: false };
-function cancelled() { return state.cancelled || !!(opts.isCancelled && opts.isCancelled()); }
+function cancelled() { return state.cancelled || !sameConversation() || !!(opts.isCancelled && opts.isCancelled()); }
 CE.live.push(state);
 CE.cancel = function () { CE.live.forEach(function (st) { st.cancelled = true; }); };
 var win = doc.defaultView;
@@ -1556,10 +1560,11 @@ try { win[on ? 'addEventListener' : 'removeEventListener'](t, onUser, true); } c
 });
 }
 function done(res) {
+CE.dom.resetPictures();
 listen(false);
 CE.runs.delete(doc);
 CE.live = CE.live.filter(function (st) { return st !== state; });
-return res;
+return sameConversation() ? res : changed();
 }
 listen(true);
 var result;
@@ -1578,27 +1583,29 @@ sc.style.setProperty('flex', 'none', 'important');
 }
 function back() {
 if (old === null) sc.removeAttribute('style'); else sc.setAttribute('style', old);
-function place() { if (!state.byUser) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
+function place() { if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
 place(); setTimeout(place, 400);
 }
 try {
 var px = 3000000, same = 0, last = -1, lastLoaded = -1, t0 = Date.now();
 size(px);
-while (!cancelled() && Date.now() - t0 < 120000) {
+while (!cancelled() && Date.now() - t0 < 15000) {
 await sleep(500);
 var n = count();
-if (opts.onProgress) opts.onProgress(n);
+if (n > MAX_ITEMS) break;
 var loaded = win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
 if (sc.scrollHeight > sc.clientHeight + 4 && px < 24000000) { px *= 2; size(px); same = 0; }
 else if (n === last && loaded === lastLoaded) { if (++same >= 12) break; }
 else same = 0;
 last = n; lastLoaded = loaded;
+if (opts.onProgress) opts.onProgress(n, same >= 2 ? 'checking' : 'loading');
 }
+if (!sameConversation()) { back(); return done(changed()); }
 var f = site.extract(doc);
 var now = keys(f);
 var kept = seen.every(function (k) { return k && now.indexOf(k) !== -1; });
 if ((!kept || now.length <= before) && !cancelled()) { back(); await sleep(500); return null; }
-var res = finish(site, f, f.items, doc, loc, { partial: cancelled() });
+var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled() });
 back();
 return done(res);
 } catch (e) { back(); done(); throw e; }
@@ -1608,26 +1615,40 @@ var sc = site.scroller && site.scroller(doc);
 var first = site.extract(doc);
 var keyed = first.items.length && first.items.every(function (i) { return i.key; });
 if (!sc || !keyed) return Promise.resolve(done(finish(site, first, first.items, doc, loc)));
-var records = {};   // key -> { items: [...], size }
+var records = Object.create(null);   // key -> { items: [...], size }
 var order = [];     // keys, oldest first
 var found = first;
+var limited = false, total = 0;
 async function snapshot() {
+if (!sameConversation() || limited) return;
 found = site.extract(doc);
-if (opts.capture) await CE.capturePictures(doc, found.items.map(function (i) { return i.el; }), opts.capture, sc, cancelled);
-var groups = {}, keys = [];
-found.items.forEach(function (it) {
-if (!it.key) return;
-var blocks = it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc);
-if (!blocks.length) return;
+var groups = Object.create(null), keys = [];
+var snapshotBytes = 0;
+for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
+var it = found.items[i];
+if (!it.key) continue;
+var blocks = readBlocks(it, doc);
+if (!blocks) { limited = true; break; }
+snapshotBytes += JSON.stringify(blocks).length;
+if (snapshotBytes > MAX_MODEL) { limited = true; break; }
+if (!blocks.length) continue;
 if (!groups[it.key]) { groups[it.key] = []; keys.push(it.key); }
-groups[it.key].push({ role: it.role, blocks: blocks });
-});
+groups[it.key].push({ role: it.role, key: it.key, blocks: blocks });
+}
+if (found.items.length > MAX_ITEMS) limited = true;
 keys.forEach(function (k) {
 var size = JSON.stringify(groups[k]).length;
-if (!records[k] || size > records[k].size) records[k] = { items: groups[k], size: size };
+var old = records[k] ? records[k].size : 0;
+if (size <= old) return;
+if (total - old + size > MAX_MODEL || (!old && Object.keys(records).length >= MAX_ITEMS)) {
+limited = true;
+return;
+}
+total += size - old;
+records[k] = { items: groups[k], size: size };
 });
 for (var i = 0; i < keys.length; i++) {
-if (order.indexOf(keys[i]) !== -1) continue;
+if (!records[keys[i]] || order.indexOf(keys[i]) !== -1) continue;
 var anchor = -1;
 for (var j = i + 1; j < keys.length; j++) {
 var at = order.indexOf(keys[j]);
@@ -1635,12 +1656,12 @@ if (at !== -1) { anchor = at; break; }
 }
 if (anchor === -1) order.push(keys[i]); else order.splice(anchor, 0, keys[i]);
 }
-if (opts.onProgress) opts.onProgress(order.length);
+if (opts.onProgress) opts.onProgress(order.length, 'scrolling');
 }
 var started = Date.now();
-return (async function () {
 var origTop = sc.scrollTop;
 var startedAtBottom = origTop + sc.clientHeight >= sc.scrollHeight - 5;
+return (async function () {
 await snapshot();
 var stuck = 0, settle = 0, rounds = 0, lastGrowth = 0, lastCount = order.length;
 function recover() {
@@ -1651,8 +1672,8 @@ return false;
 }
 var outOfTime = false;
 function timeLeft() {
-if (cancelled()) return false;
-if (rounds++ >= 100000 || Date.now() - started >= 3600000) { outOfTime = true; return false; }
+if (cancelled() || limited) return false;
+if (rounds++ >= 500 || Date.now() - started >= 60000) { outOfTime = true; return false; }
 return true;
 }
 function step(up) {
@@ -1668,11 +1689,11 @@ sc.scrollBy(0, up ? -stepSize(h) : stepSize(h));
 while (timeLeft()) {
 var before = sc.scrollTop, size = sc.scrollHeight, count = order.length;
 if (before > 0) step(true);
-await pause(160);
+await sleep(200);
 await snapshot();
 if (order.length > lastCount) { lastCount = order.length; lastGrowth = rounds; }
 else if (rounds - lastGrowth > 120 && sc.scrollTop > 0) break;
-if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await pause(160); await snapshot(); continue; }
+if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await sleep(200); await snapshot(); continue; }
 if (sc.scrollTop <= 0) {
 await sleep(500);
 await snapshot();
@@ -1688,69 +1709,96 @@ while (timeLeft()) {
 var b2 = sc.scrollTop;
 if (b2 + sc.clientHeight >= sc.scrollHeight - 5) break;
 step(false);
-await pause(160);
+await sleep(200);
 await snapshot();
 if (sc.scrollTop === b2) { if (++stuck >= 8) break; } else stuck = 0;
 }
 }
-if (!state.byUser) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
 var items = [];
 order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
-return done(finish(site, found, items, doc, loc, { partial: cancelled() || outOfTime }));
-})().then(null, function (e) { done(); throw e; });
+return finish(site, found, items, doc, loc, { history: true, stopped: cancelled(), limited: limited || outOfTime });
+})().finally(function () {
+if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
+}).then(done, function (e) { done(); throw e; });
 }
 result = site.expand ? expandRead().then(function (r) { return r || scrollRead(); }) : scrollRead();
 CE.runs.set(doc, { state: state, promise: result });
 return result;
 };
-CE.run = function (mode, owner) {
-var port = null, lastAnswer = Date.now(), timer = null, waiting = {}, nextId = 1;
-function post(msg) { try { if (port) port.postMessage(msg); } catch (e) { port = null; } }
-function connect(withPings) {
-try {
-port = chrome.runtime.connect({ name: 'chatmule:' + (owner || '') });
-port.onMessage.addListener(function (m) {
-lastAnswer = Date.now();
-var w = m && m.captured && waiting[m.captured];
-if (w) { delete waiting[m.captured]; w(m.url || null); }
+async function witnessDigest(value) {
+var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
+return Array.from(new Uint8Array(bytes), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+}
+CE.conversationWitness = async function (doc, loc) {
+var site = CE.findSite(loc.hostname, loc);
+if (!site || !loc.href || loc.href.length > 4096) return null;
+var found = site.extract(doc);
+var context = [site.id, loc.href, String(found.title || '').slice(0, 240)];
+var fragments = [], keys = new Set(), keyable = true, length = 0;
+for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
+var item = found.items[i];
+if (!item.el || !CE.dom.fitsMessage(item.el)) {
+fragments.push([item.key, item.role, null]);
+keyable = false;
+break;
+}
+var links = Array.from(item.el.querySelectorAll('a[href],img[src]'), function (element) {
+return [element.localName, element.getAttribute('href'), element.getAttribute('src'), element.getAttribute('alt')];
 });
-port.onDisconnect.addListener(function () { port = null; });
-if (withPings) timer = setInterval(function () { post({ ping: true }); }, 500);
-} catch (e) { port = null; }
+var fragment = [item.key, item.role, item.el.textContent || '', links];
+var size = JSON.stringify(fragment).length;
+if (size > MAX_MODEL - length) break;
+length += size;
+var key = JSON.stringify([item.key, item.role]);
+if (!item.key || keys.has(key)) keyable = false;
+keys.add(key);
+fragments.push(fragment);
 }
-function capture() {
-return new Promise(function (resolve) {
-if (!port) { resolve(null); return; }
-var id = nextId++;
-waiting[id] = resolve;
-post({ capture: id });
-setTimeout(function () { if (waiting[id]) { delete waiting[id]; resolve(null); } }, 5000);
-});
+var exact = await witnessDigest([context, found.items.length, fragments]);
+if (!keyable || !fragments.length || fragments.length !== found.items.length) return { exact: exact };
+return {
+exact: exact,
+context: await witnessDigest(context),
+anchors: await Promise.all(fragments.map(witnessDigest))
+};
+};
+function sameWithOlderHistory(before, after) {
+if (!before || !after) return false;
+if (before.exact === after.exact) return true;
+if (!before.anchors || !after.anchors || before.context !== after.context) return false;
+var offset = after.anchors.length - before.anchors.length;
+return offset > 0 && before.anchors.every(function (anchor, i) { return anchor === after.anchors[offset + i]; });
 }
-function finished(res) {
-if (timer) clearInterval(timer);
-try { if (port) port.disconnect(); } catch (e) { /* already closed */ }
-return res;
-}
+CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
+if (location.href.length > 4096 || (expectedUrl && location.href !== expectedUrl)) return changed();
 if (mode !== 'all') {
-var res = CE.extractConversation(document, location);
-var site = res.ok && CE.findSite(location.hostname, location);
-if (!site) return res;
-var els = site.extract(document).items.map(function (i) { return i.el; });
-if (!CE.dom.pendingPictures(els).length) return res;
-connect(false);
-return CE.capturePictures(document, els, capture, null, null).then(function () {
-var again = CE.extractConversation(document, location, true);
-again.canLoadMore = res.canLoadMore;
-return finished(again.ok ? again : res);
-}, function () { return finished(res); });
+var result = CE.extractConversation(document, location, pictures);
+if (result.ok) result.witness = await CE.conversationWitness(document, location);
+return result;
 }
-connect(true);
-return CE.extractConversationAsync(document, location, {
-isCancelled: function () { return !port || Date.now() - lastAnswer > 2000; },
-onProgress: function (n) { post({ turns: n }); },
-capture: capture
-}).then(finished, function (e) { finished(); throw e; });
+var before = await CE.conversationWitness(document, location);
+if (!sameWithOlderHistory(witness, before) || location.href !== expectedUrl) return changed();
+var port = chrome.runtime.connect({ name: 'chatmule:' + owner });
+var connected = true, lastAnswer = Date.now(), stop = false;
+port.onMessage.addListener(function (message) {
+if (message && message.here === true) lastAnswer = Date.now();
+if (message && message.stop === true) stop = true;
+});
+port.onDisconnect.addListener(function () { connected = false; });
+function post(message) { if (connected) { try { port.postMessage(message); } catch (e) { connected = false; } } }
+post({ ping: true });
+var timer = setInterval(function () { post({ ping: true }); }, 300);
+var out = await CE.extractConversationAsync(document, location, {
+pictures: pictures,
+isCancelled: function () { return stop || !connected || Date.now() - lastAnswer > 1500; },
+onProgress: function (n, phase) { post({ turns: n, phase: phase }); }
+}).finally(function () { clearInterval(timer); if (connected) port.disconnect(); });
+if (!out || !out.ok) return out;
+await sleep(450);
+var restored = await CE.conversationWitness(document, location);
+if (location.href !== expectedUrl || !sameWithOlderHistory(before, restored)) return changed();
+out.witness = restored;
+return out;
 };
 })(globalThis);
 (function (root) {
@@ -1770,7 +1818,7 @@ var panel = el('div', 'position:fixed;top:12px;right:12px;z-index:2147483647;wid
 'box-sizing:border-box;padding:12px;border-radius:10px;background:#fff;color:#1d1d1f;border:1px solid #888;' +
 'box-shadow:0 6px 24px rgba(0,0,0,.35);font:14px/1.4 -apple-system,BlinkMacSystemFont,Roboto,sans-serif');
 panel.id = ID;
-panel.appendChild(el('div', 'font-weight:600;margin-bottom:6px', 'Chatmule'));
+panel.appendChild(el('div', 'font-weight:600;margin-bottom:6px', 'Chatmule · Experimental'));
 var status = el('div', 'margin-bottom:8px;color:#444', 'Reading the chat on this page.');
 panel.appendChild(status);
 function say(t) { status.textContent = t; }
@@ -1783,7 +1831,7 @@ panel.appendChild(a);
 a.click();
 a.remove();
 setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-say('Saved ' + name + '.');
+say('Download requested. Check your browser for ' + name + '.');
 }
 function copy(text) {
 function fallback() {
@@ -1825,31 +1873,30 @@ button('Download plain text', function () { save(F.text(model), F.filename(model
 function show(res, note) {
 model = res.model;
 var n = model.turns.length;
-say(model.siteName + ': ' + n + ' message' + (n === 1 ? '' : 's') + ' found' + note);
+say(model.siteName + ': ' + n + ' message' + (n === 1 ? '' : 's') + ' · ' + F.coverage(model) + note);
 formats();
 }
 var first;
 try { first = CE.extractConversation(document, location); } catch (e) { first = { ok: false, error: 'This page could not be read.' }; }
 if (!first.ok) { say(first.error); return; }
-show(first, first.canLoadMore ? ' on the page so far.' : '.');
+show(first, '.');
 if (!first.canLoadMore) return;
 var loading = false;
 var loadBtn;
-button('Load the whole chat (scrolls the page)', function () {
+button('Load older messages (scrolls the page)', function () {
 if (loading) { if (CE.cancel) CE.cancel(); return; }
 loading = true;
 loadBtn.textContent = 'Stop';
 CE.extractConversationAsync(document, location, {
-onProgress: function (n) { if (loading) say('Reading the whole chat: ' + n + ' exchanges so far. Press Stop to keep what has been read.'); }
+onProgress: function (n) { if (loading) say('Reading older messages: ' + n + ' exchanges so far. Press Stop to keep what has been read.'); }
 }).then(function (res) {
 loading = false;
-loadBtn.textContent = 'Load the whole chat (scrolls the page)';
+loadBtn.textContent = 'Load older messages (scrolls the page)';
 if (!res.ok) { say(res.error); return; }
-if (res.model.partial) show(res, '. Stopped early, so older messages may be missing.');
-else { show(res, '. This is the whole chat.'); loadBtn.remove(); }
+show(res, '.');
 }, function () {
 loading = false;
-loadBtn.textContent = 'Load the whole chat (scrolls the page)';
+loadBtn.textContent = 'Load older messages (scrolls the page)';
 say('The whole chat could not be read.');
 });
 }, top);

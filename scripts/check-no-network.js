@@ -34,7 +34,9 @@ const ALLOWED_HOSTS = ['chatgpt.com', 'claude.ai', 'gemini.google.com', 'grok.co
 // Justified exceptions: { file: 'relative/path', host: 'example.com', why: '...' }
 const EXCEPTIONS = [
   { file: 'popup/popup.html', host: 'circuitgarden.dev', why: 'a link to the maker that the person may click; the extension itself requests nothing' },
-  { file: 'options/options.html', host: 'circuitgarden.dev', why: 'the same link on the settings page' }
+  { file: 'options/options.html', host: 'circuitgarden.dev', why: 'the same link on the settings page' },
+  { file: 'popup/popup.html', host: 'lightsabersx2.github.io', why: 'the privacy policy link' },
+  { file: 'popup/popup.html', host: 'github.com', why: 'the source code link' }
 ];
 
 const ALLOWED_PERMISSIONS = ['activeTab', 'scripting', 'storage'];
@@ -63,20 +65,22 @@ function scanFile(text, name) {
   return problems;
 }
 
-function manifestProblems(manifest) {
+const EXPECTED_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+function manifestProblems(m) {
   const p = [];
-  const perms = manifest.permissions || [];
-  perms.forEach((x) => { if (!ALLOWED_PERMISSIONS.includes(x)) p.push('manifest: permission not allowed: ' + x); });
-  if (manifest.host_permissions && manifest.host_permissions.length) p.push('manifest: host_permissions must be empty (activeTab is enough)');
-  if (manifest.optional_host_permissions && manifest.optional_host_permissions.length) p.push('manifest: optional_host_permissions must be empty');
-  if (manifest.content_scripts) p.push('manifest: content_scripts must not be declared (code is injected on click only)');
-  if (manifest.background) p.push('manifest: no background worker expected');
-  if (manifest.externally_connectable) p.push('manifest: externally_connectable must not be set');
-  if (manifest.update_url) p.push('manifest: update_url must not be set');
-  const csp = (manifest.content_security_policy || {}).extension_pages || '';
-  if (!/connect-src 'none'/.test(csp)) p.push("manifest: CSP must contain connect-src 'none'");
-  if (/unsafe-eval|unsafe-inline|https?:|\*/.test(csp)) p.push('manifest: CSP must not allow unsafe-eval, unsafe-inline, wildcards or remote sources');
-  if (manifest.manifest_version !== 3) p.push('manifest: must be Manifest V3');
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return ['manifest: expected an object'];
+  const keys = ['manifest_version', 'name', 'version', 'description', 'permissions', 'action', 'options_ui', 'icons', 'content_security_policy'];
+  for (const key of Object.keys(m)) if (!keys.includes(key)) p.push('manifest: unexpected property ' + key);
+  if (!Array.isArray(m.permissions) || m.permissions.length !== ALLOWED_PERMISSIONS.length ||
+      new Set(m.permissions).size !== ALLOWED_PERMISSIONS.length || m.permissions.some(x => !ALLOWED_PERMISSIONS.includes(x))) {
+    p.push('manifest: expected only activeTab, scripting and storage');
+  }
+  if (m.manifest_version !== 3) p.push('manifest: must be Manifest V3');
+  if (typeof m.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(m.version)) p.push('manifest: expected a three-part version');
+  if (!m.content_security_policy || Object.keys(m.content_security_policy).length !== 1 ||
+      m.content_security_policy.extension_pages !== EXPECTED_CSP) p.push('manifest: extension CSP differs from the release policy');
+  if (m.action?.default_popup !== 'popup/popup.html' || m.options_ui?.page !== 'options/options.html' ||
+      m.options_ui.open_in_tab !== true) p.push('manifest: unexpected extension entry points');
   return p;
 }
 

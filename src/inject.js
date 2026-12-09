@@ -7,8 +7,6 @@
  * ChatExport.cancel(), by closing the popup, or by scrolling or pressing
  * Escape on the page. A stopped read returns what it has, marked partial.
  *
- * One more thing it can do: ask the popup (over the port to the popup, not the network) for a
- * screenshot of the visible tab, to cut out pictures from other sites that a canvas cannot read.
  */
 (function (root) {
   'use strict';
@@ -30,121 +28,80 @@
     return { ok: false, error: 'Open either ChatGPT, Claude, Gemini, Grok or Google AI Mode.' };
   }
 
-  // turns: [{role, blocks}] in order -> the finished result
+  var MAX_ITEMS = 2000, MAX_MODEL = 6000000;
+  function changed() {
+    return { ok: false, error: 'The conversation changed. Reopen Chatmule to read it again.' };
+  }
+
+  // Turns use site identifiers where the page exposes them. Adjacent fragments
+  // belonging to one visible message keep the original rendering behavior.
   function finish(site, found, items, doc, loc, extra) {
     var turns = [];
-    items.forEach(function (it) {
-      var blocks = it.blocks || (it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc));
-      if (!blocks.length) return;
+    var bytes = 0, limited = !!(extra && extra.limited);
+    for (var i = 0; i < items.length && i < MAX_ITEMS; i++) {
+      var it = items[i];
+      var blocks = readBlocks(it, doc);
+      if (blocks === null) { limited = true; break; }
+      bytes += JSON.stringify(blocks).length;
+      if (bytes > MAX_MODEL) { limited = true; break; }
+      if (!blocks.length) continue;
       var last = turns[turns.length - 1];
-      if (last && last.role === it.role && !it.separate) Array.prototype.push.apply(last.blocks, blocks);
+      if (last && last.role === it.role && !it.separate) {
+        Array.prototype.push.apply(last.blocks, blocks);
+        if (last.keys && it.key) last.keys.push(it.key);
+        else delete last.keys;
+      }
       else {
         var turn = { role: it.role, blocks: blocks };
         if (it.time) turn.time = it.time;
+        if (it.key) turn.keys = [it.key];
         turns.push(turn);
       }
-    });
+    }
+    limited = limited || items.length > MAX_ITEMS;
     if (!turns.length) {
       return {
         ok: false,
-        error: 'No messages were found on this page. Open a conversation and scroll through it once, then try again.'
+        error: limited ? 'This conversation exceeds the local export size limit.' : 'No messages were found on this page. Open a conversation and scroll through it once, then try again.'
       };
     }
-    var title = found.title || firstWords(turns[0].blocks) || 'Chat';
+    var title = String(found.title || firstWords(turns[0].blocks) || 'Chat').slice(0, 240);
     var model = {
       schema: 'chatmule/1',
       siteId: site.id,
       siteName: site.name,
       title: title,
       url: loc.href || '',
+      coverage: limited ? 'limited' : extra && extra.stopped ? 'stopped' : extra && extra.history ? 'uncertain' : 'visible',
       exportedAt: new Date().toISOString(),
       turns: turns
     };
     if (found.partyName) model.partyName = found.partyName;
-    if (extra && extra.partial) model.partial = true;
+    model.partial = true;
     return { ok: true, model: model };
   }
 
-  // What is on the page right now (fine for sites that keep every message in the page).
-  CE.extractConversation = function (doc, loc, keepPictures) {
-    if (!keepPictures) CE.dom.resetPictures();
-    var site = CE.findSite(loc.hostname, loc);
-    if (!site) return noSite();
-    var found = site.extract(doc);
-    var res = finish(site, found, found.items, doc, loc);
-    // true when the site keeps only part of the chat in the page, so a whole-chat read would scroll
-    res.canLoadMore = !!(site.scroller && site.scroller(doc));
-    return res;
+  function readBlocks(it, doc) {
+    if (it.blocks) return it.blocks;
+    // Inspect the tree before cloning, reading innerText, or walking it recursively.
+    if (!it.el || !CE.dom.fitsMessage(it.el)) return null;
+    return it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc);
+  }
+
+  CE.extractConversation = function (doc, loc, pictures) {
+    CE.dom.resetPictures(pictures !== false);
+    try {
+      var site = CE.findSite(loc.hostname, loc);
+      if (!site) return noSite();
+      var found = site.extract(doc);
+      var res = finish(site, found, found.items, doc, loc);
+      res.canLoadMore = !!(site.scroller && site.scroller(doc));
+      return res;
+    } finally { CE.dom.resetPictures(); }
   };
 
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  // A pause that varies from step to step, with an occasional longer one, so the scrolling
-  // is not a perfectly even machine rhythm.
-  function pause(base) { return sleep(Math.round(base * (0.7 + Math.random() * 0.9) + (Math.random() < 0.12 ? 300 + Math.random() * 600 : 0))); }
-  // A step of 55 to 85 percent of the viewport, never less than 240 px.
-  function stepSize(h) { return Math.max(240, Math.round(h * (0.55 + Math.random() * 0.3))); }
-
-  // A picture from another site cannot be copied through a canvas (the site gave no permission).
-  // When the popup can take a screenshot of the visible tab, such a picture is cut out of that
-  // screenshot instead, as it is shown on screen. Nothing is requested. capture() resolves to a
-  // JPEG data: address of the visible tab, or null.
-  var lastShot = 0;
-  function shotBlob(url) {
-    var m = /^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/.exec(url || '');
-    if (!m) return null;
-    var bin = atob(m[1]), bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new Blob([bytes], { type: 'image/jpeg' });
-  }
-  function shown(doc, img) {
-    var win = doc.defaultView, r = img.getBoundingClientRect();
-    if (r.width < 64 || r.height < 64 || r.height > win.innerHeight - 40) return null;
-    if (r.top < 0 || r.left < 0 || r.bottom > win.innerHeight || r.right > win.innerWidth) return null;
-    var mid = doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    if (mid && mid !== img && !img.contains(mid) && !mid.contains(img)) return null; // something covers it
-    return { x: r.left, y: r.top, w: r.width, h: r.height };
-  }
-  CE.capturePictures = async function (doc, els, capture, sc, cancelled) {
-    if (!capture || !els.length) return;
-    var win = doc.defaultView;
-    var list = CE.dom.pendingPictures(els);
-    if (!list.length) return;
-    // a picture that is only partly on screen but fits: scroll it fully into view first
-    for (var i = 0; i < list.length && sc; i++) {
-      var r0 = list[i].img.getBoundingClientRect();
-      if (r0.bottom <= 0 || r0.top >= win.innerHeight || r0.height > win.innerHeight - 40) continue;
-      if (r0.top < 8 || r0.bottom > win.innerHeight - 8) {
-        sc.scrollBy(0, r0.top < 8 ? r0.top - 24 : r0.bottom - win.innerHeight + 24);
-        await sleep(220);
-        break;
-      }
-    }
-    var before = list.map(function (p) { return { p: p, at: shown(doc, p.img) }; }).filter(function (x) { return x.at; });
-    if (!before.length || (cancelled && cancelled())) return;
-    var wait = 650 - (Date.now() - lastShot); // the browser allows two screenshots a second
-    if (wait > 0) await sleep(wait);
-    var url = await capture();
-    lastShot = Date.now();
-    var blob = shotBlob(url);
-    if (!blob) return;
-    var bmp;
-    try { bmp = await createImageBitmap(blob); } catch (e) { return; }
-    var k = bmp.width / win.innerWidth;
-    before.forEach(function (x) {
-      var now = shown(doc, x.p.img);
-      if (!now || Math.abs(now.x - x.at.x) > 2 || Math.abs(now.y - x.at.y) > 2) return; // it moved while the shot was taken
-      var scale = Math.min(1, 1600 / Math.max(now.w * k, now.h * k));
-      var c = doc.createElement('canvas');
-      c.width = Math.max(1, Math.round(now.w * k * scale));
-      c.height = Math.max(1, Math.round(now.h * k * scale));
-      var g = c.getContext('2d');
-      g.fillStyle = '#fff';
-      g.fillRect(0, 0, c.width, c.height);
-      g.drawImage(bmp, now.x * k, now.y * k, now.w * k, now.h * k, 0, 0, c.width, c.height);
-      try { CE.dom.storePicture(x.p.src, c.toDataURL('image/jpeg', 0.9)); } catch (e) { /* refused */ }
-    });
-    if (bmp.close) bmp.close();
-  };
+  function stepSize(h) { return Math.max(240, Math.round(h * 0.7)); }
 
   // Like extractConversation, but for sites that only keep the turns near the
   // viewport in the page (ChatGPT): scrolls the chat to the top in small steps,
@@ -152,7 +109,6 @@
   // opts.onProgress(turnCount, phase) is optional; phase is 'loading', 'checking' or 'scrolling'. It makes no requests.
   CE.extractConversationAsync = function (doc, loc, opts) {
     opts = opts || {};
-    CE.dom.resetPictures();
     var site = CE.findSite(loc.hostname, loc);
     if (!site) return Promise.resolve(noSite());
 
@@ -166,9 +122,16 @@
       return running.promise.then(again, again);
     }
 
+    CE.dom.resetPictures(opts.pictures !== false);
+    var href = loc.href;
+    var view = doc.defaultView;
+    var liveHref = view && view.location.href;
+    function sameConversation() {
+      return loc.href === href && (!view || view.location.href === liveHref);
+    }
     // Stopping. byUser means the person took over the page, so the scroll position is left alone.
     var state = { cancelled: false, byUser: false };
-    function cancelled() { return state.cancelled || !!(opts.isCancelled && opts.isCancelled()); }
+    function cancelled() { return state.cancelled || !sameConversation() || !!(opts.isCancelled && opts.isCancelled()); }
     CE.live.push(state);
     CE.cancel = function () { CE.live.forEach(function (st) { st.cancelled = true; }); };
     var win = doc.defaultView;
@@ -184,10 +147,11 @@
       });
     }
     function done(res) {
+      CE.dom.resetPictures();
       listen(false);
       CE.runs.delete(doc);
       CE.live = CE.live.filter(function (st) { return st !== state; });
-      return res;
+      return sameConversation() ? res : changed();
     }
     listen(true);
     var result;
@@ -210,15 +174,16 @@
       }
       function back() {
         if (old === null) sc.removeAttribute('style'); else sc.setAttribute('style', old);
-        function place() { if (!state.byUser) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
+        function place() { if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
         place(); setTimeout(place, 400);
       }
       try {
         var px = 3000000, same = 0, last = -1, lastLoaded = -1, t0 = Date.now();
         size(px);
-        while (!cancelled() && Date.now() - t0 < 120000) {
+        while (!cancelled() && Date.now() - t0 < 15000) {
           await sleep(500);
           var n = count();
+          if (n > MAX_ITEMS) break;
           // The page fetches older parts of a long chat in rounds with pauses between them
           // (seen: 2 to 4 s). Done only after 6 s with no new message and nothing newly loaded.
           var loaded = win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
@@ -228,12 +193,13 @@
           last = n; lastLoaded = loaded;
           if (opts.onProgress) opts.onProgress(n, same >= 2 ? 'checking' : 'loading');
         }
+        if (!sameConversation()) { back(); return done(changed()); }
         var f = site.extract(doc);
         // Worked only if the page drew more messages and kept the ones that were there before.
         var now = keys(f);
         var kept = seen.every(function (k) { return k && now.indexOf(k) !== -1; });
         if ((!kept || now.length <= before) && !cancelled()) { back(); await sleep(500); return null; }
-        var res = finish(site, f, f.items, doc, loc, { partial: cancelled() });
+        var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled() });
         back();
         return done(res);
       } catch (e) { back(); done(); throw e; }
@@ -245,28 +211,42 @@
     var keyed = first.items.length && first.items.every(function (i) { return i.key; });
     if (!sc || !keyed) return Promise.resolve(done(finish(site, first, first.items, doc, loc)));
 
-    var records = {};   // key -> { items: [...], size }
+    var records = Object.create(null);   // key -> { items: [...], size }
     var order = [];     // keys, oldest first
     var found = first;
+    var limited = false, total = 0;
 
     async function snapshot() {
+      if (!sameConversation() || limited) return;
       found = site.extract(doc);
-      if (opts.capture) await CE.capturePictures(doc, found.items.map(function (i) { return i.el; }), opts.capture, sc, cancelled);
-      var groups = {}, keys = [];
-      found.items.forEach(function (it) {
-        if (!it.key) return;
-        var blocks = it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc);
-        if (!blocks.length) return;
+      var groups = Object.create(null), keys = [];
+      var snapshotBytes = 0;
+      for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
+        var it = found.items[i];
+        if (!it.key) continue;
+        var blocks = readBlocks(it, doc);
+        if (!blocks) { limited = true; break; }
+        snapshotBytes += JSON.stringify(blocks).length;
+        if (snapshotBytes > MAX_MODEL) { limited = true; break; }
+        if (!blocks.length) continue;
         if (!groups[it.key]) { groups[it.key] = []; keys.push(it.key); }
-        groups[it.key].push({ role: it.role, blocks: blocks });
-      });
+        groups[it.key].push({ role: it.role, key: it.key, blocks: blocks });
+      }
+      if (found.items.length > MAX_ITEMS) limited = true;
       keys.forEach(function (k) {
         var size = JSON.stringify(groups[k]).length;
-        if (!records[k] || size > records[k].size) records[k] = { items: groups[k], size: size };
+        var old = records[k] ? records[k].size : 0;
+        if (size <= old) return;
+        if (total - old + size > MAX_MODEL || (!old && Object.keys(records).length >= MAX_ITEMS)) {
+          limited = true;
+          return;
+        }
+        total += size - old;
+        records[k] = { items: groups[k], size: size };
       });
       // put unseen keys in place: before the next key already known, else at the end
       for (var i = 0; i < keys.length; i++) {
-        if (order.indexOf(keys[i]) !== -1) continue;
+        if (!records[keys[i]] || order.indexOf(keys[i]) !== -1) continue;
         var anchor = -1;
         for (var j = i + 1; j < keys.length; j++) {
           var at = order.indexOf(keys[j]);
@@ -278,9 +258,9 @@
     }
 
     var started = Date.now();
+    var origTop = sc.scrollTop;
+    var startedAtBottom = origTop + sc.clientHeight >= sc.scrollHeight - 5;
     return (async function () {
-      var origTop = sc.scrollTop;
-      var startedAtBottom = origTop + sc.clientHeight >= sc.scrollHeight - 5;
       await snapshot();
       var stuck = 0, settle = 0, rounds = 0, lastGrowth = 0, lastCount = order.length;
       // The page can throw the scroll position back (towards the newest messages) while it loads
@@ -293,8 +273,8 @@
       }
       var outOfTime = false;
       function timeLeft() {
-        if (cancelled()) return false;
-        if (rounds++ >= 100000 || Date.now() - started >= 3600000) { outOfTime = true; return false; }
+        if (cancelled() || limited) return false;
+        if (rounds++ >= 500 || Date.now() - started >= 60000) { outOfTime = true; return false; }
         return true;
       }
       // Moves by the oldest (up) or newest (down) message already read, so the next step always
@@ -313,11 +293,11 @@
       while (timeLeft()) {
         var before = sc.scrollTop, size = sc.scrollHeight, count = order.length;
         if (before > 0) step(true);
-        await pause(160);
+        await sleep(200);
         await snapshot();
         if (order.length > lastCount) { lastCount = order.length; lastGrowth = rounds; }
         else if (rounds - lastGrowth > 120 && sc.scrollTop > 0) break;
-        if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await pause(160); await snapshot(); continue; }
+        if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await sleep(200); await snapshot(); continue; }
         if (sc.scrollTop <= 0) {
           // at the top: give the page a moment to load older turns, stop when nothing more arrives
           await sleep(500);
@@ -335,17 +315,18 @@
           var b2 = sc.scrollTop;
           if (b2 + sc.clientHeight >= sc.scrollHeight - 5) break;
           step(false);
-          await pause(160);
+          await sleep(200);
           await snapshot();
           if (sc.scrollTop === b2) { if (++stuck >= 8) break; } else stuck = 0;
         }
       }
       // back to where the chat was, unless the person has taken over the scrolling
-      if (!state.byUser) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
       var items = [];
       order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
-      return done(finish(site, found, items, doc, loc, { partial: cancelled() || outOfTime }));
-    })().then(null, function (e) { done(); throw e; });
+      return finish(site, found, items, doc, loc, { history: true, stopped: cancelled(), limited: limited || outOfTime });
+    })().finally(function () {
+      if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
+    }).then(done, function (e) { done(); throw e; });
     }
 
     result = site.expand ? expandRead().then(function (r) { return r || scrollRead(); }) : scrollRead();
@@ -353,62 +334,88 @@
     return result;
   };
 
-  // Called by the popup. mode 'visible' reads what is in the page now and never
-  // scrolls. mode 'all' reads the whole chat and stops when the popup closes:
-  // the port below is to this extension's own popup, not to the network.
-  // owner names the popup that asked. While the whole chat is read, this page
-  // pings that popup twice a second over a port (to the extension's own popup,
-  // not to the network) and the popup answers. When the answers stop, because
-  // the popup was closed, the read stops too.
-  CE.run = function (mode, owner) {
-    var port = null, lastAnswer = Date.now(), timer = null, waiting = {}, nextId = 1;
-    function post(msg) { try { if (port) port.postMessage(msg); } catch (e) { port = null; } }
-    function connect(withPings) {
-      try {
-        port = chrome.runtime.connect({ name: 'chatmule:' + (owner || '') });
-        port.onMessage.addListener(function (m) {
-          lastAnswer = Date.now();
-          var w = m && m.captured && waiting[m.captured];
-          if (w) { delete waiting[m.captured]; w(m.url || null); }
-        });
-        port.onDisconnect.addListener(function () { port = null; });
-        if (withPings) timer = setInterval(function () { post({ ping: true }); }, 500);
-      } catch (e) { port = null; }
-    }
-    // Asks the popup for a screenshot of the visible tab (the popup holds the permission for it).
-    function capture() {
-      return new Promise(function (resolve) {
-        if (!port) { resolve(null); return; }
-        var id = nextId++;
-        waiting[id] = resolve;
-        post({ capture: id });
-        setTimeout(function () { if (waiting[id]) { delete waiting[id]; resolve(null); } }, 5000);
+  async function witnessDigest(value) {
+    var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
+    return Array.from(new Uint8Array(bytes), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  // Keep the exact bounded snapshot for export and the ordered, keyed
+  // anchors for a read that mounts older messages ahead of that snapshot.
+  CE.conversationWitness = async function (doc, loc) {
+    var site = CE.findSite(loc.hostname, loc);
+    if (!site || !loc.href || loc.href.length > 4096) return null;
+    var found = site.extract(doc);
+    var context = [site.id, loc.href, String(found.title || '').slice(0, 240)];
+    var fragments = [], keys = new Set(), keyable = true, length = 0;
+    for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
+      var item = found.items[i];
+      if (!item.el || !CE.dom.fitsMessage(item.el)) {
+        fragments.push([item.key, item.role, null]);
+        keyable = false;
+        break;
+      }
+      // Include authored links and picture sources, without hashing their
+      // presentation, lazy-loading state or surrounding page controls.
+      var links = Array.from(item.el.querySelectorAll('a[href],img[src]'), function (element) {
+        return [element.localName, element.getAttribute('href'), element.getAttribute('src'), element.getAttribute('alt')];
       });
+      var fragment = [item.key, item.role, item.el.textContent || '', links];
+      var size = JSON.stringify(fragment).length;
+      if (size > MAX_MODEL - length) break;
+      length += size;
+      var key = JSON.stringify([item.key, item.role]);
+      if (!item.key || keys.has(key)) keyable = false;
+      keys.add(key);
+      fragments.push(fragment);
     }
-    function finished(res) {
-      if (timer) clearInterval(timer);
-      try { if (port) port.disconnect(); } catch (e) { /* already closed */ }
-      return res;
-    }
+    var exact = await witnessDigest([context, found.items.length, fragments]);
+    if (!keyable || !fragments.length || fragments.length !== found.items.length) return { exact: exact };
+    return {
+      exact: exact,
+      context: await witnessDigest(context),
+      anchors: await Promise.all(fragments.map(witnessDigest))
+    };
+  };
+
+  function sameWithOlderHistory(before, after) {
+    if (!before || !after) return false;
+    if (before.exact === after.exact) return true;
+    if (!before.anchors || !after.anchors || before.context !== after.context) return false;
+    var offset = after.anchors.length - before.anchors.length;
+    return offset > 0 && before.anchors.every(function (anchor, i) { return anchor === after.anchors[offset + i]; });
+  }
+
+  // The popup targets a single document and authorizes one read through this port.
+  CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
+    if (location.href.length > 4096 || (expectedUrl && location.href !== expectedUrl)) return changed();
     if (mode !== 'all') {
-      // Never scrolls. Pictures that are fully on screen right now can still be cut from a screenshot.
-      var res = CE.extractConversation(document, location);
-      var site = res.ok && CE.findSite(location.hostname, location);
-      if (!site) return res;
-      var els = site.extract(document).items.map(function (i) { return i.el; });
-      if (!CE.dom.pendingPictures(els).length) return res;
-      connect(false);
-      return CE.capturePictures(document, els, capture, null, null).then(function () {
-        var again = CE.extractConversation(document, location, true);
-        again.canLoadMore = res.canLoadMore;
-        return finished(again.ok ? again : res);
-      }, function () { return finished(res); });
+      var result = CE.extractConversation(document, location, pictures);
+      if (result.ok) result.witness = await CE.conversationWitness(document, location);
+      return result;
     }
-    connect(true);
-    return CE.extractConversationAsync(document, location, {
-      isCancelled: function () { return !port || Date.now() - lastAnswer > 2000; },
-      onProgress: function (n, phase) { post({ turns: n, phase: phase }); },
-      capture: capture
-    }).then(finished, function (e) { finished(); throw e; });
+    var before = await CE.conversationWitness(document, location);
+    if (!sameWithOlderHistory(witness, before) || location.href !== expectedUrl) return changed();
+    var port = chrome.runtime.connect({ name: 'chatmule:' + owner });
+    var connected = true, lastAnswer = Date.now(), stop = false;
+    port.onMessage.addListener(function (message) {
+      if (message && message.here === true) lastAnswer = Date.now();
+      if (message && message.stop === true) stop = true;
+    });
+    port.onDisconnect.addListener(function () { connected = false; });
+    function post(message) { if (connected) { try { port.postMessage(message); } catch (e) { connected = false; } } }
+    post({ ping: true });
+    var timer = setInterval(function () { post({ ping: true }); }, 300);
+    var out = await CE.extractConversationAsync(document, location, {
+      pictures: pictures,
+      isCancelled: function () { return stop || !connected || Date.now() - lastAnswer > 1500; },
+      onProgress: function (n, phase) { post({ turns: n, phase: phase }); }
+    }).finally(function () { clearInterval(timer); if (connected) port.disconnect(); });
+    if (!out || !out.ok) return out;
+    // Allow the site's mounted list to update after restoring its scroll position.
+    await sleep(450);
+    var restored = await CE.conversationWitness(document, location);
+    if (location.href !== expectedUrl || !sameWithOlderHistory(before, restored)) return changed();
+    out.witness = restored;
+    return out;
   };
 })(globalThis);
