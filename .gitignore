@@ -3,5 +3,7 @@ dist/
 .DS_Store
 # an older design proposal in another style, kept locally only
 design/
-# film review pages and voice takes, kept locally only
-video/sharing/review3/
+# films and marketing material live outside this repo, in ../chatmule-media/
+video/
+# local notes for agents, never published
+CLAUDE.local.md
