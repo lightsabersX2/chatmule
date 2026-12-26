@@ -23,7 +23,7 @@
     $('total').hidden = model.siteId !== 'chatgpt' || !canLoadMore;
     $('load').textContent = loading ? 'Stop' : needsRetry() ? 'Retry reading' : 'Load older messages';
     $('load').disabled = !!(read && read.stop);
-    buttons.querySelectorAll('button').forEach(function (b) { b.disabled = !n || checking || loading; });
+    buttons.querySelectorAll('button').forEach(function (b) { b.disabled = !n || checking; });
     var unavailable = savedIds ? savedIds.filter(function (id) { return !ids.includes(id); }).length : 0;
     var stateMessage = '';
     if (unavailable) {
@@ -120,6 +120,8 @@
     model = null;
     $('title').textContent = 'This chat could not be read';
     statusEl.textContent = text;
+    $('total').hidden = true;
+    say('');
     $('whole').hidden = true;
     $('choose').hidden = true;
     buttons.hidden = true;
@@ -197,7 +199,8 @@
       fillList();
       canLoadMore = out.canLoadMore;
       stopped = job.stop || model.coverage === 'stopped';
-      showReadStatus();
+      if (out.pending) say('Chatmule kept the collected messages. Return to the part of the chat it read or retry.');
+      else showReadStatus();
       writeState();
     } catch (e) {
       model.coverage = 'interrupted';
@@ -268,13 +271,32 @@
 
   async function act(action) {
     var f = CE.format;
-    if (!model || (chosen && !chosen.size) || checking || loading) return;
+    if (!model || (chosen && !chosen.size) || checking) return;
     checking = true;
     update();
     try {
-      var valid = await run('validate', null);
-      if (!valid || !valid.ok) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
-      var m = chosen ? f.pick(model, Array.from(chosen)) : model;
+      var capture = loading && await run('checkpoint', read.id);
+      if (!capture && loading) {
+        say('Chatmule could not match the messages on screen yet. Try again when the read stops.');
+        return;
+      }
+      var source = capture && capture.model || model;
+      if (!capture) {
+        var valid = await run('validate', null);
+        if (valid && valid.pending) {
+          say('Chatmule kept the collected messages. Return to the part of the chat it read or retry.');
+          return;
+        }
+        if (!valid || !valid.ok) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
+      }
+      var selection = chosen && Array.from(chosen);
+      if (selection && capture) {
+        var selectedIds = new Set(selection.map(function (i) { return ids[i]; }).filter(Boolean));
+        var currentIds = await identities(source);
+        selection = currentIds.flatMap(function (id, i) { return id && selectedIds.has(id) ? [i] : []; });
+        if (selection.length !== chosen.size) { say('Chatmule could not match the selected messages.'); return; }
+      }
+      var m = selection ? f.pick(source, selection) : source;
       if (action === 'markdown') download(f.markdown(m, settings), f.filename(m, 'md', settings), 'text/markdown');
       else if (action === 'json') download(f.json(m, settings), f.filename(m, 'json', settings), 'application/json');
       else if (action === 'text') download(f.text(m, settings), f.filename(m, 'txt', settings), 'text/plain');

@@ -4,6 +4,11 @@ Versions in the Chrome Web Store are listed as released. Newer code on `main` an
 
 ## Unreleased
 
+### 0.9.4 candidate
+
+- Chatmule keeps partial results while reading a long ChatGPT chat. You can save a file while the read is still running or after it stops.
+- The message count updates as message text appears. Moving through a virtualised chat can change which messages are visible without blocking the saved excerpt.
+
 ### 0.9.3 candidate
 
 - Chatmule keeps the messages collected from a long ChatGPT chat when you close and reopen its popup on the same conversation. You can export the messages after stopping a read, or retry the read to collect more.

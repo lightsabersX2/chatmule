@@ -45,6 +45,18 @@
   var widgets = [];
   function resetPictures(copy) { pics = Object.create(null); picBytes = 0; widgets = []; copyPictures = copy !== false; }
 
+  function withFreshPictures(copy, read) {
+    var saved = { pics: pics, bytes: picBytes, widgets: widgets, copy: copyPictures };
+    resetPictures(copy);
+    try { return read(); }
+    finally {
+      pics = saved.pics;
+      picBytes = saved.bytes;
+      widgets = saved.widgets;
+      copyPictures = saved.copy;
+    }
+  }
+
   function grabPicture(img) {
     try {
       var w = img.naturalWidth, h = img.naturalHeight;
@@ -876,5 +888,5 @@
     return true;
   }
 
-  CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, fitsMessage: fitsMessage };
+  CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, withFreshPictures: withFreshPictures, fitsMessage: fitsMessage };
 })(globalThis);

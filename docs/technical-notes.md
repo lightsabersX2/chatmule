@@ -50,6 +50,8 @@ No host permissions, no `cookies`, no `tabs`, no `webRequest`, no `<all_urls>`, 
 - PDF layout is whatever the browser's print engine makes of the HTML.
 - On Android the bookmarklet is untested on a phone. See `install.md` for what was and was not verified.
 
+- Version 0.9.4 updates the in-memory excerpt during a long read and allows an export before the read ends. An export made during a read is marked partial. The isolated reader keeps the last stop reason, validation outcome and counts in memory for diagnostics. The diagnostic record contains no chat text or addresses.
+
 ## Where exports go: `chat-exports`
 
 Browsers save to `~/Downloads`. `scripts/chat-exports.js` (also on PATH as `~/.agents/bin/chat-exports`) gathers them in one folder, `~/ChatExports` (mode 700, outside iCloud and every repository), and keeps `LEDGER.tsv` with name, size, saved time and checksum.

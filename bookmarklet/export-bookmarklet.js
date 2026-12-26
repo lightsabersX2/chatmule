@@ -562,6 +562,17 @@ var PIC_MIN = 64, PIC_SIDE = 1600, PIC_BUDGET = 3000000;
 var pics = Object.create(null), picBytes = 0, copyPictures = true;
 var widgets = [];
 function resetPictures(copy) { pics = Object.create(null); picBytes = 0; widgets = []; copyPictures = copy !== false; }
+function withFreshPictures(copy, read) {
+var saved = { pics: pics, bytes: picBytes, widgets: widgets, copy: copyPictures };
+resetPictures(copy);
+try { return read(); }
+finally {
+pics = saved.pics;
+picBytes = saved.bytes;
+widgets = saved.widgets;
+copyPictures = saved.copy;
+}
+}
 function grabPicture(img) {
 try {
 var w = img.naturalWidth, h = img.naturalHeight;
@@ -1299,7 +1310,7 @@ node = node.nextSibling;
 }
 return true;
 }
-CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, fitsMessage: fitsMessage };
+CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, withFreshPictures: withFreshPictures, fitsMessage: fitsMessage };
 })(globalThis);
 (function (root) {
 'use strict';
@@ -1502,10 +1513,12 @@ bytes += JSON.stringify(blocks).length;
 if (bytes > MAX_MODEL) { limited = true; break; }
 if (!blocks.length) continue;
 var last = turns[turns.length - 1];
-if (last && last.role === it.role && !it.separate) {
+if (last && last.role === it.role && !it.separate &&
+(site.id !== 'chatgpt' || !it.key || (last.keys && last.keys.includes(it.key)))) {
 Array.prototype.push.apply(last.blocks, blocks);
-if (last.keys && it.key) last.keys.push(it.key);
-else delete last.keys;
+if (last.keys && it.key) {
+if (site.id !== 'chatgpt' || !last.keys.includes(it.key)) last.keys.push(it.key);
+} else delete last.keys;
 }
 else {
 var turn = { role: it.role, blocks: blocks };
@@ -1542,15 +1555,14 @@ if (!it.el || !CE.dom.fitsMessage(it.el)) return null;
 return it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc);
 }
 CE.extractConversation = function (doc, loc, pictures) {
-CE.dom.resetPictures(pictures !== false);
-try {
+return CE.dom.withFreshPictures(pictures, function () {
 var site = CE.findSite(loc.hostname, loc);
 if (!site) return noSite();
 var found = site.extract(doc);
 var res = finish(site, found, found.items, doc, loc);
 res.canLoadMore = !!(site.scroller && site.scroller(doc));
 return res;
-} finally { CE.dom.resetPictures(); }
+});
 };
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function resourceCount(win) {
@@ -1566,7 +1578,7 @@ CE.live = CE.live || [];
 var running = CE.runs.get(doc);
 if (running) {
 var again = function () { return CE.extractConversationAsync(doc, loc, opts); };
-running.state.cancelled = true;
+running.state.reason = 'replaced';
 return running.promise.then(again, again);
 }
 CE.dom.resetPictures(opts.pictures !== false);
@@ -1576,14 +1588,20 @@ var liveHref = view && view.location.href;
 function sameConversation() {
 return loc.href === href && (!view || view.location.href === liveHref);
 }
-var state = { cancelled: false, byUser: false };
-function cancelled() { return state.cancelled || !sameConversation() || !!(opts.isCancelled && opts.isCancelled()); }
+var state = { reason: null, byUser: false };
+function cancelled() {
+if (!sameConversation()) state.reason = 'chat-changed';
+else if (!state.reason && opts.isCancelled && opts.isCancelled()) {
+state.reason = opts.stopReason ? opts.stopReason() : 'requested';
+}
+return !!state.reason;
+}
 CE.live.push(state);
-CE.cancel = function () { CE.live.forEach(function (st) { st.cancelled = true; }); };
+CE.cancel = function () { CE.live.forEach(function (st) { st.reason = 'requested'; }); };
 var win = doc.defaultView;
 function onUser(e) {
 if (e.type === 'keydown' && e.key !== 'Escape') return;
-state.cancelled = true;
+state.reason = e.type === 'keydown' ? 'escape' : e.type === 'wheel' ? 'wheel' : 'touch';
 state.byUser = true;
 }
 function listen(on) {
@@ -1597,16 +1615,16 @@ CE.dom.resetPictures();
 listen(false);
 CE.runs.delete(doc);
 CE.live = CE.live.filter(function (st) { return st !== state; });
-if (!sameConversation()) return changed();
-if (res && res.ok && state.byUser) res.viewportMoved = true;
-return res;
+var same = sameConversation();
+if (opts.onStop) opts.onStop(same ? state.reason || (res && res.stopReason) || 'settled' : 'chat-changed');
+return same ? res : changed();
 }
 listen(true);
 var result;
 function report(model, phase) {
-if (!opts.onProgress || !model) return;
-var combined = combineReads(opts.previous, model);
-opts.onProgress((combined || opts.previous || model).turns.length, phase);
+if (!model) return;
+if (opts.onSnapshot) opts.onSnapshot(model, phase);
+else if (opts.onProgress) opts.onProgress(model.turns.length, phase);
 }
 async function expandRead() {
 var sc = site.scroller && site.scroller(doc);
@@ -1625,30 +1643,54 @@ if (old === null) sc.removeAttribute('style'); else sc.setAttribute('style', old
 function place() { if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
 place(); setTimeout(place, 400);
 }
-var best = null, settled = false;
+var best = null, settled = false, revision = 0, captured = -1, lastContent = '';
+var observer = win && win.MutationObserver && new win.MutationObserver(function () { revision++; });
+if (observer) observer.observe(sc, {
+subtree: true, childList: true, characterData: true, attributes: true,
+attributeFilter: ['data-content-search-turn-key', 'href', 'src']
+});
 try {
-var px = 3000000, same = 0, last = -1, lastLoaded = -1, t0 = Date.now();
+var px = 3000000, last = '', lastLoaded = -1, t0 = Date.now(), activeAt = t0;
 size(px);
 while (!cancelled() && Date.now() - t0 < 25000) {
 await sleep(500);
 if (!sameConversation()) break;
 var current = site.extract(doc);
 var n = current.items.length;
-if (n !== last && opts.onProgress) {
-var snapshot = finish(site, current, current.items, doc, loc);
-if (snapshot.ok) best = combineReads(best, snapshot.model) || best;
+var mountedSignature = JSON.stringify(keys(current));
+var content = lastContent;
+if (mountedSignature !== last || captured !== revision) {
+captured = revision;
+var budget = MAX_MODEL;
+content = JSON.stringify(current.items.slice(0, MAX_ITEMS).map(function (item) {
+var text = item.el.textContent || '';
+var excerpt = text.slice(0, Math.max(0, budget));
+budget -= excerpt.length;
+return [item.role, text.length, excerpt, item.el.childElementCount];
+}));
+}
+var changedWindow = mountedSignature !== last || content !== lastContent;
+if (changedWindow) {
+lastContent = content;
+var snapshot = finish(site, current, current.items, doc, loc, { history: true, interrupted: true });
+if (snapshot.ok) {
+if (!best || snapshot.model.turns.length >= best.turns.length) best = snapshot.model;
+report(snapshot.model, 'loading');
+}
 }
 if (n > MAX_ITEMS) break;
 var loaded = resourceCount(win);
 var mounted = new Set(keys(current));
 var quietMs = n > before && seen.every(function (key) { return mounted.has(key); })
 ? 11000 : HISTORY_QUIET_MS;
-if (sc.scrollHeight > sc.clientHeight + 4 && px < 24000000) { px *= 2; size(px); same = 0; }
-else if (n === last && loaded === lastLoaded) {
-if (++same >= quietMs / 500) { settled = true; break; }
-} else same = 0;
-last = n; lastLoaded = loaded;
-report(best, same >= 2 ? 'checking' : 'loading');
+if (sc.scrollHeight > sc.clientHeight + 4 && px < 24000000) {
+px *= 2;
+size(px);
+activeAt = Date.now();
+} else if (changedWindow || loaded !== lastLoaded) activeAt = Date.now();
+else if (Date.now() - activeAt >= quietMs) { settled = true; break; }
+last = mountedSignature;
+lastLoaded = loaded;
 }
 if (!sameConversation()) { back(); return done(changed()); }
 var f = site.extract(doc);
@@ -1656,18 +1698,26 @@ var now = keys(f);
 var kept = seen.every(function (k) { return k && now.indexOf(k) !== -1; });
 if ((!kept || now.length <= before) && !cancelled()) { back(); await sleep(500); return null; }
 var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled(), interrupted: !settled });
-if (res.ok) res.model = combineReads(best, res.model) || res.model;
-else if (best && cancelled()) res = { ok: true, model: Object.assign({}, best, { coverage: 'stopped' }) };
+if (res.ok) {
+report(res.model, 'loading');
+if (best && best.turns.length > res.model.turns.length) {
+res.model = Object.assign({}, best, { coverage: res.model.coverage });
+}
+} else if (best && cancelled()) res = { ok: true, model: Object.assign({}, best, { coverage: 'stopped' }) };
+if (res.model && res.model.coverage === 'limited') res.stopReason = 'size-limit';
+else if (!settled && !state.reason) res.stopReason = 'time-limit';
 back();
 return done(res);
 } catch (e) {
 back();
 if (best && sameConversation()) {
 best.coverage = 'interrupted';
-return done({ ok: true, model: best });
+return done({ ok: true, model: best, stopReason: 'read-error' });
 }
-done();
+done({ stopReason: 'read-error' });
 throw e;
+} finally {
+if (observer) observer.disconnect();
 }
 }
 function scrollRead() {
@@ -1678,7 +1728,7 @@ if (!sc || !keyed) return Promise.resolve(done(finish(site, first, first.items, 
 var records = Object.create(null);   // key -> { items: [...], size }
 var order = [];     // keys, oldest first
 var found = first;
-var limited = false, total = 0, messageCount = 0;
+var limited = false, total = 0, changedRecords = false, lastCheckpoint = 0;
 function snapshot(older) {
 if (!sameConversation() || limited) return;
 found = site.extract(doc);
@@ -1699,13 +1749,13 @@ if (found.items.length > MAX_ITEMS) limited = true;
 keys.forEach(function (k) {
 var size = JSON.stringify(groups[k]).length;
 var old = records[k] ? records[k].size : 0;
-if (size <= old) return;
+if (size < old || (old && JSON.stringify(records[k].items) === JSON.stringify(groups[k]))) return;
 if (total - old + size > MAX_MODEL || (!old && Object.keys(records).length >= MAX_ITEMS)) {
 limited = true;
 return;
 }
 total += size - old;
-messageCount += groups[k].length - (old ? records[k].items.length : 0);
+changedRecords = true;
 records[k] = { items: groups[k], size: size };
 });
 var insertAt = -1;
@@ -1719,15 +1769,22 @@ if (insertAt === -1) insertAt = older ? 0 : order.length;
 }
 order.splice(insertAt++, 0, keys[i]);
 }
-if (opts.onProgress) opts.onProgress(Math.max(opts.previous ? opts.previous.turns.length : 0, messageCount), 'scrolling');
+if (changedRecords && Date.now() - lastCheckpoint >= 750) {
+var partial = collected(true);
+if (partial.ok) report(partial.model, 'scrolling');
+changedRecords = false;
+lastCheckpoint = Date.now();
 }
-var outOfTime = false, interrupted = false;
-function collected() {
+}
+var outOfTime = false, interrupted = false, readError = false;
+function collected(checkpoint) {
 var items = [];
 order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
-return finish(site, found, items, doc, loc, {
-history: true, stopped: cancelled(), limited: limited || outOfTime, interrupted: interrupted
+var res = finish(site, found, items, doc, loc, {
+history: true, stopped: !checkpoint && cancelled(), limited: limited || outOfTime, interrupted: checkpoint || interrupted
 });
+res.stopReason = limited ? 'size-limit' : outOfTime ? 'time-limit' : readError ? 'read-error' : interrupted ? 'no-progress' : 'settled';
+return res;
 }
 var started = Date.now();
 var origTop = sc.scrollTop;
@@ -1792,6 +1849,7 @@ return collected();
 })().catch(function (error) {
 if (!order.length || !sameConversation()) throw error;
 interrupted = true;
+readError = true;
 return collected();
 }).finally(function () {
 if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
@@ -1835,6 +1893,7 @@ if (!keyable || !fragments.length || fragments.length !== found.items.length) re
 return {
 exact: exact,
 context: await witnessDigest(context),
+slots: Array.from(keys),
 anchors: await Promise.all(fragments.map(witnessDigest))
 };
 };
@@ -1867,8 +1926,24 @@ return offset;
 }
 function includesView(model, view) {
 if (!view || view.url !== model.url || view.siteId !== model.siteId) return false;
-var offset = alignment(readKeys(model), readKeys(view));
-return offset !== null && offset >= 0 && offset + view.turns.length <= model.turns.length;
+var collected = readKeys(model), visible = readKeys(view);
+if (!collected || !visible || !visible.length) return false;
+var index = 0;
+for (var key of collected) {
+if (key === visible[index] && ++index === visible.length) return true;
+}
+return false;
+}
+function uniqueAddresses(turns) {
+var addresses = new Set();
+for (var i = 0; i < turns.length; i++) {
+for (var key of turns[i].keys) {
+var address = JSON.stringify([key, turns[i].role]);
+if (addresses.has(address)) return false;
+addresses.add(address);
+}
+}
+return true;
 }
 function combineReads(previous, next) {
 if (!previous) return next;
@@ -1878,18 +1953,47 @@ var offset = alignment(first, second);
 if (offset === null) return null;
 var turns = next.turns.slice(0, Math.max(0, -offset)).concat(previous.turns,
 next.turns.slice(Math.max(0, previous.turns.length - offset)));
-var addresses = new Set();
-for (var i = 0; i < turns.length; i++) {
-for (var key of turns[i].keys) {
-var address = JSON.stringify([key, turns[i].role]);
-if (addresses.has(address)) return null;
-addresses.add(address);
-}
-}
+if (!uniqueAddresses(turns)) return null;
 if (turns.length > MAX_ITEMS || JSON.stringify(turns).length > MAX_MODEL) {
 return Object.assign({}, previous, { coverage: 'limited' });
 }
 return Object.assign({}, next, { turns: turns });
+}
+function joinSnapshots(previous, next) {
+if (!previous) return next;
+var direct = combineReads(previous, next);
+if (direct) return direct;
+if (previous.url !== next.url || previous.siteId !== next.siteId || !readKeys(previous) || !readKeys(next)) return null;
+function slots(model) {
+return model.turns.map(function (t) { return JSON.stringify([t.keys, t.role]); });
+}
+var first = slots(previous), second = slots(next);
+var positions = new Map(first.map(function (key, i) { return [key, i]; }));
+var turns = [], a = 0, b = 0, overlap = false;
+for (var j = 0; j < second.length; j++) {
+if (!positions.has(second[j])) continue;
+var i = positions.get(second[j]);
+if (i < a || (i > a && j > b) ||
+CE.turnIdentity(previous.turns[i]) !== CE.turnIdentity(next.turns[j])) return null;
+turns.push(...previous.turns.slice(a, i), ...next.turns.slice(b, j), previous.turns[i]);
+a = i + 1;
+b = j + 1;
+overlap = true;
+}
+if (!overlap || (a < first.length && b < second.length)) return null;
+turns.push(...previous.turns.slice(a), ...next.turns.slice(b));
+if (!uniqueAddresses(turns)) return null;
+if (turns.length > MAX_ITEMS || JSON.stringify(turns).length > MAX_MODEL) {
+return Object.assign({}, previous, { coverage: 'limited' });
+}
+return Object.assign({}, next, { turns: turns });
+}
+function witnessConflict(before, after) {
+if (!before || !after || !before.slots || !after.slots) return false;
+var anchors = new Map(before.slots.map(function (slot, i) { return [slot, before.anchors[i]]; }));
+return after.slots.some(function (slot, i) {
+return anchors.has(slot) && anchors.get(slot) !== after.anchors[i];
+});
 }
 function remembered(pictures) {
 var saved = CE.chatRead;
@@ -1925,6 +2029,9 @@ if (mode === 'validate') {
 if (before && witness && before.exact === witness.exact) return { ok: true };
 if (contextMatches && witness && saved.witness.exact === witness.exact &&
 includesView(saved.model, currentView(pictures).model)) return { ok: true };
+if (witness && before && witness.context && witness.context === before.context && !witnessConflict(witness, before)) {
+return { ok: false, pending: true };
+}
 return changed();
 }
 var initial = currentView(pictures).model;
@@ -1933,69 +2040,125 @@ if (!sameWithOlderHistory(witness, before) &&
 !(previous && saved.witness && witness && saved.witness.exact === witness.exact)) return changed();
 if (location.href !== expectedUrl) return changed();
 var port = chrome.runtime.connect({ name: 'chatmule:' + owner });
-var connected = true, lastAnswer = Date.now(), stop = false;
+var connected = true, missed = 0, stop = false;
 port.onMessage.addListener(function (message) {
-if (message && message.here === true) lastAnswer = Date.now();
+if (message && message.here === true) missed = 0;
 if (message && message.stop === true) stop = true;
 });
 port.onDisconnect.addListener(function () { connected = false; });
 function post(message) { if (connected) { try { port.postMessage(message); } catch (e) { connected = false; } } }
+function cancellation() {
+if (stop) return 'popup-stop';
+if (!connected) return 'popup-disconnected';
+if (missed >= 5) return 'popup-timeout';
+return null;
+}
 post({ ping: true });
-var timer = setInterval(function () { post({ ping: true }); }, 300);
-var out, wasStopped = false;
+var timer = setInterval(function () { missed++; post({ ping: true }); }, 300);
+var chatGPT = initial && initial.siteId === 'chatgpt';
+var canLoadMore = !!(chatGPT && CE.findSite(location.hostname, location).scroller(document));
+var virtualized = chatGPT && !!document.querySelector('[data-virtualized-turn] [data-content-search-turn-key], [data-virtualized-turn][data-content-search-turn-key]');
+var checkpoint = previous || initial, stopReason = null, retained = 0, observed = 0;
+function keep(model, phase) {
+if (!model || location.href !== expectedUrl) return;
+observed = Math.max(observed, model.turns.length);
+var merged = joinSnapshots(checkpoint, model);
+if (merged) checkpoint = merged;
+if (!checkpoint) return;
+retained = checkpoint.turns.length;
+if (checkpoint.siteId === 'chatgpt' && readKeys(checkpoint)) {
+CE.chatRead = { model: checkpoint, witness: before, pictures: pictures, canLoadMore: canLoadMore };
+}
+post({ turns: retained, phase: phase });
+}
+keep(checkpoint, 'loading');
+var out;
 try {
 out = await CE.extractConversationAsync(document, location, {
 pictures: pictures,
-previous: previous,
-isCancelled: function () {
-wasStopped = wasStopped || stop || !connected || Date.now() - lastAnswer > 1500;
-return wasStopped;
-},
-onProgress: function (n, phase) { post({ turns: n, phase: phase }); }
+isCancelled: function () { return !!cancellation(); },
+stopReason: cancellation,
+onStop: function (reason) { stopReason = reason; },
+onSnapshot: keep
 });
 } catch (error) {
 out = { ok: false };
+stopReason = stopReason || 'read-error';
 } finally {
 clearInterval(timer);
 if (connected) port.disconnect();
 }
+function record(validation) {
+CE.lastRead = { reason: stopReason || 'settled', validation: validation, collected: retained, observed: observed };
+}
 await sleep(450);
-if (location.href !== expectedUrl) return changed();
-var restored = await CE.conversationWitness(document, location);
-if (location.href !== expectedUrl) return changed();
-var visibleAfter = currentView(pictures);
-if (!sameWithOlderHistory(before, restored) &&
-!(out.ok && out.viewportMoved && includesView(out.model, initial) && includesView(out.model, visibleAfter.model) &&
-restored && before && restored.context && restored.context === before.context)) {
+if (location.href !== expectedUrl) {
+stopReason = 'chat-changed';
+record('url-changed');
 return changed();
 }
-var available = previous || initial;
-if (!out.ok) {
-if (!available) return changed();
-out = { ok: true, model: Object.assign({}, available, { coverage: wasStopped || stop ? 'stopped' : 'interrupted' }) };
-} else if (available && readKeys(available)) {
-var coverage = wasStopped || stop ? 'stopped' : out.model.coverage;
-out.model = combineReads(available, out.model) || Object.assign({}, available, {
-coverage: coverage === 'stopped' || coverage === 'limited' ? coverage : 'interrupted'
-});
+var restored = await CE.conversationWitness(document, location);
+if (location.href !== expectedUrl) {
+stopReason = 'chat-changed';
+record('url-changed');
+return changed();
 }
-out.witness = restored;
-out.canLoadMore = visibleAfter.canLoadMore || !!(saved && saved.canLoadMore);
-if (out.model.siteId === 'chatgpt' && readKeys(out.model)) {
-CE.chatRead = { model: out.model, witness: restored, pictures: pictures, canLoadMore: out.canLoadMore };
+var visibleAfter = currentView(pictures);
+var exact = sameWithOlderHistory(before, restored);
+var sameContext = before && restored && before.context && before.context === restored.context;
+if (!exact && (!virtualized || !sameContext || witnessConflict(before, restored))) {
+CE.chatRead = null;
+stopReason = 'chat-changed';
+record('witness-conflict');
+return changed();
 }
-return out;
+var merged = out.ok && joinSnapshots(checkpoint, out.model);
+var verified = exact || (checkpoint && includesView(checkpoint, visibleAfter.model)) ||
+(merged && includesView(merged, visibleAfter.model));
+if (merged && verified) checkpoint = merged;
+if (!checkpoint) {
+record('no-checkpoint');
+return changed();
+}
+var interrupted = !out.ok || !merged || !verified;
+var coverage = interrupted && checkpoint.coverage !== 'limited' ? 'interrupted' : checkpoint.coverage;
+if (['popup-stop', 'popup-disconnected', 'popup-timeout', 'escape', 'wheel', 'touch', 'requested'].includes(stopReason) &&
+coverage !== 'limited') coverage = 'stopped';
+checkpoint = Object.assign({}, checkpoint, { coverage: coverage });
+retained = checkpoint.turns.length;
+record(exact ? 'exact-or-prepended' : verified ? 'matching-viewport' : 'checkpoint-only');
+var result = { ok: true, model: checkpoint, witness: verified ? restored : before, pending: !verified,
+canLoadMore: visibleAfter.canLoadMore || canLoadMore };
+if (checkpoint.siteId === 'chatgpt' && readKeys(checkpoint)) {
+CE.chatRead = { model: checkpoint, witness: result.witness, pictures: pictures, canLoadMore: result.canLoadMore };
+}
+return result;
 }
 CE.hasPopupReader = true;
 CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
+if (mode === 'checkpoint' && CE.popupRead) {
+var saved = remembered(pictures);
+var active = CE.popupOwner;
+if (!saved || location.href !== expectedUrl || !witness || !active ||
+active.id !== owner || active.witness !== witness.exact) return null;
+if (!includesView(saved.model, currentView(pictures).model)) return null;
+return { ok: true, model: Object.assign({}, saved.model, { coverage: 'interrupted' }) };
+}
+if (mode === 'checkpoint') return null;
 while (CE.popupRead) {
 try { await CE.popupRead; } catch (error) { /* A new popup can still read the page. */ }
 }
 if (mode !== 'all') return readForPopup(mode, owner, pictures, expectedUrl, witness);
 var job = readForPopup(mode, owner, pictures, expectedUrl, witness);
 CE.popupRead = job;
+CE.popupOwner = { id: owner, witness: witness && witness.exact };
 try { return await job; }
-finally { if (CE.popupRead === job) CE.popupRead = null; }
+finally {
+if (CE.popupRead === job) {
+CE.popupRead = null;
+CE.popupOwner = null;
+}
+}
 };
 })(globalThis);
 (function (root) {

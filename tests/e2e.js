@@ -38,6 +38,19 @@ const popupSource = fs.readFileSync(popupFile, 'utf8');
 if (popupSource.split('tabId = tab.id;').length !== 2) throw new Error('Fixture tab selector needs updating');
 fs.writeFileSync(popupFile, popupSource.replace('tabId = tab.id;',
   "tabId = Number(new URLSearchParams(location.search).get('tab')) || tab.id;"));
+// Expose the reader's numeric diagnostics to the harness in the throwaway copy.
+fs.appendFileSync(path.join(ext, 'src', 'inject.js'), `
+(function () {
+  var run = globalThis.ChatExport.run;
+  globalThis.ChatExport.run = async function (...args) {
+    var result = await run(...args);
+    if (args[0] === 'all') {
+      document.documentElement.setAttribute('data-chatmule-test-read', JSON.stringify(globalThis.ChatExport.lastRead || null));
+    }
+    return result;
+  };
+})();
+`);
 const extId = crypto.createHash('sha256').update(ext).digest('hex').slice(0, 32).replace(/[0-9a-f]/g, (c) => 'abcdefghijklmnop'[parseInt(c, 16)]);
 
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(tmp, 'k.pem'), '-out', path.join(tmp, 'c.pem'),
@@ -191,6 +204,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await close(pop);
       pop = await reopen();
       const retained = await foundCount(pop);
+      const readDiagnostics = async previous => {
+        for (let i = 0; i < 20; i++) {
+          const value = await ev(page, "JSON.parse(document.documentElement.getAttribute('data-chatmule-test-read'))");
+          if (value && JSON.stringify(value) !== JSON.stringify(previous)) return value;
+          await sleep(100);
+        }
+        return null;
+      };
+      const closedRead = await readDiagnostics();
+      check('long chat: closing the popup records loss of the popup connection (' + JSON.stringify(closedRead) + ')',
+        ['popup-disconnected', 'popup-timeout'].includes(closedRead?.reason));
       check('long chat: reopening keeps the partial read and restores geometry (' + progress + ' shown, ' + await state(pop) + ')', retained >= progress && retained < 80 &&
         /Reading stopped/.test(await state(pop)) && await geometry() === start);
       check('long chat: interrupted read offers a retry and an HTML export', await ev(pop,
@@ -214,6 +238,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await waitRead(pop);
       check('long chat: Stop keeps the earlier excerpt and restores geometry (' + await state(pop) + ')', await foundCount(pop) >= retained &&
         /Reading stopped/.test(await state(pop)) && await geometry() === start);
+      const stoppedRead = await readDiagnostics(closedRead);
+      check('long chat: explicit Stop records a different reason (' + JSON.stringify(stoppedRead) + ')', stoppedRead?.reason === 'popup-stop');
       await close(pop);
       pop = await reopen();
       check('long chat: selected message survives reopening with retained history', await ev(pop,
@@ -267,6 +293,43 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(600);
       check('export rejects a document whose route changed after reading', /conversation changed/.test(await state(pop)));
       await close(pop);
+    }
+    // The live issue: mounted keys stay fixed while their bodies become readable,
+    // then the restored viewport temporarily shows a different subset.
+    {
+      const route = 'https://chatgpt.com:' + port + '/virtual?remount';
+      const helper = await open('chrome-extension://' + extId + '/options/options.html');
+      const page = await open(route);
+      const tabId = await ev(helper, 'chrome.tabs.query({}).then(t => t.find(x => x.url === ' + JSON.stringify(route) + ').id)');
+      const pop = await open('chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId);
+      await send('Target.activateTarget', { targetId: page.targetId });
+      const until = async expression => {
+        for (let i = 0; i < 140; i++) {
+          if (await ev(pop, expression)) return true;
+          await sleep(250);
+        }
+        return false;
+      };
+      check('live-shaped chat: starts with six rendered messages', await until("/^6 messages/.test(document.getElementById('status').textContent)"));
+      await ev(pop, "load.click()");
+      check('live-shaped chat: counter reaches 80 while the mounted keys stay fixed',
+        await until("/80 messages found/.test(notice.textContent) && load.textContent === 'Stop'"));
+      const duringRead = await ev(pop, "(async function(){var original=URL.createObjectURL;var click=HTMLAnchorElement.prototype.click;var result=new Promise(resolve=>{URL.createObjectURL=b=>resolve(b.text());});HTMLAnchorElement.prototype.click=function(){};document.querySelector('[data-action=html]').click();try{return await Promise.race([result,new Promise(resolve=>setTimeout(()=>resolve(''),3000))]);}finally{URL.createObjectURL=original;HTMLAnchorElement.prototype.click=click;}})()");
+      check('live-shaped chat: an in-progress checkpoint exports all 80 collected messages as partial',
+        typeof duringRead === 'string' && (duringRead.match(/<section class="turn /g) || []).length === 80 && /Coverage: Reading was interrupted/.test(duringRead));
+      await ev(page, "window.fixtureBranch = 'Edited visible message'");
+      await sleep(200);
+      await ev(pop, "document.querySelector('[data-action=html]').click()");
+      check('live-shaped chat: delexport rejects a visible edit during the read',
+        await until("/could not match the messages on screen/.test(notice.textContent)"));
+      await ev(page, "window.fixtureBranch = ''");
+      check('live-shaped chat: async viewport remount leaves the checkpoint available',
+        await until("/^80 messages/.test(document.getElementById('status').textContent) && load.textContent !== 'Stop' && !buttons.hidden"));
+      const diagnostics = await ev(page, "JSON.parse(document.documentElement.getAttribute('data-chatmule-test-read'))");
+      check('live-shaped chat: records the collection reason and matching viewport (' + JSON.stringify(diagnostics) + ')', diagnostics?.reason === 'settled' &&
+        diagnostics.validation === 'matching-viewport' && diagnostics.collected === 80);
+      await send('Target.closeTarget', { targetId: pop.targetId });
+      await send('Target.closeTarget', { targetId: helper.targetId });
     }
     {
       const helper = await open('chrome-extension://' + extId + '/options/options.html');
