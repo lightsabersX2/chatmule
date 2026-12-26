@@ -39,7 +39,8 @@ const CASES = [
   // the page draws every turn when its window is made tall: read without scrolling
   { file: 'chatgpt-virtual.html?grow', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0003', async: true, noGolden: true },
   { file: 'chatgpt-icons.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0007', noGolden: true },
-  { file: 'chatgpt-oversized.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/synthetic-oversize', noGolden: true }
+  { file: 'chatgpt-oversized.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/synthetic-oversize', noGolden: true },
+  { file: 'chatgpt-virtual.html?late', host: 'chatgpt.com', url: 'https://chatgpt.com/c/delayed-history', async: true, noGolden: true }
 ];
 const SCRIPTS = ['src/core/render.js', 'src/core/dom.js', 'src/sites/registry.js', 'src/sites/chatgpt.js',
   'src/sites/claude.js', 'src/sites/gemini.js', 'src/sites/grok.js', 'src/sites/google-ai.js', 'src/inject.js'];
@@ -128,6 +129,8 @@ check('chatgpt (new layout): 4 turns, table, heading, user text', gn.turns.lengt
 const vi = results[4].model;
 const vmd = F.markdown(vi);
 check('chatgpt (long, virtualised): all 40 exchanges collected in order', vi.turns.length === 80 && Array.from({ length: 40 }, (_, i) => 'Question ' + i).every((q, i) => vmd.indexOf(q + '\n') !== -1 && (i === 0 || vmd.indexOf(q + '\n') > vmd.indexOf('Question ' + (i - 1) + '\n'))) && /Answer 39/.test(vmd));
+check('delayed history: all 80 messages arrive in order after the wait at the top',
+  F.markdown(results.at(-1).model, { sourceUrl: false }) === F.markdown(vi, { sourceUrl: false }));
 check('chatgpt (long, opened mid-chat): same result as from the bottom', F.markdown(results[5].model) === vmd);
 const st = results[6], wh = results[7], vis = results[8];
 check('stop: popup stop returns a partial chat, fewer than 80 turns', st.model.partial === true && st.model.turns.length > 0 && st.model.turns.length < 80);

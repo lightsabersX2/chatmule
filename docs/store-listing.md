@@ -51,13 +51,18 @@ Chatmule is an independent tool. It has no connection to, and is not approved or
 **Permission justifications:**
 - `activeTab`: Chatmule reads the chat in the tab the person is on, at the moment they click the toolbar button. Chatmule needs no access to any site in advance.
 - `scripting`: Chatmule injects its reading code into that tab after the click, to turn the chat on the page into text.
-- `storage`: Chatmule keeps the person's settings in the browser: the file name pattern, the colours and the Obsidian vault name. Chatmule also keeps a whole chat that was just read in session storage for up to an hour, so that reopening the popup does not lose it.
+- `storage`: Chatmule stores settings and keeps message selections as fingerprints without the chat text in browser session storage.
+- Version 0.9.3 keeps a bounded copy of collected ChatGPT messages in the extension's memory for the current chat tab. The person can reopen the popup and export the excerpt after a stopped read. Closing or reloading the tab clears the copy. Chatmule makes no network requests of its own.
 - Host permissions: none.
 - Remote code: none. All code is in the package.
 
 **Data usage:** Chatmule collects no user data. Tick none of the data types. Tick all three certifications (no selling of data, no use for unrelated purposes, no use for creditworthiness).
 
 **Privacy policy URL:** https://lightsabersx2.github.io/chatmule/privacy.html
+
+## 0.9.3 update notes
+
+Chatmule keeps the messages collected from a long ChatGPT chat when you reopen the popup on the same conversation. You can export the messages after stopping a read. Chatmule also waits longer for earlier messages to appear.
 
 ## Pictures
 

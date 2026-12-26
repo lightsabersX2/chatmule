@@ -17,7 +17,7 @@
 </header>
 <main class="policy">
   <h1>Chatmule privacy policy</h1>
-  <p class="small">This policy applies from 30 November 2026.</p>
+  <p class="small">The Chatmule privacy policy covers versions through 0.9.3.</p>
 
   <h2>Chatmule collects no data</h2>
   <p>Chatmule is a browser extension from Circuit Garden. The extension makes no network requests of its own. It has no server, no account and no analytics, so Circuit Garden receives nothing about you or your chats. Circuit Garden holds no data about you, so it has none to sell or share.</p>
@@ -35,7 +35,12 @@
   </ul>
 
   <h2>What the extension stores</h2>
-  <p>The extension stores your settings in the browser on your computer. To show a whole chat again when you reopen the popup, the extension keeps that chat in the browser's session storage for up to an hour. The browser also clears that storage when it closes. Everything the extension stores stays on your computer, and removing the extension removes it.</p>
+  <p>Chatmule stores your settings on your computer. Everything Chatmule keeps stays in your browser.</p>
+  <ul>
+    <li>Version 0.9.3 keeps the messages collected from a long ChatGPT chat in memory, so you can reopen the popup and export them. Chatmule checks that the tab still shows the same conversation before restoring those messages. Closing or reloading the tab clears that copy.</li>
+    <li>Versions 0.9.0 to 0.9.3 keep message selections as fingerprints without the chat text in the browser session. Chatmule clears saved selections when the browser closes or when you reopen the popup a day after they were saved. Reset choices clears the selections for the current chat. A PDF preview contains the export while the preview is open.</li>
+    <li>Version 0.8.0 kept the last whole chat in browser session storage for reuse for up to one hour. The browser cleared that storage when it closed.</li>
+  </ul>
 
   <h2>Permissions</h2>
   <ul>

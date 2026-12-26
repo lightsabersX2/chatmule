@@ -15,7 +15,7 @@ const root = path.join(__dirname, '..');
 
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP.includes(e.name)) continue;
+    if (SKIP.includes(e.name) || (dir === root && e.name === 'backlog' && e.isSymbolicLink())) continue;
     const full = path.join(dir, e.name);
     if (e.isDirectory()) walk(full, out); else out.push(full);
   }

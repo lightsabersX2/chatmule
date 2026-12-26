@@ -3,3 +3,6 @@ dist/
 .DS_Store
 # an older design proposal in another style, kept locally only
 design/
+
+# The local Backlog register is outside the repository.
+/backlog

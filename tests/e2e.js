@@ -142,7 +142,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     }
     // A virtualised chat. Old settings must never cause implicit reads.
     {
-      const page = await open('https://chatgpt.com:' + port + '/virtual');
+      const page = await open('https://chatgpt.com:' + port + '/virtual?late');
       await sleep(800);
       const helper = await open('chrome-extension://' + extId + '/options/options.html');
       const tabId = await ev(helper, "chrome.tabs.query({}).then(t => (t.find(x => (x.url||'').includes('/virtual'))||{}).id)");
@@ -151,44 +151,78 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const start = await geometry();
       const popUrl = 'chrome-extension://' + extId + '/popup/popup.html?tab=' + tabId;
       const front = () => send('Target.activateTarget', { targetId: page.targetId });
-      const reopen = async () => { const p = await open(popUrl); await front(); await sleep(1200); return p; };
+      const reopen = async () => {
+        const p = await open(popUrl);
+        await front();
+        for (let i = 0; i < 60; i++) {
+          if (await ev(p, "!!document.getElementById('status')?.textContent")) return p;
+          await sleep(100);
+        }
+        return p;
+      };
       const state = p => ev(p, "document.getElementById('status').textContent");
       const notice = p => ev(p, "document.getElementById('notice').textContent");
       const click = (p, id) => ev(p, "document.getElementById(" + JSON.stringify(id) + ").click()");
       const close = p => send('Target.closeTarget', { targetId: p.targetId });
       const waitRead = async p => {
         for (let i = 0; i < 130; i++) {
-          if (await ev(p, "document.getElementById('load').textContent === 'Load older messages' || document.getElementById('buttons').hidden")) return;
+          if (await ev(p, "document.getElementById('load').textContent !== 'Stop' || document.getElementById('buttons').hidden")) return;
           await sleep(500);
         }
       };
+      const exportHtml = p => ev(p, "(async function(){var original=URL.createObjectURL, link=HTMLAnchorElement.prototype.click; var blob = new Promise(resolve=>{URL.createObjectURL=function(b){resolve(b);return original.call(URL,b)};});HTMLAnchorElement.prototype.click=function(){};document.querySelector('[data-action=html]').click();try{return (await Promise.race([blob,new Promise((_,reject)=>setTimeout(()=>reject(new Error('no download')),3000))])).text()}finally{HTMLAnchorElement.prototype.click=link;URL.createObjectURL=original}})()");
+      const foundCount = async p => Number((await state(p)).match(/^([0-9]+) messages found/)?.[1]);
+      const waitForProgress = async (p, predicate) => {
+        for (let i = 0; i < 90; i++) {
+          const n = Number((await notice(p)).match(/([0-9]+) messages found/)?.[1]);
+          if (predicate(n)) return n;
+          await sleep(250);
+        }
+        return 0;
+      };
       let pop = await reopen();
+      const initialCount = await foundCount(pop);
       check('long chat: opening with legacy auto-read on does not move or resize the page', await geometry() === start);
-      check('long chat: visible history is reported and explicit loading is offered', /history may be incomplete/.test(await state(pop)) &&
-        await ev(pop, "!document.getElementById('whole').hidden && !document.getElementById('buttons').hidden"));
+      check('long chat: popup distinguishes the visible count from the unknown total', /history may be incomplete/.test(await state(pop)) &&
+        await ev(pop, "!whole.hidden && !buttons.hidden && !total.hidden && total.textContent === 'Total message count: unknown'"));
       await click(pop, 'load');
-      await sleep(700);
-      check('long chat: progress is visible after explicit reading starts', /Reading older messages/.test(await notice(pop)));
+      const progress = await waitForProgress(pop, n => n >= 18 && n < 65);
+      check('long chat: the active read finds more than the opening view', progress > initialCount);
       await close(pop);
-      await sleep(3200);
-      check('long chat: closing the popup ends the read and restores geometry', await geometry() === start);
-
       pop = await reopen();
+      const retained = await foundCount(pop);
+      check('long chat: reopening keeps the partial read and restores geometry (' + progress + ' shown, ' + await state(pop) + ')', retained >= progress && retained < 80 &&
+        /Reading stopped/.test(await state(pop)) && await geometry() === start);
+      check('long chat: interrupted read offers a retry and an HTML export', await ev(pop,
+        "load.textContent === 'Retry reading' && !document.querySelector('[data-action=html]').disabled"));
+      const partial = await exportHtml(pop);
+      check('long chat: partial HTML has the retained count and coverage', typeof partial === 'string' &&
+        new RegExp(retained + ' messages').test(partial) && /Coverage: Reading stopped/.test(partial) &&
+        (partial.match(/<section class="turn /g) || []).length === retained);
+
+      // A new viewport within the retained excerpt must not look like a different conversation.
+      await ev(page, "document.getElementById('sc').scrollTop = 10500");
+      await sleep(250);
+      check('long chat: HTML remains available after scrolling within the collected messages', typeof await exportHtml(pop) === 'string');
+      await ev(page, "document.getElementById('sc').scrollTop = 12000");
+      await sleep(250);
       await click(pop, 'chooseToggle');
       await ev(pop, "Array.from(document.querySelectorAll('#list input')).slice(1).forEach(b=>b.checked=false);document.querySelector('#list input').dispatchEvent(new Event('change',{bubbles:true}))");
       await click(pop, 'load');
       await sleep(750);
       await click(pop, 'load');
       await waitRead(pop);
-      check('long chat: Stop keeps the available read and restores geometry (' + (await state(pop)) + ')', /Reading stopped/.test(await state(pop)) && await geometry() === start);
+      check('long chat: Stop keeps the earlier excerpt and restores geometry (' + await state(pop) + ')', await foundCount(pop) >= retained &&
+        /Reading stopped/.test(await state(pop)) && await geometry() === start);
       await close(pop);
       pop = await reopen();
-      check('long chat: reopening stays passive and remembers Stop', /Reading stopped last time/.test(await notice(pop)) && await geometry() === start);
-      check('long chat: selection and open panel survive reopening', await ev(pop, "!picker.hidden && document.querySelectorAll('#list input:checked').length === 1"));
+      check('long chat: selected message survives reopening with retained history', await ev(pop,
+        "!picker.hidden && document.querySelectorAll('#list input:checked').length === 1"));
       await click(pop, 'load');
       await waitRead(pop);
       const all = await state(pop);
-      check('long chat: collects all 80 fixture messages but labels completeness uncertain', /80 messages found.*uncertain/.test(all) && await geometry() === start);
+      check('long chat: retry collects 80 messages including delayed history and labels completeness uncertain',
+        /80 messages found.*uncertain/.test(all) && await geometry() === start);
       check('long chat: explicit selection survives adding history', await ev(pop, "document.querySelectorAll('#list input:checked').length === 1"));
       const geometryCheck = await ev(pop, "list.scrollHeight > list.clientHeight && !moreMessages.hidden && !buttons.hidden && getComputedStyle(list).overflowY === 'auto'");
       check('popup: long picker has one bounded scroll area and keeps export controls visible', geometryCheck === true);
@@ -205,21 +239,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         fs.writeFileSync(path.join(process.env.SHOTS, 'popup-long-selection.png'), Buffer.from(shot.result.data, 'base64'));
       }
       await click(pop, 'all');
-      const saved = await ev(pop, "(async function(){var original=URL.createObjectURL, link=HTMLAnchorElement.prototype.click; var blob = new Promise(resolve=>{URL.createObjectURL=function(b){resolve(b);return original.call(URL,b)};});HTMLAnchorElement.prototype.click=function(){};document.querySelector('[data-action=html]').click();try{return (await Promise.race([blob,new Promise((_,reject)=>setTimeout(()=>reject(new Error('no download')),3000))])).text()}finally{HTMLAnchorElement.prototype.click=link;URL.createObjectURL=original}})()");
-      check('long chat: HTML includes all fixture messages and coverage after collecting history', typeof saved === 'string' && /Question 0/.test(saved) && /Answer 39/.test(saved) && /Coverage:.*uncertain/.test(saved));
+      const saved = await exportHtml(pop);
+      const sequence = Array.from({ length: 40 }, (_, i) => ['Question ' + i, 'Answer ' + i]).flat();
+      check('long chat: HTML contains all 80 fixture messages exactly once, in order, with coverage (' + (typeof saved === 'string' ? (saved.match(/(?:Question|Answer) [0-9]+/g) || []).length : typeof saved) + ')', typeof saved === 'string' &&
+        JSON.stringify(saved.match(/(?:Question|Answer) [0-9]+/g)) === JSON.stringify(sequence) && /Coverage:.*uncertain/.test(saved));
       await ev(pop, "document.querySelector('#list input').click()");
       await close(pop);
       pop = await reopen();
-      check('long chat: reopening does not cache or reload full conversation', !/80 messages found/.test(await state(pop)) && await geometry() === start);
-      check('selection: unavailable saved messages are counted and only mounted selections are checked',
-        await ev(pop, "/73 of 79 saved selections could not be restored in this view/.test(selectionStatus.textContent) && document.querySelectorAll('#list input:checked').length === 6"));
+      check('long chat: reopening restores all 80 messages without moving the page', await foundCount(pop) === 80 && await geometry() === start);
+      check('long chat: all 79 saved selections are available after reopening',
+        await ev(pop, "document.querySelectorAll('#list input:checked').length === 79 && !selectionStatus.textContent"));
       const stored = await ev(helper, "chrome.storage.session.get(null).then(r=>Object.values(r).every(v=>v && Array.isArray(v.anchor) && !Object.hasOwn(v,'model')))");
       check('long chat: session state carries identifiers and choices only', stored === true);
       await close(pop);
       await ev(page, "window.fixtureBranch = 'Changed message on the same route'");
       await sleep(100);
       pop = await reopen();
-      check('same-document changed message never restores previous selection', await ev(pop, "!picker.hidden && chooseToggle.textContent.startsWith('0 of ') && /could not be matched/.test(selectionStatus.textContent)"));
+      check('same-document changed message never restores previous selection or collected history', await foundCount(pop) === initialCount &&
+        await ev(pop, "!picker.hidden && chooseToggle.textContent.startsWith('0 of ') && /could not be matched/.test(selectionStatus.textContent)"));
       await ev(page, "window.fixtureBranch = ''");
       await close(pop);
       await ev(page, "history.pushState(null,'','/virtual?other-conversation')");

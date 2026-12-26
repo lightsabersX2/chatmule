@@ -430,8 +430,9 @@
   // "Exported from ChatGPT on 2026-01-01, 12 messages" (the source address is added by the caller)
   function exportedLine(model, o) {
     var n = model.turns.length;
+    var readHistory = ['stopped', 'interrupted', 'limited', 'uncertain'].includes(model.coverage);
     return 'Exported from ' + (model.siteName || 'a chat site') + (o.exportDate ? ' on ' + day(model) : '') +
-      (o.messageCount ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
+      (o.messageCount || readHistory ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
   }
 
   function coverage(model) {
@@ -439,6 +440,7 @@
       visible: 'Page messages only, history may be incomplete',
       uncertain: 'History checked, completeness is uncertain',
       stopped: 'Reading stopped, history may be incomplete',
+      interrupted: 'Reading was interrupted, history may be incomplete',
       limited: 'Local size or time limit reached, export is incomplete',
       complete: 'Complete conversation'
     };
@@ -601,6 +603,16 @@
     if (out.turns.length !== model.turns.length) { out.partial = true; out.selected = true; }
     return out;
   }
+
+  // Presentation and embedded image bytes can change as the page remounts a message.
+  CE.turnIdentity = function (turn) {
+    if (!turn.keys || !turn.keys.length) return null;
+    var content = JSON.stringify(turn.blocks, function (key, value) {
+      return key === 'data' || key === 'html' || (key === 'src' && typeof value === 'string' && value.startsWith('data:'))
+        ? undefined : value;
+    });
+    return JSON.stringify([turn.keys, turn.role, content]);
+  };
 
   CE.render = {
     mdBlocks: mdBlocks, txtBlocks: txtBlocks, htmlBlocks: htmlBlocks, mdInline: mdInline,

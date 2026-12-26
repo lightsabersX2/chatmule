@@ -373,14 +373,16 @@ return '';
 }
 function exportedLine(model, o) {
 var n = model.turns.length;
+var readHistory = ['stopped', 'interrupted', 'limited', 'uncertain'].includes(model.coverage);
 return 'Exported from ' + (model.siteName || 'a chat site') + (o.exportDate ? ' on ' + day(model) : '') +
-(o.messageCount ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
+(o.messageCount || readHistory ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
 }
 function coverage(model) {
 var labels = {
 visible: 'Page messages only, history may be incomplete',
 uncertain: 'History checked, completeness is uncertain',
 stopped: 'Reading stopped, history may be incomplete',
+interrupted: 'Reading was interrupted, history may be incomplete',
 limited: 'Local size or time limit reached, export is incomplete',
 complete: 'Complete conversation'
 };
@@ -523,6 +525,14 @@ out.turns = model.turns.filter(function (t, i) { return indexes.indexOf(i) !== -
 if (out.turns.length !== model.turns.length) { out.partial = true; out.selected = true; }
 return out;
 }
+CE.turnIdentity = function (turn) {
+if (!turn.keys || !turn.keys.length) return null;
+var content = JSON.stringify(turn.blocks, function (key, value) {
+return key === 'data' || key === 'html' || (key === 'src' && typeof value === 'string' && value.startsWith('data:'))
+? undefined : value;
+});
+return JSON.stringify([turn.keys, turn.role, content]);
+};
 CE.render = {
 mdBlocks: mdBlocks, txtBlocks: txtBlocks, htmlBlocks: htmlBlocks, mdInline: mdInline,
 mdEscape: mdEscape, codeSpan: codeSpan
@@ -1477,7 +1487,7 @@ return s.length > 60 ? s.slice(0, 57).trim() + '...' : s;
 function noSite() {
 return { ok: false, error: 'Open either ChatGPT, Claude, Gemini, Grok or Google AI Mode.' };
 }
-var MAX_ITEMS = 2000, MAX_MODEL = 6000000;
+var MAX_ITEMS = 2000, MAX_MODEL = 6000000, HISTORY_QUIET_MS = 6000;
 function changed() {
 return { ok: false, error: 'The conversation changed. Reopen Chatmule to read it again.' };
 }
@@ -1518,7 +1528,7 @@ siteId: site.id,
 siteName: site.name,
 title: title,
 url: loc.href || '',
-coverage: limited ? 'limited' : extra && extra.stopped ? 'stopped' : extra && extra.history ? 'uncertain' : 'visible',
+coverage: limited ? 'limited' : extra && extra.stopped ? 'stopped' : extra && extra.interrupted ? 'interrupted' : extra && extra.history ? 'uncertain' : 'visible',
 exportedAt: new Date().toISOString(),
 turns: turns
 };
@@ -1543,6 +1553,9 @@ return res;
 } finally { CE.dom.resetPictures(); }
 };
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function resourceCount(win) {
+return win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
+}
 function stepSize(h) { return Math.max(240, Math.round(h * 0.7)); }
 CE.extractConversationAsync = function (doc, loc, opts) {
 opts = opts || {};
@@ -1584,14 +1597,20 @@ CE.dom.resetPictures();
 listen(false);
 CE.runs.delete(doc);
 CE.live = CE.live.filter(function (st) { return st !== state; });
-return sameConversation() ? res : changed();
+if (!sameConversation()) return changed();
+if (res && res.ok && state.byUser) res.viewportMoved = true;
+return res;
 }
 listen(true);
 var result;
+function report(model, phase) {
+if (!opts.onProgress || !model) return;
+var combined = combineReads(opts.previous, model);
+opts.onProgress((combined || opts.previous || model).turns.length, phase);
+}
 async function expandRead() {
 var sc = site.scroller && site.scroller(doc);
 if (!sc) return null;
-function count() { return site.extract(doc).items.length; }
 function keys(f) { return f.items.map(function (i) { return i.key; }); }
 var seen = keys(site.extract(doc)), before = seen.length, old = sc.getAttribute('style'), top = sc.scrollTop;
 var atBottom = top + sc.clientHeight >= sc.scrollHeight - 5;
@@ -1606,29 +1625,50 @@ if (old === null) sc.removeAttribute('style'); else sc.setAttribute('style', old
 function place() { if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
 place(); setTimeout(place, 400);
 }
+var best = null, settled = false;
 try {
 var px = 3000000, same = 0, last = -1, lastLoaded = -1, t0 = Date.now();
 size(px);
-while (!cancelled() && Date.now() - t0 < 15000) {
+while (!cancelled() && Date.now() - t0 < 25000) {
 await sleep(500);
-var n = count();
+if (!sameConversation()) break;
+var current = site.extract(doc);
+var n = current.items.length;
+if (n !== last && opts.onProgress) {
+var snapshot = finish(site, current, current.items, doc, loc);
+if (snapshot.ok) best = combineReads(best, snapshot.model) || best;
+}
 if (n > MAX_ITEMS) break;
-var loaded = win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
+var loaded = resourceCount(win);
+var mounted = new Set(keys(current));
+var quietMs = n > before && seen.every(function (key) { return mounted.has(key); })
+? 11000 : HISTORY_QUIET_MS;
 if (sc.scrollHeight > sc.clientHeight + 4 && px < 24000000) { px *= 2; size(px); same = 0; }
-else if (n === last && loaded === lastLoaded) { if (++same >= 12) break; }
-else same = 0;
+else if (n === last && loaded === lastLoaded) {
+if (++same >= quietMs / 500) { settled = true; break; }
+} else same = 0;
 last = n; lastLoaded = loaded;
-if (opts.onProgress) opts.onProgress(n, same >= 2 ? 'checking' : 'loading');
+report(best, same >= 2 ? 'checking' : 'loading');
 }
 if (!sameConversation()) { back(); return done(changed()); }
 var f = site.extract(doc);
 var now = keys(f);
 var kept = seen.every(function (k) { return k && now.indexOf(k) !== -1; });
 if ((!kept || now.length <= before) && !cancelled()) { back(); await sleep(500); return null; }
-var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled() });
+var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled(), interrupted: !settled });
+if (res.ok) res.model = combineReads(best, res.model) || res.model;
+else if (best && cancelled()) res = { ok: true, model: Object.assign({}, best, { coverage: 'stopped' }) };
 back();
 return done(res);
-} catch (e) { back(); done(); throw e; }
+} catch (e) {
+back();
+if (best && sameConversation()) {
+best.coverage = 'interrupted';
+return done({ ok: true, model: best });
+}
+done();
+throw e;
+}
 }
 function scrollRead() {
 var sc = site.scroller && site.scroller(doc);
@@ -1638,8 +1678,8 @@ if (!sc || !keyed) return Promise.resolve(done(finish(site, first, first.items, 
 var records = Object.create(null);   // key -> { items: [...], size }
 var order = [];     // keys, oldest first
 var found = first;
-var limited = false, total = 0;
-async function snapshot() {
+var limited = false, total = 0, messageCount = 0;
+function snapshot(older) {
 if (!sameConversation() || limited) return;
 found = site.extract(doc);
 var groups = Object.create(null), keys = [];
@@ -1665,32 +1705,43 @@ limited = true;
 return;
 }
 total += size - old;
+messageCount += groups[k].length - (old ? records[k].items.length : 0);
 records[k] = { items: groups[k], size: size };
 });
+var insertAt = -1;
 for (var i = 0; i < keys.length; i++) {
-if (!records[keys[i]] || order.indexOf(keys[i]) !== -1) continue;
-var anchor = -1;
-for (var j = i + 1; j < keys.length; j++) {
-var at = order.indexOf(keys[j]);
-if (at !== -1) { anchor = at; break; }
+var known = order.indexOf(keys[i]);
+if (known !== -1) { insertAt = known + 1; continue; }
+if (!records[keys[i]]) continue;
+if (insertAt === -1) {
+for (var j = i + 1; j < keys.length && insertAt === -1; j++) insertAt = order.indexOf(keys[j]);
+if (insertAt === -1) insertAt = older ? 0 : order.length;
 }
-if (anchor === -1) order.push(keys[i]); else order.splice(anchor, 0, keys[i]);
+order.splice(insertAt++, 0, keys[i]);
 }
-if (opts.onProgress) opts.onProgress(order.length, 'scrolling');
+if (opts.onProgress) opts.onProgress(Math.max(opts.previous ? opts.previous.turns.length : 0, messageCount), 'scrolling');
+}
+var outOfTime = false, interrupted = false;
+function collected() {
+var items = [];
+order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
+return finish(site, found, items, doc, loc, {
+history: true, stopped: cancelled(), limited: limited || outOfTime, interrupted: interrupted
+});
 }
 var started = Date.now();
 var origTop = sc.scrollTop;
 var startedAtBottom = origTop + sc.clientHeight >= sc.scrollHeight - 5;
 return (async function () {
-await snapshot();
-var stuck = 0, settle = 0, rounds = 0, lastGrowth = 0, lastCount = order.length;
+snapshot(false);
+var stuck = 0, quietSince = null, rounds = 0, lastGrowth = 0, lastCount = order.length;
+var lastLoaded = resourceCount(win);
 function recover() {
 var oldest = order[0];
 var it = found.items.filter(function (i) { return i.key === oldest; })[0];
 if (it && it.el.scrollIntoView) { it.el.scrollIntoView({ block: 'start' }); return true; }
 return false;
 }
-var outOfTime = false;
 function timeLeft() {
 if (cancelled() || limited) return false;
 if (rounds++ >= 500 || Date.now() - started >= 60000) { outOfTime = true; return false; }
@@ -1710,18 +1761,21 @@ while (timeLeft()) {
 var before = sc.scrollTop, size = sc.scrollHeight, count = order.length;
 if (before > 0) step(true);
 await sleep(200);
-await snapshot();
+snapshot(sc.scrollTop <= before);
 if (order.length > lastCount) { lastCount = order.length; lastGrowth = rounds; }
-else if (rounds - lastGrowth > 120 && sc.scrollTop > 0) break;
-if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await sleep(200); await snapshot(); continue; }
+else if (rounds - lastGrowth > 120 && sc.scrollTop > 0) { interrupted = true; break; }
+if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await sleep(200); snapshot(true); continue; }
 if (sc.scrollTop <= 0) {
-await sleep(500);
-await snapshot();
-if (sc.scrollTop <= 0 && sc.scrollHeight === size && order.length === count) { if (++settle >= 2) break; }
-else settle = 0;
-} else if (sc.scrollTop === before) {
-if (++stuck >= 8) break;
-} else stuck = 0;
+var loaded = resourceCount(win);
+if (before > 0 || sc.scrollHeight !== size || order.length !== count || loaded !== lastLoaded || quietSince === null) {
+quietSince = Date.now();
+} else if (Date.now() - quietSince >= HISTORY_QUIET_MS) break;
+lastLoaded = loaded;
+} else {
+quietSince = null;
+stuck = sc.scrollTop === before ? stuck + 1 : 0;
+if (stuck >= 8) { interrupted = true; break; }
+}
 }
 if (!startedAtBottom) {
 stuck = 0;
@@ -1730,14 +1784,16 @@ var b2 = sc.scrollTop;
 if (b2 + sc.clientHeight >= sc.scrollHeight - 5) break;
 step(false);
 await sleep(200);
-await snapshot();
-if (sc.scrollTop === b2) { if (++stuck >= 8) break; } else stuck = 0;
+snapshot(false);
+if (sc.scrollTop === b2) { if (++stuck >= 8) { interrupted = true; break; } } else stuck = 0;
 }
 }
-var items = [];
-order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
-return finish(site, found, items, doc, loc, { history: true, stopped: cancelled(), limited: limited || outOfTime });
-})().finally(function () {
+return collected();
+})().catch(function (error) {
+if (!order.length || !sameConversation()) throw error;
+interrupted = true;
+return collected();
+}).finally(function () {
 if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
 }).then(done, function (e) { done(); throw e; });
 }
@@ -1789,15 +1845,93 @@ if (!before.anchors || !after.anchors || before.context !== after.context) retur
 var offset = after.anchors.length - before.anchors.length;
 return offset > 0 && before.anchors.every(function (anchor, i) { return anchor === after.anchors[offset + i]; });
 }
-CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
-if (location.href.length > 4096 || (expectedUrl && location.href !== expectedUrl)) return changed();
-if (mode !== 'all') {
-var result = CE.extractConversation(document, location, pictures);
-if (result.ok) result.witness = await CE.conversationWitness(document, location);
-return result;
+function readKeys(model) {
+var keys = model.turns.map(CE.turnIdentity);
+return keys.includes(null) || new Set(keys).size !== keys.length ? null : keys;
 }
+function alignment(first, second) {
+if (!first || !second) return null;
+var positions = new Map(first.map(function (key, index) { return [key, index]; }));
+var offset = null;
+for (var i = 0; i < second.length; i++) {
+if (!positions.has(second[i])) continue;
+var here = positions.get(second[i]) - i;
+if (offset !== null && offset !== here) return null;
+offset = here;
+}
+if (offset === null) return null;
+for (var j = Math.max(0, offset); j < Math.min(first.length, offset + second.length); j++) {
+if (first[j] !== second[j - offset]) return null;
+}
+return offset;
+}
+function includesView(model, view) {
+if (!view || view.url !== model.url || view.siteId !== model.siteId) return false;
+var offset = alignment(readKeys(model), readKeys(view));
+return offset !== null && offset >= 0 && offset + view.turns.length <= model.turns.length;
+}
+function combineReads(previous, next) {
+if (!previous) return next;
+if (previous.url !== next.url || previous.siteId !== next.siteId) return null;
+var first = readKeys(previous), second = readKeys(next);
+var offset = alignment(first, second);
+if (offset === null) return null;
+var turns = next.turns.slice(0, Math.max(0, -offset)).concat(previous.turns,
+next.turns.slice(Math.max(0, previous.turns.length - offset)));
+var addresses = new Set();
+for (var i = 0; i < turns.length; i++) {
+for (var key of turns[i].keys) {
+var address = JSON.stringify([key, turns[i].role]);
+if (addresses.has(address)) return null;
+addresses.add(address);
+}
+}
+if (turns.length > MAX_ITEMS || JSON.stringify(turns).length > MAX_MODEL) {
+return Object.assign({}, previous, { coverage: 'limited' });
+}
+return Object.assign({}, next, { turns: turns });
+}
+function remembered(pictures) {
+var saved = CE.chatRead;
+if (saved && (saved.model.url !== location.href || saved.pictures !== pictures)) {
+CE.chatRead = null;
+return null;
+}
+return saved;
+}
+function currentView(pictures) {
+return CE.extractConversation(document, location, pictures);
+}
+async function readForPopup(mode, owner, pictures, expectedUrl, witness) {
+var saved = remembered(pictures), href = location.href;
+if (href.length > 4096 || (expectedUrl && href !== expectedUrl)) return changed();
 var before = await CE.conversationWitness(document, location);
-if (!sameWithOlderHistory(witness, before) || location.href !== expectedUrl) return changed();
+if (location.href !== href) return changed();
+var contextMatches = saved && saved.witness && before && before.context && before.context === saved.witness.context;
+if (mode === 'visible') {
+var visible = currentView(pictures);
+if (!visible.ok) return visible;
+var extended = contextMatches && combineReads(saved.model, visible.model);
+if (extended) {
+if (extended.coverage === 'visible') extended.coverage = saved.model.coverage;
+visible.model = saved.model = extended;
+visible.canLoadMore = visible.canLoadMore || saved.canLoadMore;
+saved.witness = before;
+}
+visible.witness = before;
+return visible;
+}
+if (mode === 'validate') {
+if (before && witness && before.exact === witness.exact) return { ok: true };
+if (contextMatches && witness && saved.witness.exact === witness.exact &&
+includesView(saved.model, currentView(pictures).model)) return { ok: true };
+return changed();
+}
+var initial = currentView(pictures).model;
+var previous = contextMatches && includesView(saved.model, initial) ? saved.model : null;
+if (!sameWithOlderHistory(witness, before) &&
+!(previous && saved.witness && witness && saved.witness.exact === witness.exact)) return changed();
+if (location.href !== expectedUrl) return changed();
 var port = chrome.runtime.connect({ name: 'chatmule:' + owner });
 var connected = true, lastAnswer = Date.now(), stop = false;
 port.onMessage.addListener(function (message) {
@@ -1808,17 +1942,60 @@ port.onDisconnect.addListener(function () { connected = false; });
 function post(message) { if (connected) { try { port.postMessage(message); } catch (e) { connected = false; } } }
 post({ ping: true });
 var timer = setInterval(function () { post({ ping: true }); }, 300);
-var out = await CE.extractConversationAsync(document, location, {
+var out, wasStopped = false;
+try {
+out = await CE.extractConversationAsync(document, location, {
 pictures: pictures,
-isCancelled: function () { return stop || !connected || Date.now() - lastAnswer > 1500; },
+previous: previous,
+isCancelled: function () {
+wasStopped = wasStopped || stop || !connected || Date.now() - lastAnswer > 1500;
+return wasStopped;
+},
 onProgress: function (n, phase) { post({ turns: n, phase: phase }); }
-}).finally(function () { clearInterval(timer); if (connected) port.disconnect(); });
-if (!out || !out.ok) return out;
+});
+} catch (error) {
+out = { ok: false };
+} finally {
+clearInterval(timer);
+if (connected) port.disconnect();
+}
 await sleep(450);
+if (location.href !== expectedUrl) return changed();
 var restored = await CE.conversationWitness(document, location);
-if (location.href !== expectedUrl || !sameWithOlderHistory(before, restored)) return changed();
+if (location.href !== expectedUrl) return changed();
+var visibleAfter = currentView(pictures);
+if (!sameWithOlderHistory(before, restored) &&
+!(out.ok && out.viewportMoved && includesView(out.model, initial) && includesView(out.model, visibleAfter.model) &&
+restored && before && restored.context && restored.context === before.context)) {
+return changed();
+}
+var available = previous || initial;
+if (!out.ok) {
+if (!available) return changed();
+out = { ok: true, model: Object.assign({}, available, { coverage: wasStopped || stop ? 'stopped' : 'interrupted' }) };
+} else if (available && readKeys(available)) {
+var coverage = wasStopped || stop ? 'stopped' : out.model.coverage;
+out.model = combineReads(available, out.model) || Object.assign({}, available, {
+coverage: coverage === 'stopped' || coverage === 'limited' ? coverage : 'interrupted'
+});
+}
 out.witness = restored;
+out.canLoadMore = visibleAfter.canLoadMore || !!(saved && saved.canLoadMore);
+if (out.model.siteId === 'chatgpt' && readKeys(out.model)) {
+CE.chatRead = { model: out.model, witness: restored, pictures: pictures, canLoadMore: out.canLoadMore };
+}
 return out;
+}
+CE.hasPopupReader = true;
+CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
+while (CE.popupRead) {
+try { await CE.popupRead; } catch (error) { /* A new popup can still read the page. */ }
+}
+if (mode !== 'all') return readForPopup(mode, owner, pictures, expectedUrl, witness);
+var job = readForPopup(mode, owner, pictures, expectedUrl, witness);
+CE.popupRead = job;
+try { return await job; }
+finally { if (CE.popupRead === job) CE.popupRead = null; }
 };
 })(globalThis);
 (function (root) {

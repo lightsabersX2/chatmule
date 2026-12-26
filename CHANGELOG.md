@@ -4,7 +4,10 @@ Versions in the Chrome Web Store are listed as released. Newer code on `main` an
 
 ## Unreleased
 
-The next release is being prepared. Its notes are added here when the release is approved.
+### 0.9.3 candidate
+
+- Chatmule keeps the messages collected from a long ChatGPT chat when you close and reopen its popup on the same conversation. You can export the messages after stopping a read, or retry the read to collect more.
+- Chatmule waits longer for older ChatGPT messages to appear. The popup reports how many messages it found and tells you when the total is unknown.
 
 ## 0.9.2, released 9 December 2026
 

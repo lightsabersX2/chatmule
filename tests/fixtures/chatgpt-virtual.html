@@ -6,12 +6,16 @@
 <script>
 (function () {
   var thrown = {}, N = 40, H = 300, sc = document.getElementById('sc'), inner = document.getElementById('inner');
+  var topReached;
   function render() {
+    if (sc.clientHeight === 600 && sc.scrollTop === 0 && topReached === undefined) topReached = performance.now();
     var lo = Math.max(0, Math.floor(sc.scrollTop / H) - 1), view = /grow/.test(location.search) ? sc.clientHeight : 600, hi = Math.min(N - 1, Math.ceil((sc.scrollTop + view) / H) + 1);
     // ?throw: like the real page, snap back to the newest messages each time a new batch of older ones is reached
     if (/throw/.test(location.search) && lo % 6 === 0 && lo < 36 && lo > 0 && !thrown[lo]) { thrown[lo] = 1; sc.scrollTop = 12000; return render(); }
     inner.textContent = '';
     for (var i = lo; i <= hi; i++) {
+      // Delay the oldest page until five seconds after the reader scrolls to the top.
+      if (/late/.test(location.search) && i < 4 && (topReached === undefined || performance.now() - topReached < 5000)) continue;
       var t = document.createElement('div');
       t.setAttribute('data-content-search-turn-key', 'turn-' + i);
       t.style.cssText = 'position:absolute;left:0;right:0;height:' + H + 'px;top:' + (i * H) + 'px';
