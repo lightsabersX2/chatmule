@@ -2,7 +2,7 @@
 /*
  * Runs the page-reading code (src/core/dom.js and src/sites/*) inside a real,
  * throwaway headless Chrome profile against the saved fixture pages, then
- * renders the result in Node and compares it with tests/golden/*.md.
+ * renders the result in Node and compares it with tests/golden/*.expected.md.
  *
  *   node tests/browser.js            compare
  *   node tests/browser.js --update   rewrite the golden files
@@ -102,7 +102,7 @@ CASES.forEach((c, i) => {
   res.model.exportedAt = '2026-01-01T00:00:00.000Z'; // fixed for stable golden files
   const md = F.markdown(res.model);
   if (!c.noGolden) {
-    const g = path.join(__dirname, 'golden', c.file.replace('.html', '.md'));
+    const g = path.join(__dirname, 'golden', c.file.replace('.html', '.expected.md'));
     if (update) fs.writeFileSync(g, md);
     check(c.file + ': markdown matches golden', fs.existsSync(g) && fs.readFileSync(g, 'utf8') === md);
   }
