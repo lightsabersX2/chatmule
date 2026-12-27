@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Listing text and release checks for the existing Chatmule item. The package script writes `dist/chatmule-0.9.5.zip`. The listing images are in `store/`.
+Listing text and release checks for the existing Chatmule item. The package script writes the versioned ZIP to `dist/`. The listing images are in `store/`.
 
 ## Store listing
 
@@ -52,7 +52,7 @@ Circuit Garden develops Chatmule independently. OpenAI, Anthropic, Google, xAI a
 - `activeTab`: Chatmule reads the chat in the tab the person is on, at the moment they click the toolbar button. Chatmule needs no access to any site in advance.
 - `scripting`: Chatmule injects its reading code into that tab after the click, to turn the chat on the page into text.
 - `storage`: Chatmule stores settings and keeps message selections as fingerprints without the chat text in browser session storage.
-- Chatmule 0.9.4 keeps a temporary copy of the messages found during a long ChatGPT read in the chat tab’s memory. The person can export from that copy when Chatmule can match the messages to the open conversation. Closing or reloading the tab clears the copy.
+- Chatmule keeps a temporary copy of the messages found during a long ChatGPT read in the chat tab’s memory. The person can export from that copy when Chatmule can match the messages to the open conversation. Closing or reloading the tab clears the copy.
 - The tab also holds the last read’s counts and stop reason. Chatmule keeps no chat text or addresses in that record.
 - Host permissions: none.
 - Remote code: none. All code is in the package.
@@ -75,10 +75,10 @@ Follow the [store media release check](store-media-release-check.md) before uplo
 
 ## Update the existing item
 
-1. Build from the exact release commit with `npm run package:store`. Record the Git commit and the SHA-256 of `dist/chatmule-0.9.5.zip` in the draft PR.
+1. Build from the exact release commit with `npm run package:store`. Record the Git commit and the SHA-256 of the ZIP in the draft PR.
 2. Test the unmodified ZIP. Unpack it and verify both Markdown and HTML exports in Brave using the same long ChatGPT conversation. Record counts and outcomes without including conversation content.
 3. In the Chrome Web Store Developer Dashboard, use the existing Chatmule item `gdgocnecejkoclkhnneojbdheoebjljn`. Confirm the submitted package against the recorded ZIP. If a ZIP is already under review, keep the submission as it is while reconciling the evidence.
-4. The privacy policy source is `site/privacy.html` in Chatmule. Circuit Garden serves the public copy from a separate website repository. Before publication, verify that the public copy covers 0.9.5.
+4. The privacy policy source is `site/privacy.html` in Chatmule. Circuit Garden serves the public copy from a separate website repository. Before publication, check that the public copy describes how the submitted build handles data. Update the policy when that handling changes.
 5. Obtain approval for the exact release before merging or publishing.
 
 [Google’s instructions for updating an existing item](https://developer.chrome.com/docs/webstore/update/)
