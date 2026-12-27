@@ -40,10 +40,10 @@
   function change() {
     CE.settings.save(read()).then(function (o) {
       draw(o);
-      saved.textContent = 'Saved.';
+      saved.textContent = 'Settings saved.';
       clearTimeout(timer);
       timer = setTimeout(function () { saved.textContent = ''; }, 2000);
-    }, function () { saved.textContent = 'The settings could not be saved.'; });
+    }, function () { saved.textContent = 'Chatmule couldn’t save the settings. Try changing the setting again.'; });
   }
 
   form.addEventListener('change', change);

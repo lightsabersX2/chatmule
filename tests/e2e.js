@@ -426,7 +426,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(700);
       const pv = await ev(opt, "document.getElementById('preview').textContent");
       check('settings page: preview follows the settings', /^packing-list-for-two-days-\d{4}-\d\d-\d\d\.md/.test(pv) && pv.includes('## Robin'));
-      check('settings page: says it saved', (await ev(opt, "document.getElementById('saved').textContent")) === 'Saved.');
+      check('settings page: says it saved', (await ev(opt, "document.getElementById('saved').textContent")) === 'Settings saved.');
       await shoot(opt, 'options-light.png', 900, 1100);
       await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }, opt.sid);
       await shoot(opt, 'options-dark.png', 900, 1100);
