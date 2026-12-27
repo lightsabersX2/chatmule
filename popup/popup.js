@@ -10,7 +10,7 @@
   var statusEl = $('status'), notice = $('notice'), buttons = $('buttons'), picker = $('picker'), list = $('list');
   var settings, tabId, documentId, url, witness, model, stateKey, anchor = [], ids = [], savedIds = null;
   var restoreMismatch = false;
-  var chosen = null, stopped = false, loading = false, canLoadMore = false, read, checking = false;
+  var chosen = null, stopped = false, loading = false, canLoadMore = false, read, checking = false, verificationPending = false;
   var pdf = new Map();
 
   function count(n) { return n + ' message' + (n === 1 ? '' : 's'); }
@@ -18,7 +18,8 @@
   function update() {
     var n = chosen ? chosen.size : model.turns.length;
     $('chooseToggle').textContent = chosen ? n + ' of ' + model.turns.length + ' selected' : 'Choose messages';
-    statusEl.textContent = count(model.turns.length) + ' found. ' + CE.format.coverage(model) + '.';
+    statusEl.textContent = count(model.turns.length) + ' found. ' + (verificationPending
+      ? 'Retry reading to verify the export.' : CE.format.coverage(model) + '.');
     $('whole').hidden = !canLoadMore;
     $('total').hidden = model.siteId !== 'chatgpt' || !canLoadMore;
     $('load').textContent = loading ? 'Stop' : needsRetry() ? 'Retry reading' : 'Load older messages';
@@ -39,11 +40,6 @@
 
   function needsRetry() {
     return model.coverage === 'stopped' || model.coverage === 'interrupted' || model.coverage === 'limited' || stopped;
-  }
-
-  function showReadStatus() {
-    var available = chosen ? chosen.size : model.turns.length;
-    say(needsRetry() && available ? 'You can export ' + count(available) + '.' : '');
   }
 
   async function digest(text) {
@@ -170,6 +166,7 @@
     var job = { id: crypto.randomUUID(), port: null, stop: false };
     read = job;
     loading = true;
+    verificationPending = false;
     stopped = true;
     writeState();
     update();
@@ -183,7 +180,7 @@
         if (['stopped', 'limited', 'interrupted'].includes(out.model.coverage)) {
           model.coverage = out.model.coverage;
           stopped = job.stop || model.coverage === 'stopped';
-          showReadStatus();
+          say('');
           writeState();
           return;
         }
@@ -200,12 +197,12 @@
       fillList();
       canLoadMore = out.canLoadMore;
       stopped = job.stop || model.coverage === 'stopped';
-      if (out.pending) say('The messages on screen don’t match the export. Try reading the chat again.');
-      else showReadStatus();
+      verificationPending = !!out.pending;
+      say('');
       writeState();
     } catch (e) {
       model.coverage = 'interrupted';
-      showReadStatus();
+      say('');
     } finally {
       read = null;
       loading = false;
@@ -285,10 +282,12 @@
       if (!capture) {
         var valid = await run('validate', null);
         if (valid && valid.pending) {
-          say('The messages on screen don’t match the export. Try reading the chat again.');
+          verificationPending = true;
+          say('');
           return;
         }
         if (!valid || !valid.ok) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
+        verificationPending = false;
       }
       var selection = chosen && Array.from(chosen);
       if (selection && capture) {
@@ -392,7 +391,7 @@
       $('title').textContent = model.title;
       $('choose').hidden = false;
       buttons.hidden = false;
-      showReadStatus();
+      say('');
       update();
     } catch (e) {
       fail('Open a chat on ChatGPT, Claude, Gemini, Grok or Google AI Mode and try again.');

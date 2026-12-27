@@ -8,6 +8,7 @@ Versions in the Chrome Web Store are listed as released. Newer code on `main` an
 
 - Chatmule keeps partial results while reading a long ChatGPT chat. You can save a file while the read is still running or after it stops.
 - The message count updates as message text appears. Moving through a virtualised chat can change which messages are visible without blocking the saved excerpt.
+- Exports format pasted Markdown documents, including fenced code, lists, tables and links. Status badges keep their shape in HTML, and check marks stay check marks in Markdown.
 
 ### 0.9.3 candidate
 

@@ -219,6 +219,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         /Reading stopped/.test(await state(pop)) && await geometry() === start);
       check('long chat: interrupted read offers a retry and an HTML export', await ev(pop,
         "load.textContent === 'Retry reading' && !document.querySelector('[data-action=html]').disabled"));
+      check('long chat: restored partial history needs no extra reassurance line', await notice(pop) === '');
       const partial = await exportHtml(pop);
       check('long chat: partial HTML has the retained count and coverage', typeof partial === 'string' &&
         new RegExp(retained + ' messages').test(partial) && /Coverage: Reading stopped/.test(partial) &&

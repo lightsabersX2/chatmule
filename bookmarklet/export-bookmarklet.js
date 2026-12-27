@@ -101,7 +101,10 @@ for (var i = 0; i < cols; i++) out.push(cell(cells[i]));
 return '| ' + out.join(' | ') + ' |';
 }
 var sep = [];
-for (var i = 0; i < cols; i++) sep.push('---');
+for (var i = 0; i < cols; i++) {
+var align = b.align && b.align[i];
+sep.push(align === 'center' ? ':---:' : align === 'left' ? ':---' : align === 'right' ? '---:' : '---');
+}
 var lines = [row(b.head), '| ' + sep.join(' | ') + ' |'];
 b.rows.forEach(function (r) { lines.push(row(r)); });
 return lines.join('\n');
@@ -113,6 +116,144 @@ return '[Chart' + (b.alt ? ': ' + b.alt : '') + (words ? '. Text in the chart: '
 function barText(b) {
 var n = Math.round((b.pct || 0) / 5);
 return new Array(n + 1).join('#') + new Array(20 - n + 1).join('.') + ' ' + (b.pct || 0) + '%';
+}
+function pastedMarkdown(text, depth) {
+depth = depth || 0;
+var lines = text.split('\n');
+var heading = /^(#{1,6})[ \t]+(\S.*)$/;
+var bullet = /^([-+*]|\d{1,9}\.)[ \t]+(\S.*)$/;
+var fence = /^ {0,3}(`{3,}|~{3,})[ \t]*([\w+#.-]*)[ \t]*$/;
+function closingFence(start, opening) {
+for (var i = start + 1; i < lines.length; i++) {
+var closer = /^ {0,3}(\S+)[ 	]*$/.exec(lines[i]);
+if (closer && closer[1].length >= opening.length && closer[1].split(opening[0]).join('') === '') return i;
+}
+return -1;
+}
+function inline(text) {
+var parts = [], start = 0;
+var tokens = /\\([\\`*_\[\]{}()#+!>.\-])|`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|(!?)\[([^\]\n]+)\]\(((?:https?:|mailto:)[^()\s]+)\)/gi;
+var match;
+while ((match = tokens.exec(text))) {
+if (match.index > start) parts.push({ t: 'text', s: text.slice(start, match.index) });
+if (match[1]) parts.push({ t: 'text', s: match[1] });
+else if (match[2]) parts.push({ t: 'code', s: match[2] });
+else if (match[6]) {
+if (match[5]) parts.push({ t: 'img', src: match[7], alt: match[6] });
+else parts.push({ t: 'a', href: match[7], c: [{ t: 'text', s: match[6] }] });
+} else parts.push({ t: match[3] ? 'b' : 'i', c: inline(match[3] || match[4]) });
+start = tokens.lastIndex;
+}
+if (start < text.length) parts.push({ t: 'text', s: text.slice(start) });
+return parts;
+}
+function cells(line) {
+return line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(function (cell) {
+return cell.trim().replace(/\\\|/g, '|');
+});
+}
+function startsTable(i) {
+if (i + 1 >= lines.length || !lines[i].includes('|') || !lines[i + 1].includes('|')) return false;
+var divider = cells(lines[i + 1]);
+return divider.length > 1 && divider.length === cells(lines[i]).length && divider.every(function (value) {
+return /^:?-{3,}:?$/.test(value);
+});
+}
+function readList(i, first) {
+var ordered = first[1].endsWith('.');
+var list = { t: ordered ? 'ol' : 'ul', items: [] };
+if (ordered) list.start = parseInt(first[1], 10);
+var item = first;
+while (item && item[1].endsWith('.') === ordered) {
+var body = [{ t: 'p', c: inline(item[2]) }], continuation = [];
+var indent = item[0].length - item[2].length;
+i++;
+while (i < lines.length && /^ +\S/.test(lines[i]) &&
+lines[i].length - lines[i].trimStart().length >= indent) {
+continuation.push(lines[i++].slice(indent));
+}
+if (continuation.length) {
+var nested = depth < 12 && pastedMarkdown(continuation.join('\n'), depth + 1);
+if (nested) body = body.concat(nested);
+else body.push({ t: 'p', c: inline(continuation.join('\n')) });
+}
+list.items.push(body);
+item = i < lines.length && lines[i].match(bullet);
+}
+return { block: list, next: i };
+}
+var blocks = [], headings = 0, lists = 0, tables = 0, sectionHead = false, fenced = false;
+for (var i = 0; i < lines.length;) {
+var line = lines[i];
+if (!line.trim()) { i++; continue; }
+var open = line.match(fence);
+if (open) {
+var close = closingFence(i, open[1]);
+if (close !== -1) {
+blocks.push({ t: 'code', lang: open[2], text: lines.slice(i + 1, close).join('\n') });
+i = close + 1;
+fenced = true;
+continue;
+}
+}
+if (/^<html(?:\s[^>]*)?>\s*$/i.test(line)) {
+var end = i + 1;
+while (end < lines.length && !/^<\/html>\s*$/i.test(lines[end])) end++;
+if (end < lines.length) {
+blocks.push({ t: 'code', lang: 'html', text: lines.slice(i, end + 1).join('\n') });
+i = end + 1;
+continue;
+}
+}
+var head = line.match(heading);
+if (head) {
+blocks.push({ t: 'h', l: head[1].length, c: inline(head[2]) });
+headings++;
+if (head[1].length > 1) sectionHead = true;
+i++;
+continue;
+}
+if (startsTable(i)) {
+var align = cells(lines[i + 1]).map(function (divider) {
+if (divider.startsWith(':')) return divider.endsWith(':') ? 'center' : 'left';
+return divider.endsWith(':') ? 'right' : null;
+});
+var table = { t: 'table', head: cells(line).map(inline), rows: [], align: align };
+i += 2;
+while (i < lines.length && lines[i].includes('|')) {
+var row = cells(lines[i]);
+if (row.length !== table.head.length) break;
+table.rows.push(row.map(inline));
+i++;
+}
+blocks.push(table);
+tables++;
+continue;
+}
+if (depth < 12 && /^> ?/.test(line)) {
+var quote = [];
+while (i < lines.length && /^> ?/.test(lines[i])) quote.push(lines[i++].replace(/^> ?/, ''));
+blocks.push({ t: 'quote', c: pastedMarkdown(quote.join('\n'), depth + 1) });
+continue;
+}
+var item = line.match(bullet);
+if (item) {
+var list = readList(i, item);
+blocks.push(list.block);
+i = list.next;
+lists++;
+continue;
+}
+var paragraph = inline(line);
+while (++i < lines.length && lines[i].trim() &&
+!heading.test(lines[i]) && !bullet.test(lines[i]) && !fence.test(lines[i]) && !startsTable(i) && !/^(?:<html\b|>)/i.test(lines[i])) {
+paragraph.push({ t: 'br' });
+inline(lines[i]).forEach(function (part) { paragraph.push(part); });
+}
+blocks.push({ t: 'p', c: paragraph });
+}
+return depth || fenced || tables || headings > 1 ||
+(headings && lists && (sectionHead || text.includes('\n\n'))) ? blocks : null;
 }
 function mdBlock(b, o) {
 switch (b.t) {
@@ -142,6 +283,8 @@ return '---';
 case 'math':
 return mathIsPassive(b.tex) ? '$$\n' + b.tex + '\n$$' : fenceFor(b.tex) + '\n' + b.tex + '\n' + fenceFor(b.tex);
 case 'raw':
+var markdown = pastedMarkdown(b.s);
+if (markdown) return mdBlocks(markdown, o);
 return b.s.split('\n').map(function (line) { return escapeLineStart(mdEscape(line)); }).join('\n');
 case 'widget': return mdBlocks(b.c, o);
 case 'doc': return (b.label ? '*' + mdEscape(b.label) + '*\n\n' : '') + mdBlocks(b.c, o);
@@ -260,13 +403,20 @@ return '<li>' + htmlBlocks(it, o) + '</li>';
 }).join('') + '</' + tag + '>';
 case 'quote': return '<blockquote>' + htmlBlocks(b.c, o) + '</blockquote>';
 case 'table':
-return '<table><thead><tr>' + b.head.map(function (c) { return '<th>' + htmlInline(c) + '</th>'; }).join('') +
+function cell(tag, c, i) {
+var align = b.align && b.align[i];
+var style = ['left', 'right', 'center'].includes(align) ? ' style="text-align:' + align + '"' : '';
+return '<' + tag + style + '>' + htmlInline(c) + '</' + tag + '>';
+}
+return '<table><thead><tr>' + b.head.map(function (c, i) { return cell('th', c, i); }).join('') +
 '</tr></thead><tbody>' + b.rows.map(function (r) {
-return '<tr>' + r.map(function (c) { return '<td>' + htmlInline(c) + '</td>'; }).join('') + '</tr>';
+return '<tr>' + r.map(function (c, i) { return cell('td', c, i); }).join('') + '</tr>';
 }).join('') + '</tbody></table>';
 case 'hr': return '<hr>';
 case 'math': return '<div class="math">$$\n' + esc(b.tex) + '\n$$</div>';
-case 'raw': return '<p class="user-text">' + esc(b.s) + '</p>';
+case 'raw':
+var markdown = pastedMarkdown(b.s);
+return markdown ? htmlBlocks(markdown, o) : '<p class="user-text">' + esc(b.s) + '</p>';
 case 'figure':
 return PIC_OK && /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(b.src || '')
 ? '<figure class="chart"><img alt="' + esc(figureText(b)) + '" src="' + b.src + '"></figure>'
@@ -748,7 +898,7 @@ if (v && (!parentCs || v !== parentCs.getPropertyValue(p))) add(p, v);
 });
 SIDES.forEach(function (s) {
 var m = cs.getPropertyValue('margin-' + s), pd = cs.getPropertyValue('padding-' + s);
-if (m && m !== '0px' && !isRoot) add('margin-' + s, m);
+if (m && !isRoot && (m !== '0px' || el.tagName.toLowerCase() === 'p')) add('margin-' + s, m);
 if (pd && pd !== '0px') add('padding-' + s, pd);
 var w = cs.getPropertyValue('border-' + s + '-width'), st = cs.getPropertyValue('border-' + s + '-style');
 if (!noBorder && st && st !== 'none' && w && w !== '0px') add('border-' + s, w + ' ' + st + ' ' + cs.getPropertyValue('border-' + s + '-color'));
@@ -757,7 +907,15 @@ CORNERS.forEach(function (c) {
 var r = cs.getPropertyValue('border-' + c + '-radius');
 if (r && r !== '0px') add('border-' + c + '-radius', r);
 });
-if (leaf) {
+var width = parseFloat(cs.getPropertyValue('width')), height = parseFloat(cs.getPropertyValue('height'));
+var fixedSize = el.hasAttribute('data-d-has-width') && el.hasAttribute('data-d-has-height');
+var roundBadge = !isRoot && height >= 12 && height <= 40 && width >= 12 &&
+(Math.abs(width - height) <= 2 || (fixedSize && width <= 72)) &&
+parseFloat(cs.getPropertyValue('border-top-left-radius')) >= height / 2;
+if (roundBadge) {
+add('width', width + 'px');
+add('height', height + 'px');
+} else if (leaf) {
 var w2 = cs.getPropertyValue('width'), h2 = cs.getPropertyValue('height');
 if (/^[\d.]+px$/.test(w2)) {
 var room = 0, pe = el && el.parentElement;
@@ -961,8 +1119,14 @@ if (!isRootCard(p[0]) || inside(p[0])) return;
 take(p);
 });
 bars.forEach(function (p) {
-var el = p[0], whole = el.parentElement ? el.parentElement.clientWidth : 0;
-if ((el.textContent || '').trim() || !whole || !el.clientHeight) return;
+var el = p[0], track = el.parentElement;
+if (!track || el.childElementCount || (el.textContent || '').trim() || !el.clientHeight) return;
+var whole = track.clientWidth;
+if (!whole || whole < 2 * track.clientHeight || Math.abs(track.clientHeight - el.clientHeight) > 1 ||
+!track.matches('[data-d-clip],[role="progressbar"]')) return;
+var radius = parseFloat(win.getComputedStyle(el).borderTopLeftRadius);
+if (!track.matches('[role="progressbar"]') && Math.abs(el.clientWidth - el.clientHeight) <= 2 &&
+radius >= el.clientHeight / 2) return;
 var pct = Math.max(0, Math.min(100, Math.round(100 * el.clientWidth / whole)));
 var d = doc.createElement('div');
 d.setAttribute('data-lce-bar', String(pct));

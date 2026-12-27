@@ -265,7 +265,7 @@
     });
     SIDES.forEach(function (s) {
       var m = cs.getPropertyValue('margin-' + s), pd = cs.getPropertyValue('padding-' + s);
-      if (m && m !== '0px' && !isRoot) add('margin-' + s, m);
+      if (m && !isRoot && (m !== '0px' || el.tagName.toLowerCase() === 'p')) add('margin-' + s, m);
       if (pd && pd !== '0px') add('padding-' + s, pd);
       var w = cs.getPropertyValue('border-' + s + '-width'), st = cs.getPropertyValue('border-' + s + '-style');
       if (!noBorder && st && st !== 'none' && w && w !== '0px') add('border-' + s, w + ' ' + st + ' ' + cs.getPropertyValue('border-' + s + '-color'));
@@ -274,7 +274,15 @@
       var r = cs.getPropertyValue('border-' + c + '-radius');
       if (r && r !== '0px') add('border-' + c + '-radius', r);
     });
-    if (leaf) {
+    var width = parseFloat(cs.getPropertyValue('width')), height = parseFloat(cs.getPropertyValue('height'));
+    var fixedSize = el.hasAttribute('data-d-has-width') && el.hasAttribute('data-d-has-height');
+    var roundBadge = !isRoot && height >= 12 && height <= 40 && width >= 12 &&
+      (Math.abs(width - height) <= 2 || (fixedSize && width <= 72)) &&
+      parseFloat(cs.getPropertyValue('border-top-left-radius')) >= height / 2;
+    if (roundBadge) {
+      add('width', width + 'px');
+      add('height', height + 'px');
+    } else if (leaf) {
       var w2 = cs.getPropertyValue('width'), h2 = cs.getPropertyValue('height');
       if (/^[\d.]+px$/.test(w2)) {
         // a bar or a line: its width as a share of the box it sits in
@@ -496,8 +504,14 @@
       take(p);
     });
     bars.forEach(function (p) {
-      var el = p[0], whole = el.parentElement ? el.parentElement.clientWidth : 0;
-      if ((el.textContent || '').trim() || !whole || !el.clientHeight) return;
+      var el = p[0], track = el.parentElement;
+      if (!track || el.childElementCount || (el.textContent || '').trim() || !el.clientHeight) return;
+      var whole = track.clientWidth;
+      if (!whole || whole < 2 * track.clientHeight || Math.abs(track.clientHeight - el.clientHeight) > 1 ||
+          !track.matches('[data-d-clip],[role="progressbar"]')) return;
+      var radius = parseFloat(win.getComputedStyle(el).borderTopLeftRadius);
+      if (!track.matches('[role="progressbar"]') && Math.abs(el.clientWidth - el.clientHeight) <= 2 &&
+          radius >= el.clientHeight / 2) return;
       var pct = Math.max(0, Math.min(100, Math.round(100 * el.clientWidth / whole)));
       var d = doc.createElement('div');
       d.setAttribute('data-lce-bar', String(pct));

@@ -202,6 +202,10 @@ const ic = results[18].model, icm = F.markdown(ic), ich = F.html(ic);
 check('icons: ticks and crosses in a table become characters', /\| Plan \| \u2713 \|  \|/.test(icm) && /\| Build \| \u2717 \| \u2713 \|/.test(icm) && /<td>\u2713<\/td>/.test(ich));
 check('icons: a card keeps its icon as a drawing, and only plain shapes', /<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px[^"]*"><path d="M3 3h18v18H3z"><\/path><\/svg>/.test(ich) && !/<use|href="other/.test(ich));
 check('cards: a growing label keeps its room and a bar keeps its share of the width', /flex-grow:1/.test(ich) && /width:26\.6\d?%|width:2[5-7](\.\d+)?%/.test(ich));
+check('cards: a numbered badge keeps a square footprint and its label has no default margin',
+  /width:24px;height:24px"><p style="[^"]*margin-top:0px[^"]*">3<\/p>/.test(ich));
+check('cards: wrapped status icons are kept as ticks in Markdown rather than percentages',
+  /\u2713: Done/.test(icm) && !/`[#.]{20} \d+%`/.test(icm));
 check('sources: a source chip stays in its sentence as a name, without a picture', /The feature is in beta\. \(Example Help \+1\)/.test(icm) && !/\[image|favicons/i.test(icm) && !/favicons|\[Image/.test(ich));
 check('document: a separate text keeps its label and box', /<section class="doc"><div class="doc-h"><span>Writing<\/span>/.test(ich) && /\*Writing\*\n\n### Handover/.test(icm) && !/Copy/.test(icm));
 const oversized = results[CASES.findIndex(c => c.file === 'chatgpt-oversized.html')];
