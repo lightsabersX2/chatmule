@@ -101,7 +101,10 @@ for (var i = 0; i < cols; i++) out.push(cell(cells[i]));
 return '| ' + out.join(' | ') + ' |';
 }
 var sep = [];
-for (var i = 0; i < cols; i++) sep.push('---');
+for (var i = 0; i < cols; i++) {
+var align = b.align && b.align[i];
+sep.push(align === 'center' ? ':---:' : align === 'left' ? ':---' : align === 'right' ? '---:' : '---');
+}
 var lines = [row(b.head), '| ' + sep.join(' | ') + ' |'];
 b.rows.forEach(function (r) { lines.push(row(r)); });
 return lines.join('\n');
@@ -113,6 +116,144 @@ return '[Chart' + (b.alt ? ': ' + b.alt : '') + (words ? '. Text in the chart: '
 function barText(b) {
 var n = Math.round((b.pct || 0) / 5);
 return new Array(n + 1).join('#') + new Array(20 - n + 1).join('.') + ' ' + (b.pct || 0) + '%';
+}
+function pastedMarkdown(text, depth) {
+depth = depth || 0;
+var lines = text.split('\n');
+var heading = /^(#{1,6})[ \t]+(\S.*)$/;
+var bullet = /^([-+*]|\d{1,9}\.)[ \t]+(\S.*)$/;
+var fence = /^ {0,3}(`{3,}|~{3,})[ \t]*([\w+#.-]*)[ \t]*$/;
+function closingFence(start, opening) {
+for (var i = start + 1; i < lines.length; i++) {
+var closer = /^ {0,3}(\S+)[ 	]*$/.exec(lines[i]);
+if (closer && closer[1].length >= opening.length && closer[1].split(opening[0]).join('') === '') return i;
+}
+return -1;
+}
+function inline(text) {
+var parts = [], start = 0;
+var tokens = /\\([\\`*_\[\]{}()#+!>.\-])|`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|(!?)\[([^\]\n]+)\]\(((?:https?:|mailto:)[^()\s]+)\)/gi;
+var match;
+while ((match = tokens.exec(text))) {
+if (match.index > start) parts.push({ t: 'text', s: text.slice(start, match.index) });
+if (match[1]) parts.push({ t: 'text', s: match[1] });
+else if (match[2]) parts.push({ t: 'code', s: match[2] });
+else if (match[6]) {
+if (match[5]) parts.push({ t: 'img', src: match[7], alt: match[6] });
+else parts.push({ t: 'a', href: match[7], c: [{ t: 'text', s: match[6] }] });
+} else parts.push({ t: match[3] ? 'b' : 'i', c: inline(match[3] || match[4]) });
+start = tokens.lastIndex;
+}
+if (start < text.length) parts.push({ t: 'text', s: text.slice(start) });
+return parts;
+}
+function cells(line) {
+return line.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(function (cell) {
+return cell.trim().replace(/\\\|/g, '|');
+});
+}
+function startsTable(i) {
+if (i + 1 >= lines.length || !lines[i].includes('|') || !lines[i + 1].includes('|')) return false;
+var divider = cells(lines[i + 1]);
+return divider.length > 1 && divider.length === cells(lines[i]).length && divider.every(function (value) {
+return /^:?-{3,}:?$/.test(value);
+});
+}
+function readList(i, first) {
+var ordered = first[1].endsWith('.');
+var list = { t: ordered ? 'ol' : 'ul', items: [] };
+if (ordered) list.start = parseInt(first[1], 10);
+var item = first;
+while (item && item[1].endsWith('.') === ordered) {
+var body = [{ t: 'p', c: inline(item[2]) }], continuation = [];
+var indent = item[0].length - item[2].length;
+i++;
+while (i < lines.length && /^ +\S/.test(lines[i]) &&
+lines[i].length - lines[i].trimStart().length >= indent) {
+continuation.push(lines[i++].slice(indent));
+}
+if (continuation.length) {
+var nested = depth < 12 && pastedMarkdown(continuation.join('\n'), depth + 1);
+if (nested) body = body.concat(nested);
+else body.push({ t: 'p', c: inline(continuation.join('\n')) });
+}
+list.items.push(body);
+item = i < lines.length && lines[i].match(bullet);
+}
+return { block: list, next: i };
+}
+var blocks = [], headings = 0, lists = 0, tables = 0, sectionHead = false, fenced = false;
+for (var i = 0; i < lines.length;) {
+var line = lines[i];
+if (!line.trim()) { i++; continue; }
+var open = line.match(fence);
+if (open) {
+var close = closingFence(i, open[1]);
+if (close !== -1) {
+blocks.push({ t: 'code', lang: open[2], text: lines.slice(i + 1, close).join('\n') });
+i = close + 1;
+fenced = true;
+continue;
+}
+}
+if (/^<html(?:\s[^>]*)?>\s*$/i.test(line)) {
+var end = i + 1;
+while (end < lines.length && !/^<\/html>\s*$/i.test(lines[end])) end++;
+if (end < lines.length) {
+blocks.push({ t: 'code', lang: 'html', text: lines.slice(i, end + 1).join('\n') });
+i = end + 1;
+continue;
+}
+}
+var head = line.match(heading);
+if (head) {
+blocks.push({ t: 'h', l: head[1].length, c: inline(head[2]) });
+headings++;
+if (head[1].length > 1) sectionHead = true;
+i++;
+continue;
+}
+if (startsTable(i)) {
+var align = cells(lines[i + 1]).map(function (divider) {
+if (divider.startsWith(':')) return divider.endsWith(':') ? 'center' : 'left';
+return divider.endsWith(':') ? 'right' : null;
+});
+var table = { t: 'table', head: cells(line).map(inline), rows: [], align: align };
+i += 2;
+while (i < lines.length && lines[i].includes('|')) {
+var row = cells(lines[i]);
+if (row.length !== table.head.length) break;
+table.rows.push(row.map(inline));
+i++;
+}
+blocks.push(table);
+tables++;
+continue;
+}
+if (depth < 12 && /^> ?/.test(line)) {
+var quote = [];
+while (i < lines.length && /^> ?/.test(lines[i])) quote.push(lines[i++].replace(/^> ?/, ''));
+blocks.push({ t: 'quote', c: pastedMarkdown(quote.join('\n'), depth + 1) });
+continue;
+}
+var item = line.match(bullet);
+if (item) {
+var list = readList(i, item);
+blocks.push(list.block);
+i = list.next;
+lists++;
+continue;
+}
+var paragraph = inline(line);
+while (++i < lines.length && lines[i].trim() &&
+!heading.test(lines[i]) && !bullet.test(lines[i]) && !fence.test(lines[i]) && !startsTable(i) && !/^(?:<html\b|>)/i.test(lines[i])) {
+paragraph.push({ t: 'br' });
+inline(lines[i]).forEach(function (part) { paragraph.push(part); });
+}
+blocks.push({ t: 'p', c: paragraph });
+}
+return depth || fenced || tables || headings > 1 ||
+(headings && lists && (sectionHead || text.includes('\n\n'))) ? blocks : null;
 }
 function mdBlock(b, o) {
 switch (b.t) {
@@ -142,6 +283,8 @@ return '---';
 case 'math':
 return mathIsPassive(b.tex) ? '$$\n' + b.tex + '\n$$' : fenceFor(b.tex) + '\n' + b.tex + '\n' + fenceFor(b.tex);
 case 'raw':
+var markdown = pastedMarkdown(b.s);
+if (markdown) return mdBlocks(markdown, o);
 return b.s.split('\n').map(function (line) { return escapeLineStart(mdEscape(line)); }).join('\n');
 case 'widget': return mdBlocks(b.c, o);
 case 'doc': return (b.label ? '*' + mdEscape(b.label) + '*\n\n' : '') + mdBlocks(b.c, o);
@@ -260,13 +403,20 @@ return '<li>' + htmlBlocks(it, o) + '</li>';
 }).join('') + '</' + tag + '>';
 case 'quote': return '<blockquote>' + htmlBlocks(b.c, o) + '</blockquote>';
 case 'table':
-return '<table><thead><tr>' + b.head.map(function (c) { return '<th>' + htmlInline(c) + '</th>'; }).join('') +
+function cell(tag, c, i) {
+var align = b.align && b.align[i];
+var style = ['left', 'right', 'center'].includes(align) ? ' style="text-align:' + align + '"' : '';
+return '<' + tag + style + '>' + htmlInline(c) + '</' + tag + '>';
+}
+return '<table><thead><tr>' + b.head.map(function (c, i) { return cell('th', c, i); }).join('') +
 '</tr></thead><tbody>' + b.rows.map(function (r) {
-return '<tr>' + r.map(function (c) { return '<td>' + htmlInline(c) + '</td>'; }).join('') + '</tr>';
+return '<tr>' + r.map(function (c, i) { return cell('td', c, i); }).join('') + '</tr>';
 }).join('') + '</tbody></table>';
 case 'hr': return '<hr>';
 case 'math': return '<div class="math">$$\n' + esc(b.tex) + '\n$$</div>';
-case 'raw': return '<p class="user-text">' + esc(b.s) + '</p>';
+case 'raw':
+var markdown = pastedMarkdown(b.s);
+return markdown ? htmlBlocks(markdown, o) : '<p class="user-text">' + esc(b.s) + '</p>';
 case 'figure':
 return PIC_OK && /^data:image\/svg\+xml;base64,[A-Za-z0-9+\/=]+$/.test(b.src || '')
 ? '<figure class="chart"><img alt="' + esc(figureText(b)) + '" src="' + b.src + '"></figure>'
@@ -373,14 +523,16 @@ return '';
 }
 function exportedLine(model, o) {
 var n = model.turns.length;
+var readHistory = ['stopped', 'interrupted', 'limited', 'uncertain'].includes(model.coverage);
 return 'Exported from ' + (model.siteName || 'a chat site') + (o.exportDate ? ' on ' + day(model) : '') +
-(o.messageCount ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
+(o.messageCount || readHistory ? ', ' + n + ' message' + (n === 1 ? '' : 's') : '');
 }
 function coverage(model) {
 var labels = {
 visible: 'Page messages only, history may be incomplete',
 uncertain: 'History checked, completeness is uncertain',
 stopped: 'Reading stopped, history may be incomplete',
+interrupted: 'Reading was interrupted, history may be incomplete',
 limited: 'Local size or time limit reached, export is incomplete',
 complete: 'Complete conversation'
 };
@@ -523,6 +675,14 @@ out.turns = model.turns.filter(function (t, i) { return indexes.indexOf(i) !== -
 if (out.turns.length !== model.turns.length) { out.partial = true; out.selected = true; }
 return out;
 }
+CE.turnIdentity = function (turn) {
+if (!turn.keys || !turn.keys.length) return null;
+var content = JSON.stringify(turn.blocks, function (key, value) {
+return key === 'data' || key === 'html' || (key === 'src' && typeof value === 'string' && value.startsWith('data:'))
+? undefined : value;
+});
+return JSON.stringify([turn.keys, turn.role, content]);
+};
 CE.render = {
 mdBlocks: mdBlocks, txtBlocks: txtBlocks, htmlBlocks: htmlBlocks, mdInline: mdInline,
 mdEscape: mdEscape, codeSpan: codeSpan
@@ -552,6 +712,17 @@ var PIC_MIN = 64, PIC_SIDE = 1600, PIC_BUDGET = 3000000;
 var pics = Object.create(null), picBytes = 0, copyPictures = true;
 var widgets = [];
 function resetPictures(copy) { pics = Object.create(null); picBytes = 0; widgets = []; copyPictures = copy !== false; }
+function withFreshPictures(copy, read) {
+var saved = { pics: pics, bytes: picBytes, widgets: widgets, copy: copyPictures };
+resetPictures(copy);
+try { return read(); }
+finally {
+pics = saved.pics;
+picBytes = saved.bytes;
+widgets = saved.widgets;
+copyPictures = saved.copy;
+}
+}
 function grabPicture(img) {
 try {
 var w = img.naturalWidth, h = img.naturalHeight;
@@ -727,7 +898,7 @@ if (v && (!parentCs || v !== parentCs.getPropertyValue(p))) add(p, v);
 });
 SIDES.forEach(function (s) {
 var m = cs.getPropertyValue('margin-' + s), pd = cs.getPropertyValue('padding-' + s);
-if (m && m !== '0px' && !isRoot) add('margin-' + s, m);
+if (m && !isRoot && (m !== '0px' || el.tagName.toLowerCase() === 'p')) add('margin-' + s, m);
 if (pd && pd !== '0px') add('padding-' + s, pd);
 var w = cs.getPropertyValue('border-' + s + '-width'), st = cs.getPropertyValue('border-' + s + '-style');
 if (!noBorder && st && st !== 'none' && w && w !== '0px') add('border-' + s, w + ' ' + st + ' ' + cs.getPropertyValue('border-' + s + '-color'));
@@ -736,7 +907,15 @@ CORNERS.forEach(function (c) {
 var r = cs.getPropertyValue('border-' + c + '-radius');
 if (r && r !== '0px') add('border-' + c + '-radius', r);
 });
-if (leaf) {
+var width = parseFloat(cs.getPropertyValue('width')), height = parseFloat(cs.getPropertyValue('height'));
+var fixedSize = el.hasAttribute('data-d-has-width') && el.hasAttribute('data-d-has-height');
+var roundBadge = !isRoot && height >= 12 && height <= 40 && width >= 12 &&
+(Math.abs(width - height) <= 2 || (fixedSize && width <= 72)) &&
+parseFloat(cs.getPropertyValue('border-top-left-radius')) >= height / 2;
+if (roundBadge) {
+add('width', width + 'px');
+add('height', height + 'px');
+} else if (leaf) {
 var w2 = cs.getPropertyValue('width'), h2 = cs.getPropertyValue('height');
 if (/^[\d.]+px$/.test(w2)) {
 var room = 0, pe = el && el.parentElement;
@@ -940,8 +1119,14 @@ if (!isRootCard(p[0]) || inside(p[0])) return;
 take(p);
 });
 bars.forEach(function (p) {
-var el = p[0], whole = el.parentElement ? el.parentElement.clientWidth : 0;
-if ((el.textContent || '').trim() || !whole || !el.clientHeight) return;
+var el = p[0], track = el.parentElement;
+if (!track || el.childElementCount || (el.textContent || '').trim() || !el.clientHeight) return;
+var whole = track.clientWidth;
+if (!whole || whole < 2 * track.clientHeight || Math.abs(track.clientHeight - el.clientHeight) > 1 ||
+!track.matches('[data-d-clip],[role="progressbar"]')) return;
+var radius = parseFloat(win.getComputedStyle(el).borderTopLeftRadius);
+if (!track.matches('[role="progressbar"]') && Math.abs(el.clientWidth - el.clientHeight) <= 2 &&
+radius >= el.clientHeight / 2) return;
 var pct = Math.max(0, Math.min(100, Math.round(100 * el.clientWidth / whole)));
 var d = doc.createElement('div');
 d.setAttribute('data-lce-bar', String(pct));
@@ -1289,7 +1474,7 @@ node = node.nextSibling;
 }
 return true;
 }
-CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, fitsMessage: fitsMessage };
+CE.dom = { domToBlocks: domToBlocks, userBlocks: userBlocks, resetPictures: resetPictures, withFreshPictures: withFreshPictures, fitsMessage: fitsMessage };
 })(globalThis);
 (function (root) {
 'use strict';
@@ -1477,7 +1662,7 @@ return s.length > 60 ? s.slice(0, 57).trim() + '...' : s;
 function noSite() {
 return { ok: false, error: 'Open either ChatGPT, Claude, Gemini, Grok or Google AI Mode.' };
 }
-var MAX_ITEMS = 2000, MAX_MODEL = 6000000;
+var MAX_ITEMS = 2000, MAX_MODEL = 6000000, HISTORY_QUIET_MS = 6000;
 function changed() {
 return { ok: false, error: 'The conversation changed. Reopen Chatmule to read it again.' };
 }
@@ -1492,10 +1677,12 @@ bytes += JSON.stringify(blocks).length;
 if (bytes > MAX_MODEL) { limited = true; break; }
 if (!blocks.length) continue;
 var last = turns[turns.length - 1];
-if (last && last.role === it.role && !it.separate) {
+if (last && last.role === it.role && !it.separate &&
+(site.id !== 'chatgpt' || !it.key || (last.keys && last.keys.includes(it.key)))) {
 Array.prototype.push.apply(last.blocks, blocks);
-if (last.keys && it.key) last.keys.push(it.key);
-else delete last.keys;
+if (last.keys && it.key) {
+if (site.id !== 'chatgpt' || !last.keys.includes(it.key)) last.keys.push(it.key);
+} else delete last.keys;
 }
 else {
 var turn = { role: it.role, blocks: blocks };
@@ -1518,7 +1705,7 @@ siteId: site.id,
 siteName: site.name,
 title: title,
 url: loc.href || '',
-coverage: limited ? 'limited' : extra && extra.stopped ? 'stopped' : extra && extra.history ? 'uncertain' : 'visible',
+coverage: limited ? 'limited' : extra && extra.stopped ? 'stopped' : extra && extra.interrupted ? 'interrupted' : extra && extra.history ? 'uncertain' : 'visible',
 exportedAt: new Date().toISOString(),
 turns: turns
 };
@@ -1532,17 +1719,19 @@ if (!it.el || !CE.dom.fitsMessage(it.el)) return null;
 return it.plain ? CE.dom.userBlocks(it.el, doc) : CE.dom.domToBlocks(it.el, doc);
 }
 CE.extractConversation = function (doc, loc, pictures) {
-CE.dom.resetPictures(pictures !== false);
-try {
+return CE.dom.withFreshPictures(pictures, function () {
 var site = CE.findSite(loc.hostname, loc);
 if (!site) return noSite();
 var found = site.extract(doc);
 var res = finish(site, found, found.items, doc, loc);
 res.canLoadMore = !!(site.scroller && site.scroller(doc));
 return res;
-} finally { CE.dom.resetPictures(); }
+});
 };
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function resourceCount(win) {
+return win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
+}
 function stepSize(h) { return Math.max(240, Math.round(h * 0.7)); }
 CE.extractConversationAsync = function (doc, loc, opts) {
 opts = opts || {};
@@ -1553,7 +1742,7 @@ CE.live = CE.live || [];
 var running = CE.runs.get(doc);
 if (running) {
 var again = function () { return CE.extractConversationAsync(doc, loc, opts); };
-running.state.cancelled = true;
+running.state.reason = 'replaced';
 return running.promise.then(again, again);
 }
 CE.dom.resetPictures(opts.pictures !== false);
@@ -1563,14 +1752,20 @@ var liveHref = view && view.location.href;
 function sameConversation() {
 return loc.href === href && (!view || view.location.href === liveHref);
 }
-var state = { cancelled: false, byUser: false };
-function cancelled() { return state.cancelled || !sameConversation() || !!(opts.isCancelled && opts.isCancelled()); }
+var state = { reason: null, byUser: false };
+function cancelled() {
+if (!sameConversation()) state.reason = 'chat-changed';
+else if (!state.reason && opts.isCancelled && opts.isCancelled()) {
+state.reason = opts.stopReason ? opts.stopReason() : 'requested';
+}
+return !!state.reason;
+}
 CE.live.push(state);
-CE.cancel = function () { CE.live.forEach(function (st) { st.cancelled = true; }); };
+CE.cancel = function () { CE.live.forEach(function (st) { st.reason = 'requested'; }); };
 var win = doc.defaultView;
 function onUser(e) {
 if (e.type === 'keydown' && e.key !== 'Escape') return;
-state.cancelled = true;
+state.reason = e.type === 'keydown' ? 'escape' : e.type === 'wheel' ? 'wheel' : 'touch';
 state.byUser = true;
 }
 function listen(on) {
@@ -1584,14 +1779,20 @@ CE.dom.resetPictures();
 listen(false);
 CE.runs.delete(doc);
 CE.live = CE.live.filter(function (st) { return st !== state; });
-return sameConversation() ? res : changed();
+var same = sameConversation();
+if (opts.onStop) opts.onStop(same ? state.reason || (res && res.stopReason) || 'settled' : 'chat-changed');
+return same ? res : changed();
 }
 listen(true);
 var result;
+function report(model, phase) {
+if (!model) return;
+if (opts.onSnapshot) opts.onSnapshot(model, phase);
+else if (opts.onProgress) opts.onProgress(model.turns.length, phase);
+}
 async function expandRead() {
 var sc = site.scroller && site.scroller(doc);
 if (!sc) return null;
-function count() { return site.extract(doc).items.length; }
 function keys(f) { return f.items.map(function (i) { return i.key; }); }
 var seen = keys(site.extract(doc)), before = seen.length, old = sc.getAttribute('style'), top = sc.scrollTop;
 var atBottom = top + sc.clientHeight >= sc.scrollHeight - 5;
@@ -1606,29 +1807,86 @@ if (old === null) sc.removeAttribute('style'); else sc.setAttribute('style', old
 function place() { if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = atBottom ? sc.scrollHeight : top; }
 place(); setTimeout(place, 400);
 }
+var best = null, settled = false, revision = 0, captured = -1, lastContent = '';
+var observer = win && win.MutationObserver && new win.MutationObserver(function () { revision++; });
+if (observer) observer.observe(sc, {
+subtree: true, childList: true, characterData: true, attributes: true,
+attributeFilter: ['data-content-search-turn-key', 'href', 'src']
+});
 try {
-var px = 3000000, same = 0, last = -1, lastLoaded = -1, t0 = Date.now();
+var px = 3000000, last = '', lastLoaded = -1, t0 = Date.now(), activeAt = t0;
 size(px);
-while (!cancelled() && Date.now() - t0 < 15000) {
+while (!cancelled() && Date.now() - t0 < 25000) {
 await sleep(500);
-var n = count();
+if (!sameConversation()) break;
+var current = site.extract(doc);
+var n = current.items.length;
+var mountedSignature = JSON.stringify(keys(current));
+var content = lastContent;
+if (mountedSignature !== last || captured !== revision) {
+captured = revision;
+var budget = MAX_MODEL;
+content = JSON.stringify(current.items.slice(0, MAX_ITEMS).map(function (item) {
+var text = item.el.textContent || '';
+var excerpt = text.slice(0, Math.max(0, budget));
+budget -= excerpt.length;
+return [item.role, text.length, excerpt, item.el.childElementCount];
+}));
+}
+var changedWindow = mountedSignature !== last || content !== lastContent;
+if (changedWindow) {
+lastContent = content;
+var snapshot = finish(site, current, current.items, doc, loc, { history: true, interrupted: true });
+if (snapshot.ok) {
+if (!best || snapshot.model.turns.length >= best.turns.length) best = snapshot.model;
+report(snapshot.model, 'loading');
+}
+}
 if (n > MAX_ITEMS) break;
-var loaded = win && win.performance && win.performance.getEntriesByType ? win.performance.getEntriesByType('resource').length : 0;
-if (sc.scrollHeight > sc.clientHeight + 4 && px < 24000000) { px *= 2; size(px); same = 0; }
-else if (n === last && loaded === lastLoaded) { if (++same >= 12) break; }
-else same = 0;
-last = n; lastLoaded = loaded;
-if (opts.onProgress) opts.onProgress(n, same >= 2 ? 'checking' : 'loading');
+var loaded = resourceCount(win);
+var mounted = new Set(keys(current));
+var quietMs = n > before && seen.every(function (key) { return mounted.has(key); })
+? 11000 : HISTORY_QUIET_MS;
+if (sc.scrollHeight > sc.clientHeight + 4 && px < 24000000) {
+px *= 2;
+size(px);
+activeAt = Date.now();
+} else if (changedWindow || loaded !== lastLoaded) activeAt = Date.now();
+else if (Date.now() - activeAt >= quietMs) { settled = true; break; }
+last = mountedSignature;
+lastLoaded = loaded;
 }
 if (!sameConversation()) { back(); return done(changed()); }
 var f = site.extract(doc);
 var now = keys(f);
 var kept = seen.every(function (k) { return k && now.indexOf(k) !== -1; });
 if ((!kept || now.length <= before) && !cancelled()) { back(); await sleep(500); return null; }
-var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled() });
+var res = finish(site, f, f.items, doc, loc, { history: true, stopped: cancelled(), interrupted: !settled });
+if (res.ok) {
+report(res.model, 'loading');
+if (best && best.turns.length > res.model.turns.length) {
+res.model = Object.assign({}, best, { coverage: res.model.coverage });
+}
+} else if (best && cancelled()) res = { ok: true, model: Object.assign({}, best, { coverage: 'stopped' }) };
+if (res.model && res.model.coverage === 'limited') res.stopReason = 'size-limit';
+else if (!settled && !state.reason) res.stopReason = 'time-limit';
 back();
+if (res.stopReason === 'time-limit') {
+await sleep(500);
+if (!cancelled()) return null;
+}
 return done(res);
-} catch (e) { back(); done(); throw e; }
+} catch (e) {
+back();
+if (best && sameConversation()) {
+best.coverage = 'interrupted';
+return done({ ok: true, model: best, stopReason: 'read-error' });
+}
+done({ stopReason: 'read-error' });
+throw e;
+} finally {
+if (observer) observer.disconnect();
+}
 }
 function scrollRead() {
 var sc = site.scroller && site.scroller(doc);
@@ -1638,8 +1896,8 @@ if (!sc || !keyed) return Promise.resolve(done(finish(site, first, first.items, 
 var records = Object.create(null);   // key -> { items: [...], size }
 var order = [];     // keys, oldest first
 var found = first;
-var limited = false, total = 0;
-async function snapshot() {
+var limited = false, total = 0, changedRecords = false, lastCheckpoint = 0;
+function snapshot(older) {
 if (!sameConversation() || limited) return;
 found = site.extract(doc);
 var groups = Object.create(null), keys = [];
@@ -1659,38 +1917,56 @@ if (found.items.length > MAX_ITEMS) limited = true;
 keys.forEach(function (k) {
 var size = JSON.stringify(groups[k]).length;
 var old = records[k] ? records[k].size : 0;
-if (size <= old) return;
+if (size < old || (old && JSON.stringify(records[k].items) === JSON.stringify(groups[k]))) return;
 if (total - old + size > MAX_MODEL || (!old && Object.keys(records).length >= MAX_ITEMS)) {
 limited = true;
 return;
 }
 total += size - old;
+changedRecords = true;
 records[k] = { items: groups[k], size: size };
 });
+var insertAt = -1;
 for (var i = 0; i < keys.length; i++) {
-if (!records[keys[i]] || order.indexOf(keys[i]) !== -1) continue;
-var anchor = -1;
-for (var j = i + 1; j < keys.length; j++) {
-var at = order.indexOf(keys[j]);
-if (at !== -1) { anchor = at; break; }
+var known = order.indexOf(keys[i]);
+if (known !== -1) { insertAt = known + 1; continue; }
+if (!records[keys[i]]) continue;
+if (insertAt === -1) {
+for (var j = i + 1; j < keys.length && insertAt === -1; j++) insertAt = order.indexOf(keys[j]);
+if (insertAt === -1) insertAt = older ? 0 : order.length;
 }
-if (anchor === -1) order.push(keys[i]); else order.splice(anchor, 0, keys[i]);
+order.splice(insertAt++, 0, keys[i]);
 }
-if (opts.onProgress) opts.onProgress(order.length, 'scrolling');
+if (changedRecords && Date.now() - lastCheckpoint >= 750) {
+var partial = collected(true);
+if (partial.ok) report(partial.model, 'scrolling');
+changedRecords = false;
+lastCheckpoint = Date.now();
+}
+}
+var outOfTime = false, interrupted = false, readError = false;
+function collected(checkpoint) {
+var items = [];
+order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
+var res = finish(site, found, items, doc, loc, {
+history: true, stopped: !checkpoint && cancelled(), limited: limited || outOfTime, interrupted: checkpoint || interrupted
+});
+res.stopReason = limited ? 'size-limit' : outOfTime ? 'time-limit' : readError ? 'read-error' : interrupted ? 'no-progress' : 'settled';
+return res;
 }
 var started = Date.now();
 var origTop = sc.scrollTop;
 var startedAtBottom = origTop + sc.clientHeight >= sc.scrollHeight - 5;
 return (async function () {
-await snapshot();
-var stuck = 0, settle = 0, rounds = 0, lastGrowth = 0, lastCount = order.length;
+snapshot(false);
+var stuck = 0, quietSince = null, rounds = 0, lastGrowth = 0, lastCount = order.length;
+var lastLoaded = resourceCount(win);
 function recover() {
 var oldest = order[0];
 var it = found.items.filter(function (i) { return i.key === oldest; })[0];
 if (it && it.el.scrollIntoView) { it.el.scrollIntoView({ block: 'start' }); return true; }
 return false;
 }
-var outOfTime = false;
 function timeLeft() {
 if (cancelled() || limited) return false;
 if (rounds++ >= 500 || Date.now() - started >= 60000) { outOfTime = true; return false; }
@@ -1710,18 +1986,21 @@ while (timeLeft()) {
 var before = sc.scrollTop, size = sc.scrollHeight, count = order.length;
 if (before > 0) step(true);
 await sleep(200);
-await snapshot();
+snapshot(sc.scrollTop <= before);
 if (order.length > lastCount) { lastCount = order.length; lastGrowth = rounds; }
-else if (rounds - lastGrowth > 120 && sc.scrollTop > 0) break;
-if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await sleep(200); await snapshot(); continue; }
+else if (rounds - lastGrowth > 120 && sc.scrollTop > 0) { interrupted = true; break; }
+if (sc.scrollTop > before + 60 && !state.byUser) { recover(); await sleep(200); snapshot(true); continue; }
 if (sc.scrollTop <= 0) {
-await sleep(500);
-await snapshot();
-if (sc.scrollTop <= 0 && sc.scrollHeight === size && order.length === count) { if (++settle >= 2) break; }
-else settle = 0;
-} else if (sc.scrollTop === before) {
-if (++stuck >= 8) break;
-} else stuck = 0;
+var loaded = resourceCount(win);
+if (before > 0 || sc.scrollHeight !== size || order.length !== count || loaded !== lastLoaded || quietSince === null) {
+quietSince = Date.now();
+} else if (Date.now() - quietSince >= HISTORY_QUIET_MS) break;
+lastLoaded = loaded;
+} else {
+quietSince = null;
+stuck = sc.scrollTop === before ? stuck + 1 : 0;
+if (stuck >= 8) { interrupted = true; break; }
+}
 }
 if (!startedAtBottom) {
 stuck = 0;
@@ -1730,14 +2009,17 @@ var b2 = sc.scrollTop;
 if (b2 + sc.clientHeight >= sc.scrollHeight - 5) break;
 step(false);
 await sleep(200);
-await snapshot();
-if (sc.scrollTop === b2) { if (++stuck >= 8) break; } else stuck = 0;
+snapshot(false);
+if (sc.scrollTop === b2) { if (++stuck >= 8) { interrupted = true; break; } } else stuck = 0;
 }
 }
-var items = [];
-order.forEach(function (k) { Array.prototype.push.apply(items, records[k].items); });
-return finish(site, found, items, doc, loc, { history: true, stopped: cancelled(), limited: limited || outOfTime });
-})().finally(function () {
+return collected();
+})().catch(function (error) {
+if (!order.length || !sameConversation()) throw error;
+interrupted = true;
+readError = true;
+return collected();
+}).finally(function () {
 if (!state.byUser && sameConversation() && sc.isConnected) sc.scrollTop = startedAtBottom ? sc.scrollHeight : origTop;
 }).then(done, function (e) { done(); throw e; });
 }
@@ -1779,6 +2061,7 @@ if (!keyable || !fragments.length || fragments.length !== found.items.length) re
 return {
 exact: exact,
 context: await witnessDigest(context),
+slots: Array.from(keys),
 anchors: await Promise.all(fragments.map(witnessDigest))
 };
 };
@@ -1789,36 +2072,262 @@ if (!before.anchors || !after.anchors || before.context !== after.context) retur
 var offset = after.anchors.length - before.anchors.length;
 return offset > 0 && before.anchors.every(function (anchor, i) { return anchor === after.anchors[offset + i]; });
 }
-CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
-if (location.href.length > 4096 || (expectedUrl && location.href !== expectedUrl)) return changed();
-if (mode !== 'all') {
-var result = CE.extractConversation(document, location, pictures);
-if (result.ok) result.witness = await CE.conversationWitness(document, location);
-return result;
+function readKeys(model) {
+var keys = model.turns.map(CE.turnIdentity);
+return keys.includes(null) || new Set(keys).size !== keys.length ? null : keys;
 }
+function alignment(first, second) {
+if (!first || !second) return null;
+var positions = new Map(first.map(function (key, index) { return [key, index]; }));
+var offset = null;
+for (var i = 0; i < second.length; i++) {
+if (!positions.has(second[i])) continue;
+var here = positions.get(second[i]) - i;
+if (offset !== null && offset !== here) return null;
+offset = here;
+}
+if (offset === null) return null;
+for (var j = Math.max(0, offset); j < Math.min(first.length, offset + second.length); j++) {
+if (first[j] !== second[j - offset]) return null;
+}
+return offset;
+}
+function includesView(model, view) {
+if (!view || view.url !== model.url || view.siteId !== model.siteId) return false;
+var collected = readKeys(model), visible = readKeys(view);
+if (!collected || !visible || !visible.length) return false;
+var index = 0;
+for (var key of collected) {
+if (key === visible[index] && ++index === visible.length) return true;
+}
+return false;
+}
+function uniqueAddresses(turns) {
+var addresses = new Set();
+for (var i = 0; i < turns.length; i++) {
+for (var key of turns[i].keys) {
+var address = JSON.stringify([key, turns[i].role]);
+if (addresses.has(address)) return false;
+addresses.add(address);
+}
+}
+return true;
+}
+function combineReads(previous, next) {
+if (!previous) return next;
+if (previous.url !== next.url || previous.siteId !== next.siteId) return null;
+var first = readKeys(previous), second = readKeys(next);
+var offset = alignment(first, second);
+if (offset === null) return null;
+var turns = next.turns.slice(0, Math.max(0, -offset)).concat(previous.turns,
+next.turns.slice(Math.max(0, previous.turns.length - offset)));
+if (!uniqueAddresses(turns)) return null;
+if (turns.length > MAX_ITEMS || JSON.stringify(turns).length > MAX_MODEL) {
+return Object.assign({}, previous, { coverage: 'limited' });
+}
+return Object.assign({}, next, { turns: turns });
+}
+function joinSnapshots(previous, next) {
+if (!previous) return next;
+var direct = combineReads(previous, next);
+if (direct) return direct;
+if (previous.url !== next.url || previous.siteId !== next.siteId || !readKeys(previous) || !readKeys(next)) return null;
+function slots(model) {
+return model.turns.map(function (t) { return JSON.stringify([t.keys, t.role]); });
+}
+var first = slots(previous), second = slots(next);
+var positions = new Map(first.map(function (key, i) { return [key, i]; }));
+var turns = [], a = 0, b = 0, overlap = false;
+for (var j = 0; j < second.length; j++) {
+if (!positions.has(second[j])) continue;
+var i = positions.get(second[j]);
+if (i < a || (i > a && j > b) ||
+CE.turnIdentity(previous.turns[i]) !== CE.turnIdentity(next.turns[j])) return null;
+turns.push(...previous.turns.slice(a, i), ...next.turns.slice(b, j), previous.turns[i]);
+a = i + 1;
+b = j + 1;
+overlap = true;
+}
+if (!overlap || (a < first.length && b < second.length)) return null;
+turns.push(...previous.turns.slice(a), ...next.turns.slice(b));
+if (!uniqueAddresses(turns)) return null;
+if (turns.length > MAX_ITEMS || JSON.stringify(turns).length > MAX_MODEL) {
+return Object.assign({}, previous, { coverage: 'limited' });
+}
+return Object.assign({}, next, { turns: turns });
+}
+function witnessConflict(before, after) {
+if (!before || !after || !before.slots || !after.slots) return false;
+var anchors = new Map(before.slots.map(function (slot, i) { return [slot, before.anchors[i]]; }));
+return after.slots.some(function (slot, i) {
+return anchors.has(slot) && anchors.get(slot) !== after.anchors[i];
+});
+}
+function remembered(pictures) {
+var saved = CE.chatRead;
+if (saved && (saved.model.url !== location.href || saved.pictures !== pictures)) {
+CE.chatRead = null;
+return null;
+}
+return saved;
+}
+function currentView(pictures) {
+return CE.extractConversation(document, location, pictures);
+}
+async function readForPopup(mode, owner, pictures, expectedUrl, witness) {
+var saved = remembered(pictures), href = location.href;
+if (href.length > 4096 || (expectedUrl && href !== expectedUrl)) return changed();
 var before = await CE.conversationWitness(document, location);
-if (!sameWithOlderHistory(witness, before) || location.href !== expectedUrl) return changed();
+if (location.href !== href) return changed();
+var contextMatches = saved && saved.witness && before && before.context && before.context === saved.witness.context;
+if (mode === 'visible') {
+var visible = currentView(pictures);
+if (!visible.ok) return visible;
+var extended = contextMatches && combineReads(saved.model, visible.model);
+if (extended) {
+if (extended.coverage === 'visible') extended.coverage = saved.model.coverage;
+visible.model = saved.model = extended;
+visible.canLoadMore = visible.canLoadMore || saved.canLoadMore;
+saved.witness = before;
+}
+visible.witness = before;
+return visible;
+}
+if (mode === 'validate') {
+if (before && witness && before.exact === witness.exact) return { ok: true };
+if (contextMatches && witness && saved.witness.exact === witness.exact &&
+includesView(saved.model, currentView(pictures).model)) return { ok: true };
+if (witness && before && witness.context && witness.context === before.context && !witnessConflict(witness, before)) {
+return { ok: false, pending: true };
+}
+return changed();
+}
+var initial = currentView(pictures).model;
+var previous = contextMatches && includesView(saved.model, initial) ? saved.model : null;
+if (!sameWithOlderHistory(witness, before) &&
+!(previous && saved.witness && witness && saved.witness.exact === witness.exact)) return changed();
+if (location.href !== expectedUrl) return changed();
 var port = chrome.runtime.connect({ name: 'chatmule:' + owner });
-var connected = true, lastAnswer = Date.now(), stop = false;
+var connected = true, missed = 0, stop = false;
 port.onMessage.addListener(function (message) {
-if (message && message.here === true) lastAnswer = Date.now();
+if (message && message.here === true) missed = 0;
 if (message && message.stop === true) stop = true;
 });
 port.onDisconnect.addListener(function () { connected = false; });
 function post(message) { if (connected) { try { port.postMessage(message); } catch (e) { connected = false; } } }
+function cancellation() {
+if (stop) return 'popup-stop';
+if (!connected) return 'popup-disconnected';
+if (missed >= 5) return 'popup-timeout';
+return null;
+}
 post({ ping: true });
-var timer = setInterval(function () { post({ ping: true }); }, 300);
-var out = await CE.extractConversationAsync(document, location, {
+var timer = setInterval(function () { missed++; post({ ping: true }); }, 300);
+var chatGPT = initial && initial.siteId === 'chatgpt';
+var canLoadMore = !!(chatGPT && CE.findSite(location.hostname, location).scroller(document));
+var virtualized = chatGPT && !!document.querySelector('[data-virtualized-turn] [data-content-search-turn-key], [data-virtualized-turn][data-content-search-turn-key]');
+var checkpoint = previous || initial, stopReason = null, retained = 0, observed = 0, rejectedSnapshots = 0;
+function keep(model, phase) {
+if (!model || location.href !== expectedUrl) return;
+observed = Math.max(observed, model.turns.length);
+var merged = joinSnapshots(checkpoint, model);
+if (merged) checkpoint = merged;
+else if (checkpoint) rejectedSnapshots++;
+if (!checkpoint) return;
+retained = checkpoint.turns.length;
+if (checkpoint.siteId === 'chatgpt' && readKeys(checkpoint)) {
+CE.chatRead = { model: checkpoint, witness: before, pictures: pictures, canLoadMore: canLoadMore };
+}
+post({ turns: retained, phase: phase });
+}
+keep(checkpoint, 'loading');
+var out;
+try {
+out = await CE.extractConversationAsync(document, location, {
 pictures: pictures,
-isCancelled: function () { return stop || !connected || Date.now() - lastAnswer > 1500; },
-onProgress: function (n, phase) { post({ turns: n, phase: phase }); }
-}).finally(function () { clearInterval(timer); if (connected) port.disconnect(); });
-if (!out || !out.ok) return out;
+isCancelled: function () { return !!cancellation(); },
+stopReason: cancellation,
+onStop: function (reason) { stopReason = reason; },
+onSnapshot: keep
+});
+} catch (error) {
+out = { ok: false };
+stopReason = stopReason || 'read-error';
+} finally {
+clearInterval(timer);
+if (connected) port.disconnect();
+}
+function record(validation) {
+CE.lastRead = { reason: stopReason || 'settled', validation: validation, collected: retained, observed: observed, rejectedSnapshots: rejectedSnapshots };
+}
 await sleep(450);
+if (location.href !== expectedUrl) {
+stopReason = 'chat-changed';
+record('url-changed');
+return changed();
+}
 var restored = await CE.conversationWitness(document, location);
-if (location.href !== expectedUrl || !sameWithOlderHistory(before, restored)) return changed();
-out.witness = restored;
-return out;
+if (location.href !== expectedUrl) {
+stopReason = 'chat-changed';
+record('url-changed');
+return changed();
+}
+var visibleAfter = currentView(pictures);
+var exact = sameWithOlderHistory(before, restored);
+var sameContext = before && restored && before.context && before.context === restored.context;
+if (!exact && (!virtualized || !sameContext || witnessConflict(before, restored))) {
+CE.chatRead = null;
+stopReason = 'chat-changed';
+record('witness-conflict');
+return changed();
+}
+var merged = out.ok && joinSnapshots(checkpoint, out.model);
+var verified = exact || (checkpoint && includesView(checkpoint, visibleAfter.model)) ||
+(merged && includesView(merged, visibleAfter.model));
+if (merged && verified) checkpoint = merged;
+if (!checkpoint) {
+record('no-checkpoint');
+return changed();
+}
+var interrupted = !out.ok || !merged || !verified;
+var coverage = interrupted && checkpoint.coverage !== 'limited' ? 'interrupted' : checkpoint.coverage;
+if (['popup-stop', 'popup-disconnected', 'popup-timeout', 'escape', 'wheel', 'touch', 'requested'].includes(stopReason) &&
+coverage !== 'limited') coverage = 'stopped';
+checkpoint = Object.assign({}, checkpoint, { coverage: coverage });
+retained = checkpoint.turns.length;
+record(exact ? 'exact-or-prepended' : verified ? 'matching-viewport' : 'checkpoint-only');
+var result = { ok: true, model: checkpoint, witness: verified ? restored : before, pending: !verified,
+canLoadMore: visibleAfter.canLoadMore || canLoadMore };
+if (checkpoint.siteId === 'chatgpt' && readKeys(checkpoint)) {
+CE.chatRead = { model: checkpoint, witness: result.witness, pictures: pictures, canLoadMore: result.canLoadMore };
+}
+return result;
+}
+CE.hasPopupReader = true;
+CE.run = async function (mode, owner, pictures, expectedUrl, witness) {
+if (mode === 'checkpoint' && CE.popupRead) {
+var saved = remembered(pictures);
+var active = CE.popupOwner;
+if (!saved || location.href !== expectedUrl || !witness || !active ||
+active.id !== owner || active.witness !== witness.exact) return null;
+if (!includesView(saved.model, currentView(pictures).model)) return null;
+return { ok: true, model: Object.assign({}, saved.model, { coverage: 'interrupted' }) };
+}
+if (mode === 'checkpoint') return null;
+while (CE.popupRead) {
+try { await CE.popupRead; } catch (error) { /* A new popup can still read the page. */ }
+}
+if (mode !== 'all') return readForPopup(mode, owner, pictures, expectedUrl, witness);
+var job = readForPopup(mode, owner, pictures, expectedUrl, witness);
+CE.popupRead = job;
+CE.popupOwner = { id: owner, witness: witness && witness.exact };
+try { return await job; }
+finally {
+if (CE.popupRead === job) {
+CE.popupRead = null;
+CE.popupOwner = null;
+}
+}
 };
 })(globalThis);
 (function (root) {

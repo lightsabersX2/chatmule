@@ -6,18 +6,42 @@
 <script>
 (function () {
   var thrown = {}, N = 40, H = 300, sc = document.getElementById('sc'), inner = document.getElementById('inner');
+  var topReached, expandedAt, restoringUntil = 0, wasExpanded = false;
   function render() {
+    if (sc.clientHeight === 600 && sc.scrollTop === 0 && topReached === undefined) topReached = performance.now();
     var lo = Math.max(0, Math.floor(sc.scrollTop / H) - 1), view = /grow/.test(location.search) ? sc.clientHeight : 600, hi = Math.min(N - 1, Math.ceil((sc.scrollTop + view) / H) + 1);
+    if (/remount/.test(location.search)) {
+      if (sc.clientHeight > 1000) {
+        if (!wasExpanded) expandedAt = performance.now();
+        wasExpanded = true;
+        lo = 0;
+        hi = N - 1;
+      } else if (wasExpanded) {
+        wasExpanded = false;
+        restoringUntil = performance.now() + 1500;
+      }
+      if (performance.now() < restoringUntil) { lo = 35; hi = 37; }
+    }
     // ?throw: like the real page, snap back to the newest messages each time a new batch of older ones is reached
     if (/throw/.test(location.search) && lo % 6 === 0 && lo < 36 && lo > 0 && !thrown[lo]) { thrown[lo] = 1; sc.scrollTop = 12000; return render(); }
     inner.textContent = '';
     for (var i = lo; i <= hi; i++) {
+      // Delay the oldest page until five seconds after the reader scrolls to the top.
+      if (/late/.test(location.search) && i < 4 && (topReached === undefined || performance.now() - topReached < 5000)) continue;
       var t = document.createElement('div');
       t.setAttribute('data-content-search-turn-key', 'turn-' + i);
+      t.setAttribute('data-virtualized-turn', '');
       t.style.cssText = 'position:absolute;left:0;right:0;height:' + H + 'px;top:' + (i * H) + 'px';
       var u = document.createElement('div'); u.setAttribute('data-user-message-bubble', ''); u.style.whiteSpace = 'pre-wrap'; u.textContent = i === lo && window.fixtureBranch ? window.fixtureBranch : 'Question ' + i;
       var r = document.createElement('div'); r.setAttribute('data-response-body', '');
       var m = document.createElement('div'); m.setAttribute('data-markdown-copy', ''); var p = document.createElement('p'); p.textContent = 'Answer ' + i;
+      if (/busy/.test(location.search) && sc.clientHeight > 1000 && i === 0) {
+        u.textContent += ' ' + Math.floor(performance.now() / 100);
+      }
+      if (/remount/.test(location.search) && wasExpanded && i < 37 && performance.now() - expandedAt < 1800) {
+        u.textContent = '';
+        p.textContent = '';
+      }
       m.appendChild(p); r.appendChild(m); t.appendChild(u); t.appendChild(r); inner.appendChild(t);
     }
   }

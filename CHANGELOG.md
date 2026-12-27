@@ -4,7 +4,12 @@ Versions in the Chrome Web Store are listed as released. Newer code on `main` an
 
 ## Unreleased
 
-The next release is being prepared. Its notes are added here when the release is approved.
+### 0.9.4
+
+- You can export the messages found so far during or after a long ChatGPT read. Chatmule checks that the messages match the open conversation before export.
+- Chatmule waits for earlier messages to appear and tries scrolling if the first read runs out of time. The popup reports how many messages Chatmule found. The total remains unknown.
+- Pasted Markdown documents keep their headings, lists, tables and links. Mermaid source appears in a code block, and references to external interactive visualisations appear as text.
+- Number badges keep their shape in HTML, and check marks stay check marks in Markdown.
 
 ## 0.9.2, released 9 December 2026
 

@@ -10,7 +10,7 @@
   var statusEl = $('status'), notice = $('notice'), buttons = $('buttons'), picker = $('picker'), list = $('list');
   var settings, tabId, documentId, url, witness, model, stateKey, anchor = [], ids = [], savedIds = null;
   var restoreMismatch = false;
-  var chosen = null, stopped = false, loading = false, canLoadMore = false, read, checking = false;
+  var chosen = null, stopped = false, loading = false, canLoadMore = false, read, checking = false, verificationPending = false;
   var pdf = new Map();
 
   function count(n) { return n + ' message' + (n === 1 ? '' : 's'); }
@@ -18,9 +18,11 @@
   function update() {
     var n = chosen ? chosen.size : model.turns.length;
     $('chooseToggle').textContent = chosen ? n + ' of ' + model.turns.length + ' selected' : 'Choose messages';
-    statusEl.textContent = count(model.turns.length) + ' found · ' + CE.format.coverage(model);
+    statusEl.textContent = count(model.turns.length) + ' found. ' + (verificationPending
+      ? 'Retry reading to verify the export.' : CE.format.coverage(model) + '.');
     $('whole').hidden = !canLoadMore;
-    $('load').textContent = loading ? 'Stop' : 'Load older messages';
+    $('total').hidden = model.siteId !== 'chatgpt' || !canLoadMore;
+    $('load').textContent = loading ? 'Stop' : needsRetry() ? 'Retry reading' : 'Load older messages';
     $('load').disabled = !!(read && read.stop);
     buttons.querySelectorAll('button').forEach(function (b) { b.disabled = !n || checking; });
     var unavailable = savedIds ? savedIds.filter(function (id) { return !ids.includes(id); }).length : 0;
@@ -36,6 +38,10 @@
     if (!n && !unavailable) say('Select a message to export.');
   }
 
+  function needsRetry() {
+    return model.coverage === 'stopped' || model.coverage === 'interrupted' || model.coverage === 'limited' || stopped;
+  }
+
   async function digest(text) {
     var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(bytes), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
@@ -43,12 +49,8 @@
 
   async function identities(m) {
     var result = await Promise.all(m.turns.map(function (turn) {
-      if (!turn.keys || !turn.keys.length) return null;
-      var content = JSON.stringify(turn.blocks, function (key, value) {
-        return key === 'data' || key === 'html' || (key === 'src' && typeof value === 'string' && value.startsWith('data:'))
-          ? undefined : value;
-      });
-      return digest(JSON.stringify([turn.keys, turn.role, content]));
+      var identity = CE.turnIdentity(turn);
+      return identity && digest(identity);
     }));
     var counts = new Map();
     result.forEach(function (id) { counts.set(id, (counts.get(id) || 0) + 1); });
@@ -56,8 +58,8 @@
   }
 
   function matchesSavedView(saved, current) {
-    var offset = current.length - saved.length;
-    return offset >= 0 && saved.length > 0 && !current.includes(null) &&
+    var offset = current.indexOf(saved[0]);
+    return offset !== -1 && saved.length > 0 && !current.includes(null) &&
       saved.every(function (id, i) { return id === current[offset + i]; });
   }
 
@@ -115,6 +117,8 @@
     model = null;
     $('title').textContent = 'This chat could not be read';
     statusEl.textContent = text;
+    $('total').hidden = true;
+    say('');
     $('whole').hidden = true;
     $('choose').hidden = true;
     buttons.hidden = true;
@@ -146,7 +150,7 @@
         ['checking', 'loading', 'scrolling'].includes(message.phase);
       if (message.ping !== true && !progress) return;
       try { port.postMessage({ here: true, stop: job.stop }); } catch (e) { return; }
-      if (progress && !job.stop) say('Reading older messages · ' + count(message.turns) + ' found');
+      if (progress && !job.stop) say('Reading older messages. ' + count(message.turns) + ' found');
     });
   });
 
@@ -162,6 +166,7 @@
     var job = { id: crypto.randomUUID(), port: null, stop: false };
     read = job;
     loading = true;
+    verificationPending = false;
     stopped = true;
     writeState();
     update();
@@ -172,10 +177,10 @@
       var nextIds = await identities(out.model);
       witness = out.witness;
       if (anchor.length && !anchor.includes(null) && !anchor.every(function (id) { return nextIds.includes(id); })) {
-        if (out.model.coverage === 'stopped' || out.model.coverage === 'limited') {
+        if (['stopped', 'limited', 'interrupted'].includes(out.model.coverage)) {
           model.coverage = out.model.coverage;
           stopped = job.stop || model.coverage === 'stopped';
-          say(stopped ? 'Reading stopped. The previous messages are still shown.' : 'The export limit was reached. The previous messages are still shown.');
+          say('');
           writeState();
           return;
         }
@@ -190,11 +195,14 @@
       ids = nextIds;
       restoreSelection();
       fillList();
+      canLoadMore = out.canLoadMore;
       stopped = job.stop || model.coverage === 'stopped';
-      say(stopped ? 'Reading stopped. The export can be incomplete.' : '');
+      verificationPending = !!out.pending;
+      say('');
       writeState();
     } catch (e) {
-      fail('The conversation changed or the read failed. Reopen Chatmule to try again.');
+      model.coverage = 'interrupted';
+      say('');
     } finally {
       read = null;
       loading = false;
@@ -265,9 +273,30 @@
     checking = true;
     update();
     try {
-      var current = await execute(function () { return globalThis.ChatExport.conversationWitness(document, location); }, []);
-      if (!witness || !current || current.exact !== witness.exact) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
-      var m = chosen ? f.pick(model, Array.from(chosen)) : model;
+      var capture = loading && await run('checkpoint', read.id);
+      if (!capture && loading) {
+        say('Chatmule could not match the messages on screen yet. Try again when the read stops.');
+        return;
+      }
+      var source = capture && capture.model || model;
+      if (!capture) {
+        var valid = await run('validate', null);
+        if (valid && valid.pending) {
+          verificationPending = true;
+          say('');
+          return;
+        }
+        if (!valid || !valid.ok) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }
+        verificationPending = false;
+      }
+      var selection = chosen && Array.from(chosen);
+      if (selection && capture) {
+        var selectedIds = new Set(selection.map(function (i) { return ids[i]; }).filter(Boolean));
+        var currentIds = await identities(source);
+        selection = currentIds.flatMap(function (id, i) { return id && selectedIds.has(id) ? [i] : []; });
+        if (selection.length !== chosen.size) { say('Chatmule could not match the selected messages.'); return; }
+      }
+      var m = selection ? f.pick(source, selection) : source;
       if (action === 'markdown') download(f.markdown(m, settings), f.filename(m, 'md', settings), 'text/markdown');
       else if (action === 'json') download(f.json(m, settings), f.filename(m, 'json', settings), 'application/json');
       else if (action === 'text') download(f.text(m, settings), f.filename(m, 'txt', settings), 'text/plain');
@@ -323,8 +352,14 @@
       var tab = (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
       tabId = tab.id;
       settings = await CE.settings.load();
-      var injected = await chrome.scripting.executeScript({ target: { tabId: tabId }, files: FILES });
-      documentId = injected[0].documentId;
+      var installed = await chrome.scripting.executeScript({
+        target: { tabId: tabId },
+        func: function () { return !!globalThis.ChatExport?.hasPopupReader; }
+      });
+      documentId = installed[0].documentId;
+      if (!installed[0].result) {
+        await chrome.scripting.executeScript({ target: { tabId: tabId, documentIds: [documentId] }, files: FILES });
+      }
       var out = await run('visible', null);
       if (!out || !out.ok) { fail(out && out.error || 'Open a supported chat and try again.'); return; }
       model = out.model;
@@ -356,7 +391,7 @@
       $('title').textContent = model.title;
       $('choose').hidden = false;
       buttons.hidden = false;
-      if (stopped) say('Reading stopped last time.');
+      say('');
       update();
     } catch (e) {
       fail('Open a chat on ChatGPT, Claude, Gemini, Grok or Google AI Mode and try again.');

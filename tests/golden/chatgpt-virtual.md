@@ -1,6 +1,6 @@
 # Long chat
 
-*Exported from ChatGPT on 2026-01-01. Source: https://chatgpt.com/c/test-0003*
+*Exported from ChatGPT on 2026-01-01, 80 messages. Source: https://chatgpt.com/c/test-0003*
 
 Coverage: History checked, completeness is uncertain.
 

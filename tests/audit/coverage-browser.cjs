@@ -49,8 +49,8 @@ ChatExport.extractConversationAsync(document, { hostname: 'chatgpt.com', href: '
   const resultText = /<pre id="result">([^<]+)<\/pre>/.exec(result.stdout || '')?.[1];
   if (!resultText || resultText === 'pending') throw new Error('Browser fixture did not finish');
   const output = JSON.parse(resultText);
-  const passes = output.count === output.expected || output.partial;
-  console.log((passes ? 'PASS' : 'FAIL') + ' delayed history must be collected or reported partial ' + JSON.stringify(output));
+  const passes = output.count === output.expected && output.partial;
+  console.log((passes ? 'PASS' : 'FAIL') + ' delayed history is collected and platform coverage stays unverified ' + JSON.stringify(output));
   process.exitCode = passes ? 0 : 1;
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });

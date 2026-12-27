@@ -177,6 +177,44 @@ t('ordinary Markdown syntax pasted into a message stays literal', () => {
     assert.ok(result.includes(String.raw`\[\[A note\]\]`));
   }
 });
+t('a pasted Markdown document renders headings, lists and fenced code without active HTML', () => {
+  const fence = String.fromCharCode(96).repeat(3);
+  const input = ['Audit notes', '', fence + 'mermaid', 'flowchart LR', '  A --> B', fence, '',
+    '<html>', '<cursor-content kind="visualization" src="example.html"></cursor-content>',
+    '<img src="https://example.test/bad.png" onerror="bad()">', '</html>', '', '## Follow-up',
+    '', '- **First task** Details.', '  - Nested step', '- Second task.', '',
+    '| Task | State |', '| --- | --- |', '| Check | Done |', '',
+    '> See [the guide](https://example.test/guide).'].join('\n');
+  const m = { ...model, turns: [{ role: 'user', blocks: [{ t: 'raw', s: input }] }] };
+  const html = F.html(m);
+  assert.match(html, /<h4>Follow-up<\/h4>/);
+  assert.match(html, /<ul><li><p><strong>First task<\/strong> Details\.<\/p>\n<ul><li><p>Nested step<\/p><\/li><\/ul><\/li>/);
+  assert.match(html, /<table><thead><tr><th>Task<\/th><th>State<\/th>/);
+  assert.match(html, /<blockquote><p>See <a href="https:\/\/example\.test\/guide"/);
+  assert.match(html, /data-lang="mermaid">flowchart LR\n  A --&gt; B/);
+  assert.match(html, /&lt;cursor-content/);
+  assert.doesNotMatch(html, /<cursor-content|<img[^>]*bad\.png/);
+  const markdown = F.markdown(m);
+  assert.ok(markdown.includes(fence + 'mermaid\nflowchart LR\n  A --> B'));
+  assert.ok(markdown.includes('- **First task** Details.\n  - Nested step'));
+  assert.ok(markdown.includes('| Check | Done |'));
+  assert.ok(markdown.includes('> See [the guide](https://example.test/guide).'));
+  assert.ok(markdown.includes(fence + 'html\n<html>'));
+});
+t('pasted Markdown preserves escaped marks, indented fences and table alignment', () => {
+  const fence = String.fromCharCode(96).repeat(3);
+  const input = ['## Report', String.raw`- \*literal\* and \[text](https://example.test/literal)`,
+    '- **[Guide](https://example.test/guide)**', '', 'Task | Score', '--- | ---:', 'Check | 9',
+    'Ragged | row | stays literal', '', fence + 'txt', 'first', '    ' + fence, 'second', fence].join('\n');
+  const m = { ...model, turns: [{ role: 'user', blocks: [{ t: 'raw', s: input }] }] };
+  const html = F.html(m);
+  assert.match(html, /<li><p>\*literal\* and \[text\]\(https:\/\/example\.test\/literal\)<\/p>/);
+  assert.match(html, /<strong><a href="https:\/\/example\.test\/guide"/);
+  assert.match(html, /<td style="text-align:right">9<\/td>/);
+  assert.match(html, /<\/table>\n<p>Ragged \| row \| stays literal<\/p>/);
+  assert.ok(html.includes('first\n    ' + fence + '\nsecond</code>'));
+  assert.ok(F.markdown(m).includes('| --- | ---: |'));
+});
 t('adjacent punctuation, empty inline nodes and passive links compose as text and links', () => {
   const link = { t: 'a', href: 'https://example.test/illustration', c: [T('Illustration')] };
   const lines = [

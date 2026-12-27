@@ -27,7 +27,7 @@ Written from scratch for private use. No code, name, icon or text is taken from 
 | --- | --- |
 | `activeTab` | Lets the extension read the one tab you clicked it on, only after the click. This replaces broad site access. |
 | `scripting` | Injects the reading code into that tab when you click. |
-| `storage` | Hands the chat from the popup to the print page through `chrome.storage.session` (memory only, cleared when the browser closes, removed again after the print page reads it). |
+| `storage` | Stores settings locally and saves message selections as fingerprints in the browser session. The PDF viewer receives its model directly from the popup. |
 
 No host permissions, no `cookies`, no `tabs`, no `webRequest`, no `<all_urls>`, no content scripts and no background worker. The extension pages carry the policy `connect-src 'none'`, `default-src 'none'` and `script-src 'self'`.
 
@@ -41,13 +41,16 @@ No host permissions, no `cookies`, no `tabs`, no `webRequest`, no `<all_urls>`, 
 ## Known limits
 
 - It reads the page as drawn. The sites change their markup often. If an export is empty, the selectors in `src/sites/<site>.js` are the first place to look. ChatGPT changed its markup (seen live 2026-11-26): turns now sit in `[data-content-search-turn-key]` with `[data-user-message-bubble]` and `[data-response-body]`. Both the new and the old layout are handled. The fixtures in `tests/fixtures` are synthetic; the new ChatGPT layout was also checked on one real chat, by injecting the same code into a logged-in tab (not through the installed extension, which is not installed anywhere yet).
-- Only messages that are rendered on the page are exported. ChatGPT keeps only the turns near the screen in the page (a 72-exchange chat showed 3). Since 0.9.0, opening the popup reads only what the page has loaded and does not scroll or resize the page. **Load older messages** asks the page for the earlier ones and shows the count as it goes; **Stop** keeps the messages already shown. Versions 0.8.1 and 0.8.2 started the whole read as soon as the popup opened, with a moving bar, a seconds counter and a notice after 20 seconds without new messages; 0.9.0 did not carry those over.
+- Chatmule exports only messages the site has rendered. Opening the popup leaves the page in place. **Load older messages** asks the chat page to render more history and waits for activity at the top to settle. Even after a successful read, coverage stays uncertain because the page does not supply a verified total.
+- Version 0.9.3 retains one bounded, partial ChatGPT read in the extension's isolated memory for the chat document. It can restore that excerpt after the popup closes, including after a stopped read. Closing or reloading the tab discards the excerpt. The extension checks the chat address and overlapping message identities before reusing it. When the current messages cannot be matched, the popup reads the current view. Retrying checks the page again and combines matching ranges without duplicating messages.
 - File cards and attachments inside replies (for example a generated SKILL.md or a .zip button) are not exported, only the chat text.
 - Claude "thinking" blocks, artifacts, ChatGPT canvas, tool output and citations are not treated specially; whatever text is in the reply is kept, the rest may be missing.
 - Claude and Gemini are covered by fixtures only; it has not been run in a browser extension session.
 - Pictures are embedded only in HTML and PDF, and only when the page has loaded them and lets the browser copy them. Tested on a fixture; not yet checked against a real ChatGPT image (it may be served from a host that blocks the copy, then the link stays). Not embedded: pictures in Markdown, text and JSON, files and attachments.
 - PDF layout is whatever the browser's print engine makes of the HTML.
 - On Android the bookmarklet is untested on a phone. See `install.md` for what was and was not verified.
+
+- Version 0.9.4 updates the in-memory excerpt during a long read and allows an export before the read ends. An export made during a read is marked partial. The isolated reader keeps the last stop reason, validation outcome and counts in memory for diagnostics. The diagnostic record contains no chat text or addresses.
 
 ## Where exports go: `chat-exports`
 

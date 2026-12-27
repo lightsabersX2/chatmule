@@ -39,7 +39,9 @@ const CASES = [
   // the page draws every turn when its window is made tall: read without scrolling
   { file: 'chatgpt-virtual.html?grow', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0003', async: true, noGolden: true },
   { file: 'chatgpt-icons.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0007', noGolden: true },
-  { file: 'chatgpt-oversized.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/synthetic-oversize', noGolden: true }
+  { file: 'chatgpt-oversized.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/synthetic-oversize', noGolden: true },
+  { file: 'chatgpt-virtual.html?late', host: 'chatgpt.com', url: 'https://chatgpt.com/c/delayed-history', async: true, noGolden: true },
+  { file: 'chatgpt-virtual.html?grow&busy', host: 'chatgpt.com', url: 'https://chatgpt.com/c/expansion-timeout', async: true, noGolden: true }
 ];
 const SCRIPTS = ['src/core/render.js', 'src/core/dom.js', 'src/sites/registry.js', 'src/sites/chatgpt.js',
   'src/sites/claude.js', 'src/sites/gemini.js', 'src/sites/grok.js', 'src/sites/google-ai.js', 'src/inject.js'];
@@ -59,13 +61,14 @@ window.addEventListener('load', function () {
     var doc = document.getElementById('f' + i).contentDocument;
     try {
       var loc = { hostname: c.host, href: c.url };
-      var opts = {}, t0 = Date.now();
+      var opts = {}, t0 = Date.now(), phases = [];
+      if (c.file.includes('busy')) opts.onProgress = function (count, phase) { if (!phases.includes(phase)) phases.push(phase); };
       if (c.cancelAfter) opts.isCancelled = function () { return Date.now() - t0 > c.cancelAfter; };
       if (c.wheelAfter) setTimeout(function () { doc.defaultView.dispatchEvent(new doc.defaultView.Event('wheel')); }, c.wheelAfter);
       var sc = function () { var t = doc.querySelector('[data-content-search-turn-key]'); for (var e = t && t.parentElement; e; e = e.parentElement) { if (e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(doc.defaultView.getComputedStyle(e).overflowY)) return e; } return null; };
       var before = sc() ? sc().scrollTop : null;
       return Promise.resolve(c.async ? ChatExport.extractConversationAsync(doc, loc, opts) : ChatExport.extractConversation(doc, loc))
-        .then(function (r) { r.scrollBefore = before; r.scrollAfter = sc() ? sc().scrollTop : null; return r; });
+        .then(function (r) { r.phases = phases; r.scrollBefore = before; r.scrollAfter = sc() ? sc().scrollTop : null; return r; });
     } catch (e) { return { ok: false, error: String(e && e.stack || e) }; }
   })).then(function (res) {
     document.getElementById('out').textContent = JSON.stringify(res);
@@ -128,6 +131,12 @@ check('chatgpt (new layout): 4 turns, table, heading, user text', gn.turns.lengt
 const vi = results[4].model;
 const vmd = F.markdown(vi);
 check('chatgpt (long, virtualised): all 40 exchanges collected in order', vi.turns.length === 80 && Array.from({ length: 40 }, (_, i) => 'Question ' + i).every((q, i) => vmd.indexOf(q + '\n') !== -1 && (i === 0 || vmd.indexOf(q + '\n') > vmd.indexOf('Question ' + (i - 1) + '\n'))) && /Answer 39/.test(vmd));
+check('delayed history: all 80 messages arrive in order after the wait at the top',
+  F.markdown(results.at(-2).model, { sourceUrl: false }) === F.markdown(vi, { sourceUrl: false }));
+const busy = results.at(-1);
+check('expansion timeout: the scrolling reader takes over and collects all 80 messages',
+  busy.phases.includes('scrolling') && busy.model.turns.length === 80 &&
+  F.markdown(busy.model, { sourceUrl: false }) === F.markdown(vi, { sourceUrl: false }));
 check('chatgpt (long, opened mid-chat): same result as from the bottom', F.markdown(results[5].model) === vmd);
 const st = results[6], wh = results[7], vis = results[8];
 check('stop: popup stop returns a partial chat, fewer than 80 turns', st.model.partial === true && st.model.turns.length > 0 && st.model.turns.length < 80);
@@ -193,6 +202,10 @@ const ic = results[18].model, icm = F.markdown(ic), ich = F.html(ic);
 check('icons: ticks and crosses in a table become characters', /\| Plan \| \u2713 \|  \|/.test(icm) && /\| Build \| \u2717 \| \u2713 \|/.test(icm) && /<td>\u2713<\/td>/.test(ich));
 check('icons: a card keeps its icon as a drawing, and only plain shapes', /<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px[^"]*"><path d="M3 3h18v18H3z"><\/path><\/svg>/.test(ich) && !/<use|href="other/.test(ich));
 check('cards: a growing label keeps its room and a bar keeps its share of the width', /flex-grow:1/.test(ich) && /width:26\.6\d?%|width:2[5-7](\.\d+)?%/.test(ich));
+check('cards: a numbered badge keeps a square footprint and its label has no default margin',
+  /width:24px;height:24px"><p style="[^"]*margin-top:0px[^"]*">3<\/p>/.test(ich));
+check('cards: wrapped status icons are kept as ticks in Markdown rather than percentages',
+  /\u2713: Done/.test(icm) && !/`[#.]{20} \d+%`/.test(icm));
 check('sources: a source chip stays in its sentence as a name, without a picture', /The feature is in beta\. \(Example Help \+1\)/.test(icm) && !/\[image|favicons/i.test(icm) && !/favicons|\[Image/.test(ich));
 check('document: a separate text keeps its label and box', /<section class="doc"><div class="doc-h"><span>Writing<\/span>/.test(ich) && /\*Writing\*\n\n### Handover/.test(icm) && !/Copy/.test(icm));
 const oversized = results[CASES.findIndex(c => c.file === 'chatgpt-oversized.html')];
