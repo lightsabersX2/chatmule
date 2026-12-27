@@ -45,3 +45,75 @@ legend+.line{clear:both;border-top:0}
 .by a{color:var(--muted);text-decoration:none;border-radius:6px}
 .by a:hover{color:var(--accent);text-decoration:underline}
 .by a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+@supports (appearance: base-select) and selector(::picker(select)) {
+  .sel,
+  .sel::picker(select) {
+    appearance: base-select;
+  }
+
+  .sel {
+    gap: .75rem;
+    background: var(--tint);
+    cursor: pointer;
+  }
+
+  .sel:hover,
+  .sel:open {
+    border-color: var(--accent);
+  }
+
+  .sel::picker-icon {
+    align-self: center;
+    width: .48rem;
+    height: .48rem;
+    margin-inline: auto .15rem;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    content: "";
+    transform: translateY(-.1rem) rotate(45deg);
+  }
+
+  .sel:open::picker-icon {
+    transform: translateY(.1rem) rotate(225deg);
+  }
+
+  .sel::picker(select) {
+    margin-block: .35rem;
+    padding: .3rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--fg);
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--fg) 22%, transparent);
+  }
+
+  .sel option {
+    gap: .75rem;
+    min-block-size: 2.5rem;
+    padding: .45rem .6rem;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .sel option:checked {
+    background: var(--tint);
+    font-weight: 600;
+  }
+
+  .sel option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--accent);
+  }
+
+  .sel option:is(:hover, :focus-visible) {
+    background: var(--accent);
+    color: var(--on-accent);
+    outline: none;
+  }
+
+  .sel option:is(:hover, :focus-visible)::checkmark {
+    color: inherit;
+  }
+}

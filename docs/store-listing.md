@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Listing text and release checks for the existing Chatmule item. The package script writes `dist/chatmule-0.9.4.zip`. The listing images are in `store/`.
+Listing text and release checks for the existing Chatmule item. The package script writes `dist/chatmule-0.9.5.zip`. The listing images are in `store/`.
 
 ## Store listing
 
@@ -17,7 +17,7 @@ Chatmule saves the AI chat you have open as Markdown, PDF, a web page, text or J
 
 Chatmule saves the AI chat you have open as a file you keep.
 
-You open a chat, click the Chatmule button in the toolbar and pick a format. Chatmule works with ChatGPT, Claude, Gemini, Grok and Google AI Mode.
+You open a chat, click the Chatmule button in the toolbar and pick a format. Chatmule works with ChatGPT, including shared Codex sessions, and with Claude, Gemini, Grok and Google AI Mode.
 
 What you get:
 - Five formats: Markdown, PDF, a web page, plain text and JSON.
@@ -30,7 +30,7 @@ Privacy:
 - Chatmule makes no network requests of its own. Chatmule has no server, account or analytics.
 - The extension reads a page only when you click its button, and only the chat that is open in that tab.
 - When you choose **Load older messages**, ChatGPT loads the earlier messages from its own server, as it does when you scroll up.
-- The popup and the settings page each hold one link to circuitgarden.dev. The extension sends nothing there.
+- The popup and Settings link to Circuit Garden. The extension sends no data to Circuit Garden.
 
 Good to know:
 - An export can be incomplete. A chat site can change its pages at any time, so check the file and keep your own copy of anything important.
@@ -61,9 +61,9 @@ Circuit Garden develops Chatmule independently. OpenAI, Anthropic, Google, xAI a
 
 **Privacy policy URL:** https://circuitgarden.dev/tools/chatmule/privacy
 
-## 0.9.4 update notes
+## 0.9.5 update notes
 
-You can export the messages found so far during or after a long ChatGPT read when Chatmule can match them to the open chat. Chatmule waits for earlier messages and can try scrolling if the first read runs out of time. Markdown, web page and PDF exports preserve common formatting in pasted Markdown documents. Number badges keep their shape in web page and PDF exports.
+Chatmule exports shared Codex sessions from ChatGPT. Settings explain which exports each option affects. The menus match the Chatmule theme in light and dark mode.
 
 ## Pictures
 
@@ -75,10 +75,10 @@ Follow the [store media release check](store-media-release-check.md) before uplo
 
 ## Update the existing item
 
-1. Build from the exact release commit with `npm run package:store`. Record the Git commit and the SHA-256 of `dist/chatmule-0.9.4.zip` in the draft PR.
+1. Build from the exact release commit with `npm run package:store`. Record the Git commit and the SHA-256 of `dist/chatmule-0.9.5.zip` in the draft PR.
 2. Test the unmodified ZIP. Unpack it and verify both Markdown and HTML exports in Brave using the same long ChatGPT conversation. Record counts and outcomes without including conversation content.
 3. In the Chrome Web Store Developer Dashboard, use the existing Chatmule item `gdgocnecejkoclkhnneojbdheoebjljn`. Confirm the submitted package against the recorded ZIP. If a ZIP is already under review, keep the submission as it is while reconciling the evidence.
-4. The privacy policy source is `site/privacy.html` in Chatmule. Circuit Garden serves the public copy from a separate website repository. Before publication, verify that the public copy describes 0.9.4.
+4. The privacy policy source is `site/privacy.html` in Chatmule. Circuit Garden serves the public copy from a separate website repository. Before publication, verify that the public copy covers 0.9.5.
 5. Obtain approval for the exact release before merging or publishing.
 
 [Google’s instructions for updating an existing item](https://developer.chrome.com/docs/webstore/update/)

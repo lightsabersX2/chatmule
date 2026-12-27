@@ -2,7 +2,7 @@
 /*
  * Runs the page-reading code (src/core/dom.js and src/sites/*) inside a real,
  * throwaway headless Chrome profile against the saved fixture pages, then
- * renders the result in Node and compares it with tests/golden/*.md.
+ * renders the result in Node and compares it with tests/golden/*.expected.md.
  *
  *   node tests/browser.js            compare
  *   node tests/browser.js --update   rewrite the golden files
@@ -41,7 +41,9 @@ const CASES = [
   { file: 'chatgpt-icons.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/test-0007', noGolden: true },
   { file: 'chatgpt-oversized.html', host: 'chatgpt.com', url: 'https://chatgpt.com/c/synthetic-oversize', noGolden: true },
   { file: 'chatgpt-virtual.html?late', host: 'chatgpt.com', url: 'https://chatgpt.com/c/delayed-history', async: true, noGolden: true },
-  { file: 'chatgpt-virtual.html?grow&busy', host: 'chatgpt.com', url: 'https://chatgpt.com/c/expansion-timeout', async: true, noGolden: true }
+  { file: 'chatgpt-virtual.html?grow&busy', host: 'chatgpt.com', url: 'https://chatgpt.com/c/expansion-timeout', async: true, noGolden: true },
+  { file: 'chatgpt-codex-share.html', host: 'chatgpt.com', url: 'https://chatgpt.com/s/cx_fixture', noGolden: true },
+  { file: 'chatgpt-codex-share.html', host: 'chatgpt.com', url: 'https://chatgpt.com/share/fixture', notChat: true }
 ];
 const SCRIPTS = ['src/core/render.js', 'src/core/dom.js', 'src/sites/registry.js', 'src/sites/chatgpt.js',
   'src/sites/claude.js', 'src/sites/gemini.js', 'src/sites/grok.js', 'src/sites/google-ai.js', 'src/inject.js'];
@@ -60,7 +62,7 @@ window.addEventListener('load', function () {
   Promise.all(cases.map(function (c, i) {
     var doc = document.getElementById('f' + i).contentDocument;
     try {
-      var loc = { hostname: c.host, href: c.url };
+      var loc = new URL(c.url);
       var opts = {}, t0 = Date.now(), phases = [];
       if (c.file.includes('busy')) opts.onProgress = function (count, phase) { if (!phases.includes(phase)) phases.push(phase); };
       if (c.cancelAfter) opts.isCancelled = function () { return Date.now() - t0 > c.cancelAfter; };
@@ -100,7 +102,7 @@ CASES.forEach((c, i) => {
   res.model.exportedAt = '2026-01-01T00:00:00.000Z'; // fixed for stable golden files
   const md = F.markdown(res.model);
   if (!c.noGolden) {
-    const g = path.join(__dirname, 'golden', c.file.replace('.html', '.md'));
+    const g = path.join(__dirname, 'golden', c.file.replace('.html', '.expected.md'));
     if (update) fs.writeFileSync(g, md);
     check(c.file + ': markdown matches golden', fs.existsSync(g) && fs.readFileSync(g, 'utf8') === md);
   }
@@ -111,6 +113,20 @@ CASES.forEach((c, i) => {
   check(c.file + ': json parses', JSON.parse(F.json(res.model)).turns.length === res.model.turns.length);
   check(c.file + ': text builds', F.text(res.model).length > 20);
 });
+
+const codex = results[CASES.findIndex((c) => c.url.endsWith('/cx_fixture'))];
+if (codex.ok) {
+  const markdown = F.markdown(codex.model), html = F.html(codex.model);
+  check('shared Codex: ordered messages stay separate', codex.model.turns.map((t) => t.role).join() === 'user,assistant,assistant');
+  check('shared Codex: names and keys', codex.model.partyName === 'Codex' &&
+    codex.model.turns.map((t) => t.keys?.[0]).join() === 'prompt,progress,reply');
+  check('shared Codex: rich text preserved in both exports', markdown.includes('Review the **example**.') &&
+    markdown.includes('Keep the second paragraph.') && html.includes('<strong>ready</strong>') &&
+    html.includes('echo ready'));
+  check('shared Codex: activity and unrelated controls excluded',
+    !/Show more|Activity log only|Unrelated panel/.test(markdown + html));
+  check('shared Codex: no older-chat control', codex.canLoadMore === false);
+}
 
 const gpt = results[0].model, cl = results[2].model, ge = results[3].model, gn = results[1].model;
 const gmd = F.markdown(gpt);
@@ -132,8 +148,8 @@ const vi = results[4].model;
 const vmd = F.markdown(vi);
 check('chatgpt (long, virtualised): all 40 exchanges collected in order', vi.turns.length === 80 && Array.from({ length: 40 }, (_, i) => 'Question ' + i).every((q, i) => vmd.indexOf(q + '\n') !== -1 && (i === 0 || vmd.indexOf(q + '\n') > vmd.indexOf('Question ' + (i - 1) + '\n'))) && /Answer 39/.test(vmd));
 check('delayed history: all 80 messages arrive in order after the wait at the top',
-  F.markdown(results.at(-2).model, { sourceUrl: false }) === F.markdown(vi, { sourceUrl: false }));
-const busy = results.at(-1);
+  F.markdown(results[CASES.findIndex((c) => c.file === 'chatgpt-virtual.html?late')].model, { sourceUrl: false }) === F.markdown(vi, { sourceUrl: false }));
+const busy = results[CASES.findIndex((c) => c.file === 'chatgpt-virtual.html?grow&busy')];
 check('expansion timeout: the scrolling reader takes over and collects all 80 messages',
   busy.phases.includes('scrolling') && busy.model.turns.length === 80 &&
   F.markdown(busy.model, { sourceUrl: false }) === F.markdown(vi, { sourceUrl: false }));

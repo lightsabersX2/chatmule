@@ -94,9 +94,9 @@
     return CE.dom.withFreshPictures(pictures, function () {
       var site = CE.findSite(loc.hostname, loc);
       if (!site) return noSite();
-      var found = site.extract(doc);
+      var found = site.extract(doc, loc);
       var res = finish(site, found, found.items, doc, loc);
-      res.canLoadMore = !!(site.scroller && site.scroller(doc));
+      res.canLoadMore = !!(site.scroller && site.scroller(doc, loc));
       return res;
     });
   };
@@ -178,10 +178,10 @@
     // page itself draws every message at once; they are read and the window is put back.
     // Resolves to null when the page did not draw more messages, and then way 2 (scrolling) runs.
     async function expandRead() {
-      var sc = site.scroller && site.scroller(doc);
+      var sc = site.scroller && site.scroller(doc, loc);
       if (!sc) return null;
       function keys(f) { return f.items.map(function (i) { return i.key; }); }
-      var seen = keys(site.extract(doc)), before = seen.length, old = sc.getAttribute('style'), top = sc.scrollTop;
+      var seen = keys(site.extract(doc, loc)), before = seen.length, old = sc.getAttribute('style'), top = sc.scrollTop;
       var atBottom = top + sc.clientHeight >= sc.scrollHeight - 5;
       function size(px) {
         sc.style.setProperty('height', px + 'px', 'important');
@@ -206,7 +206,7 @@
         while (!cancelled() && Date.now() - t0 < 25000) {
           await sleep(500);
           if (!sameConversation()) break;
-          var current = site.extract(doc);
+          var current = site.extract(doc, loc);
           var n = current.items.length;
           var mountedSignature = JSON.stringify(keys(current));
           var content = lastContent;
@@ -247,7 +247,7 @@
           lastLoaded = loaded;
         }
         if (!sameConversation()) { back(); return done(changed()); }
-        var f = site.extract(doc);
+        var f = site.extract(doc, loc);
         // Worked only if the page drew more messages and kept the ones that were there before.
         var now = keys(f);
         var kept = seen.every(function (k) { return k && now.indexOf(k) !== -1; });
@@ -283,8 +283,8 @@
     }
 
     function scrollRead() {
-    var sc = site.scroller && site.scroller(doc);
-    var first = site.extract(doc);
+    var sc = site.scroller && site.scroller(doc, loc);
+    var first = site.extract(doc, loc);
     var keyed = first.items.length && first.items.every(function (i) { return i.key; });
     if (!sc || !keyed) return Promise.resolve(done(finish(site, first, first.items, doc, loc)));
 
@@ -295,7 +295,7 @@
 
     function snapshot(older) {
       if (!sameConversation() || limited) return;
-      found = site.extract(doc);
+      found = site.extract(doc, loc);
       var groups = Object.create(null), keys = [];
       var snapshotBytes = 0;
       for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
@@ -446,7 +446,7 @@
   CE.conversationWitness = async function (doc, loc) {
     var site = CE.findSite(loc.hostname, loc);
     if (!site || !loc.href || loc.href.length > 4096) return null;
-    var found = site.extract(doc);
+    var found = site.extract(doc, loc);
     var context = [site.id, loc.href, String(found.title || '').slice(0, 240)];
     var fragments = [], keys = new Set(), keyable = true, length = 0;
     for (var i = 0; i < found.items.length && i < MAX_ITEMS; i++) {
@@ -662,7 +662,7 @@
     post({ ping: true });
     var timer = setInterval(function () { missed++; post({ ping: true }); }, 300);
     var chatGPT = initial && initial.siteId === 'chatgpt';
-    var canLoadMore = !!(chatGPT && CE.findSite(location.hostname, location).scroller(document));
+    var canLoadMore = !!(chatGPT && CE.findSite(location.hostname, location).scroller(document, location));
     var virtualized = chatGPT && !!document.querySelector('[data-virtualized-turn] [data-content-search-turn-key], [data-virtualized-turn][data-content-search-turn-key]');
     var checkpoint = previous || initial, stopReason = null, retained = 0, observed = 0, rejectedSnapshots = 0;
     function keep(model, phase) {
