@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Everything the developer dashboard asks for, ready to paste. The zip comes from `npm run package:store` and lands in `dist/`. The pictures are in `store/`.
+Listing text and release checks for the existing Chatmule item. The package script writes `dist/chatmule-0.9.4.zip`. The listing images are in `store/`.
 
 ## Store listing
 
@@ -22,14 +22,14 @@ You open a chat, click the Chatmule button in the toolbar and pick a format. Cha
 What you get:
 - Five formats: Markdown, PDF, a web page, plain text and JSON.
 - Tables, code and formulas are kept. The cards and charts that ChatGPT draws are kept in the web page and the PDF, and become tables and lists in Markdown and plain text.
-- On ChatGPT, 'Load the whole chat' collects a long chat, not only the messages on screen.
+- On ChatGPT, **Load older messages** asks the page to load earlier parts of a long conversation. You can export the messages found so far when Chatmule can match them to the open conversation. The file shows whether the export may be incomplete.
 - Save to Obsidian copies the note to your clipboard and asks Obsidian to create it in your vault. Obsidian must be installed and needs no plugin.
 - You can choose which messages to export.
 
 Privacy:
-- The extension makes no network requests of its own. It has no server, no account and no analytics.
+- Chatmule makes no network requests of its own. Chatmule has no server, account or analytics.
 - The extension reads a page only when you click its button, and only the chat that is open in that tab.
-- When you load a whole chat on ChatGPT, ChatGPT fetches the older messages from its own server, as ChatGPT does when you scroll up.
+- When you choose **Load older messages**, ChatGPT loads the earlier messages from its own server, as it does when you scroll up.
 - The popup and the settings page each hold one link to circuitgarden.dev. The extension sends nothing there.
 
 Good to know:
@@ -38,7 +38,7 @@ Good to know:
 
 Chatmule is free, and its code is open source under the MIT licence. Chatmule is a tool from Circuit Garden.
 
-Chatmule is an independent tool. It has no connection to, and is not approved or sponsored by, OpenAI, Anthropic, Google, xAI or Obsidian. Their product names belong to their owners and appear here only to say which pages and apps the tool works with.
+Circuit Garden develops Chatmule independently. OpenAI, Anthropic, Google, xAI and Obsidian do not sponsor or endorse Chatmule.
 
 **Website:** https://lightsabersx2.github.io/chatmule/
 
@@ -52,17 +52,18 @@ Chatmule is an independent tool. It has no connection to, and is not approved or
 - `activeTab`: Chatmule reads the chat in the tab the person is on, at the moment they click the toolbar button. Chatmule needs no access to any site in advance.
 - `scripting`: Chatmule injects its reading code into that tab after the click, to turn the chat on the page into text.
 - `storage`: Chatmule stores settings and keeps message selections as fingerprints without the chat text in browser session storage.
-- Version 0.9.3 keeps a bounded copy of collected ChatGPT messages in the extension's memory for the current chat tab. The person can reopen the popup and export the excerpt after a stopped read. Closing or reloading the tab clears the copy. Chatmule makes no network requests of its own.
+- Chatmule 0.9.4 keeps a temporary copy of the messages found during a long ChatGPT read in the chat tab’s memory. The person can export from that copy when Chatmule can match the messages to the open conversation. Closing or reloading the tab clears the copy.
+- The tab also holds the last read’s counts and stop reason. Chatmule keeps no chat text or addresses in that record.
 - Host permissions: none.
 - Remote code: none. All code is in the package.
 
-**Data usage:** Chatmule collects no user data. Tick none of the data types. Tick all three certifications (no selling of data, no use for unrelated purposes, no use for creditworthiness).
+**Data usage:** Circuit Garden receives no user data from the extension. Chatmule processes conversations in the browser.
 
-**Privacy policy URL:** https://lightsabersx2.github.io/chatmule/privacy.html
+**Privacy policy URL:** https://circuitgarden.dev/tools/chatmule/privacy
 
-## 0.9.3 update notes
+## 0.9.4 update notes
 
-Chatmule keeps the messages collected from a long ChatGPT chat when you reopen the popup on the same conversation. You can export the messages after stopping a read. Chatmule also waits longer for earlier messages to appear.
+You can export the messages found so far during or after a long ChatGPT read when Chatmule can match them to the open chat. Chatmule waits for earlier messages and can try scrolling if the first read runs out of time. Markdown, web page and PDF exports preserve common formatting in pasted Markdown documents. Number badges keep their shape in web page and PDF exports.
 
 ## Pictures
 
@@ -72,8 +73,12 @@ Follow the [store media release check](store-media-release-check.md) before uplo
 - Screenshots, 1280 x 800: `store/screenshot-1.png` to `store/screenshot-3.png`
 - Small promo tile, 440 x 280: `store/promo-small.png`
 
-## Steps that only the account owner can do
+## Update the existing item
 
-1. Register a developer account in the Chrome Web Store developer dashboard and pay the one-time registration fee.
-2. Click New item and upload the zip from `dist/`.
-3. Paste the texts above, upload the pictures and submit for review.
+1. Build from the exact release commit with `npm run package:store`. Record the Git commit and the SHA-256 of `dist/chatmule-0.9.4.zip` in the draft PR.
+2. Test the unmodified ZIP. Unpack it and verify both Markdown and HTML exports in Brave using the same long ChatGPT conversation. Record counts and outcomes without including conversation content.
+3. In the Chrome Web Store Developer Dashboard, use the existing Chatmule item `gdgocnecejkoclkhnneojbdheoebjljn`. Confirm the submitted package against the recorded ZIP. If a ZIP is already under review, keep the submission as it is while reconciling the evidence.
+4. The privacy policy source is `site/privacy.html` in Chatmule. Circuit Garden serves the public copy from a separate website repository. Before publication, verify that the public copy describes 0.9.4.
+5. Obtain approval for the exact release before merging or publishing.
+
+[Google’s instructions for updating an existing item](https://developer.chrome.com/docs/webstore/update/)
