@@ -18,7 +18,7 @@
   function update() {
     var n = chosen ? chosen.size : model.turns.length;
     $('chooseToggle').textContent = chosen ? n + ' of ' + model.turns.length + ' selected' : 'Choose messages';
-    statusEl.textContent = count(model.turns.length) + ' found · ' + CE.format.coverage(model);
+    statusEl.textContent = count(model.turns.length) + ' found. ' + CE.format.coverage(model) + '.';
     $('whole').hidden = !canLoadMore;
     $('total').hidden = model.siteId !== 'chatgpt' || !canLoadMore;
     $('load').textContent = loading ? 'Stop' : needsRetry() ? 'Retry reading' : 'Load older messages';
@@ -42,7 +42,8 @@
   }
 
   function showReadStatus() {
-    say(needsRetry() ? 'Chatmule kept the messages it collected.' : '');
+    var available = chosen ? chosen.size : model.turns.length;
+    say(needsRetry() && available ? 'You can export ' + count(available) + '.' : '');
   }
 
   async function digest(text) {
@@ -153,7 +154,7 @@
         ['checking', 'loading', 'scrolling'].includes(message.phase);
       if (message.ping !== true && !progress) return;
       try { port.postMessage({ here: true, stop: job.stop }); } catch (e) { return; }
-      if (progress && !job.stop) say('Reading older messages · ' + count(message.turns) + ' found');
+      if (progress && !job.stop) say('Reading older messages. ' + count(message.turns) + ' found');
     });
   });
 
@@ -199,7 +200,7 @@
       fillList();
       canLoadMore = out.canLoadMore;
       stopped = job.stop || model.coverage === 'stopped';
-      if (out.pending) say('Chatmule kept the collected messages. Return to the part of the chat it read or retry.');
+      if (out.pending) say('The messages on screen don’t match the export. Try reading the chat again.');
       else showReadStatus();
       writeState();
     } catch (e) {
@@ -284,7 +285,7 @@
       if (!capture) {
         var valid = await run('validate', null);
         if (valid && valid.pending) {
-          say('Chatmule kept the collected messages. Return to the part of the chat it read or retry.');
+          say('The messages on screen don’t match the export. Try reading the chat again.');
           return;
         }
         if (!valid || !valid.ok) { fail('The conversation changed. Reopen Chatmule to read it again.'); return; }

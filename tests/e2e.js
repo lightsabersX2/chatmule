@@ -254,6 +254,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       check('popup: long picker has one bounded scroll area and keeps export controls visible', geometryCheck === true);
       await send('Emulation.setDeviceMetricsOverride', { width: 340, height: 550, deviceScaleFactor: 2, mobile: false }, pop.sid);
       await send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 }, pop.sid);
+      check('popup: the long diagnostic name leaves the site link inside the right padding', await ev(pop, `(() => {
+        const name = document.getElementById('site');
+        const original = name.textContent;
+        name.textContent = 'Chatmule Live Test D';
+        const link = document.querySelector('.top > .by').getBoundingClientRect();
+        const padding = parseFloat(getComputedStyle(document.body).paddingRight);
+        const fits = document.body.getBoundingClientRect().right - link.right >= padding - 1;
+        name.textContent = original;
+        return fits;
+      })()`));
       check('popup: zoomed content fits width and remains within the viewport by scrolling', await ev(pop,
         "document.documentElement.scrollWidth <= innerWidth && list.clientHeight <= 172 && buttons.getBoundingClientRect().bottom < innerHeight"));
       await send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 }, pop.sid);

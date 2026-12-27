@@ -262,6 +262,12 @@
         if (res.model && res.model.coverage === 'limited') res.stopReason = 'size-limit';
         else if (!settled && !state.reason) res.stopReason = 'time-limit';
         back();
+        // Expansion can spend its entire budget remounting the same exchanges.
+        // Keep the reported checkpoint and try the bounded scrolling reader.
+        if (res.stopReason === 'time-limit') {
+          await sleep(500);
+          if (!cancelled()) return null;
+        }
         return done(res);
       } catch (e) {
         back();
@@ -658,12 +664,13 @@
     var chatGPT = initial && initial.siteId === 'chatgpt';
     var canLoadMore = !!(chatGPT && CE.findSite(location.hostname, location).scroller(document));
     var virtualized = chatGPT && !!document.querySelector('[data-virtualized-turn] [data-content-search-turn-key], [data-virtualized-turn][data-content-search-turn-key]');
-    var checkpoint = previous || initial, stopReason = null, retained = 0, observed = 0;
+    var checkpoint = previous || initial, stopReason = null, retained = 0, observed = 0, rejectedSnapshots = 0;
     function keep(model, phase) {
       if (!model || location.href !== expectedUrl) return;
       observed = Math.max(observed, model.turns.length);
       var merged = joinSnapshots(checkpoint, model);
       if (merged) checkpoint = merged;
+      else if (checkpoint) rejectedSnapshots++;
       if (!checkpoint) return;
       retained = checkpoint.turns.length;
       if (checkpoint.siteId === 'chatgpt' && readKeys(checkpoint)) {
@@ -690,7 +697,7 @@
     }
 
     function record(validation) {
-      CE.lastRead = { reason: stopReason || 'settled', validation: validation, collected: retained, observed: observed };
+      CE.lastRead = { reason: stopReason || 'settled', validation: validation, collected: retained, observed: observed, rejectedSnapshots: rejectedSnapshots };
     }
     await sleep(450);
     if (location.href !== expectedUrl) {
