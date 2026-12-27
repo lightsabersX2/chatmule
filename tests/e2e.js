@@ -329,11 +329,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       check('live-shaped chat: an in-progress checkpoint exports all 80 collected messages as partial',
         typeof duringRead === 'string' && (duringRead.match(/<section class="turn /g) || []).length === 80 && /Coverage: Reading was interrupted/.test(duringRead));
       await ev(page, "window.fixtureBranch = 'Edited visible message'");
-      await sleep(200);
-      await ev(pop, "document.querySelector('[data-action=html]').click()");
-      check('live-shaped chat: delexport rejects a visible edit during the read',
-        await until("/could not match the messages on screen/.test(notice.textContent)"));
-      await ev(page, "window.fixtureBranch = ''");
+      try {
+        let visibleEdit = false;
+        for (let i = 0; i < 20 && !visibleEdit; i++) {
+          visibleEdit = await ev(page, "document.querySelector('[data-user-message-bubble]')?.textContent === 'Edited visible message'");
+          if (!visibleEdit) await sleep(50);
+        }
+        const attempted = await ev(pop, "(async function(){var original=URL.createObjectURL;var click=HTMLAnchorElement.prototype.click;var made=false;URL.createObjectURL=function(){made=true;return 'blob:fixture';};HTMLAnchorElement.prototype.click=function(){};document.querySelector('[data-action=html]').click();try{for(var i=0;i<30&&document.querySelector('[data-action=html]').disabled;i++)await new Promise(r=>setTimeout(r,50));return {made:made,active:load.textContent==='Stop'};}finally{URL.createObjectURL=original;HTMLAnchorElement.prototype.click=click;}})()");
+        check('live-shaped chat: an active export creates no Blob for a visible edit',
+          visibleEdit && attempted?.active && attempted.made === false);
+      } finally {
+        await ev(page, "window.fixtureBranch = ''");
+      }
       check('live-shaped chat: async viewport remount leaves the checkpoint available',
         await until("/^80 messages/.test(document.getElementById('status').textContent) && load.textContent !== 'Stop' && !buttons.hidden"));
       const diagnostics = await ev(page, "JSON.parse(document.documentElement.getAttribute('data-chatmule-test-read'))");
