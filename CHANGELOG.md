@@ -4,6 +4,11 @@ Versions in the Chrome Web Store are listed as released. Newer code on `main` an
 
 ## Unreleased
 
+### 0.9.5
+
+- Export shared Codex sessions from ChatGPT. Exports include prompts, written updates and replies in order.
+- Settings explain which exports each option affects. The menus match the Chatmule theme in light and dark mode.
+
 ### 0.9.4
 
 - You can export the messages found so far during or after a long ChatGPT read. Chatmule checks that the messages match the open conversation before export.
